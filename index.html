@@ -1335,18 +1335,34 @@
             if (headerBadge) headerBadge.textContent = `${mistakeBank.length} câu`;
         }
 
-        // Hàm tiền xử lý thông minh: Tách biệt vùng công thức Toán ($...$, $$...$$, \[...\], \(...\))
+       // Hàm tiền xử lý thông minh: Tách biệt vùng công thức Toán ($...$, $$...$$, \[...\], \(...\), \begin{align*}...)
         // và vùng văn bản thường để chuyển đổi lệnh LaTeX văn bản sang HTML (hỗ trợ cả bảng tabular)
         function formatLatexText(rawText) {
             if (!rawText) return '';
             const source = String(rawText);
 
-            // Bước 1: Bảo vệ tạm thời các công thức Toán học bằng placeholder để không bị cắt nhầm bởi dấu & hay \\ trong bảng
+            // Bước 1: Bảo vệ tạm thời các công thức Toán học (bao gồm cả môi trường align*, gather*, equation*...)
+            // để không bị cắt nhầm bởi dấu & hay \\ trong bảng và xuống dòng văn bản
             const mathBlocks = [];
-            const mathRegex = /(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$(?:\\.|[^$\\])+\$)/g;
+            const mathRegex = /(?:\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\\begin\{(align\*?|aligned|gather\*?|gathered|equation\*?|eqnarray\*?|multline\*?|split)\}[\s\S]*?\\end\{\1\}|\$(?:\\.|[^$\\])+\$)/g;
             let textWithPlaceholders = source.replace(mathRegex, (match) => {
                 const token = `__MATH_TOKEN_${mathBlocks.length}__`;
-                mathBlocks.push(match);
+                // KaTeX yêu cầu chuyển align*/align/eqnarray* sang aligned nằm trong $$...$$
+                if (/^\\begin\{(align\*?|eqnarray\*?)\}/.test(match)) {
+                    const inner = match
+                        .replace(/^\\begin\{(align\*?|eqnarray\*?)\}/, '')
+                        .replace(/\\end\{(align\*?|eqnarray\*?)\}$/, '');
+                    mathBlocks.push(`$$\\begin{aligned}${inner}\\end{aligned}$$`);
+                } else if (/^\\begin\{(gather\*?|equation\*?|multline\*?)\}/.test(match)) {
+                    const inner = match
+                        .replace(/^\\begin\{(gather\*?|equation\*?|multline\*?)\}/, '')
+                        .replace(/\\end\{(gather\*?|equation\*?|multline\*?)\}$/, '');
+                    mathBlocks.push(`$$\\begin{gathered}${inner}\\end{gathered}$$`);
+                } else if (/^\\begin\{(aligned|gathered|split)\}/.test(match)) {
+                    mathBlocks.push(`$$${match}$$`);
+                } else {
+                    mathBlocks.push(match);
+                }
                 return token;
             });
 
@@ -1424,7 +1440,7 @@
             // Bước 6: Khôi phục lại nguyên vẹn các công thức Toán học để KaTeX render
             return textWithPlaceholders.replace(/__MATH_TOKEN_(\d+)__/g, (_, idx) => mathBlocks[Number(idx)]);
         }
-
+        
         function renderMath(element) {
             if (!element || typeof renderMathInElement !== 'function') return;
             renderMathInElement(element, {
