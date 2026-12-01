@@ -77,7 +77,7 @@
                             <div class="text-xs text-indigo-200">meow meow</div>
                         </div>
                     </div>
-                    <h2 class="text-xl font-bold leading-snug mb-3">app làm đề online</h2>
+                    <h2 class="text-xl font-bold leading-snug mb-3">App luyện thi trực tuyến</h2>
                     <p class="text-xs text-indigo-100 leading-relaxed mb-6">
                         Luyện đề toán nhanh chóng với bộ đề đa dạng, giao diện dễ nhìn, hệ thống đếm thời gian mô phòng phòng thi. Thí sinh biết kết quả ngay sau khi làm bài xong.
                     </p>
@@ -613,7 +613,7 @@
             <!-- Form Thêm Câu Hỏi Mới (Ẩn/Hiện) -->
             <div id="add-question-panel" class="hidden bg-white rounded-2xl border-2 border-indigo-200 p-6 shadow-md no-print">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
-                    <h3 class="text-lg font-bold text-slate-900">Soạn Thảo Câu Hỏi Toán Học Mới</h3>
+                    <h3 id="question-form-title" class="text-lg font-bold text-slate-900">Soạn Thảo Câu Hỏi Toán Học Mới</h3>
                     <button onclick="toggleAddQuestionForm()" class="text-slate-400 hover:text-slate-600">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                     </button>
@@ -674,7 +674,7 @@
 
                         <div class="pt-2 flex justify-end gap-2">
                             <button onclick="toggleAddQuestionForm()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">Hủy</button>
-                            <button onclick="saveNewQuestion()" class="px-5 py-2 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm">Lưu vào ngân hàng</button>
+                            <button id="question-form-submit-btn" onclick="saveNewQuestion()" class="px-5 py-2 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm">Lưu vào ngân hàng</button>
                         </div>
                     </div>
 
@@ -699,11 +699,11 @@
                 <div class="flex justify-between items-start text-sm">
                     <div>
                         <p class="font-bold uppercase">SỞ GIÁO DỤC VÀ ĐÀO TẠO</p>
-                        <p class="font-bold">TRƯỜNG THPT CHUYÊN TOÁN HỌC</p>
+                        <p class="font-bold">TRƯỜNG .............................</p>
                     </div>
                     <div class="text-center">
-                        <p id="print-exam-title" class="font-bold uppercase">ĐỀ KIỂM TRA ĐỊNH KỲ MÔN TOÁN</p>
-                        <p id="print-exam-subtitle" class="italic">Thời gian làm bài: 45 phút (Không kể thời gian phát đề)</p>
+                        <p id="print-exam-title" class="font-bold uppercase">ĐỀ KIỂM TRA .....................</p>
+                        <p id="print-exam-subtitle" class="italic">Thời gian làm bài: ................ phút (Không kể thời gian phát đề)</p>
                     </div>
                 </div>
                 <div class="mt-4 text-sm flex gap-8">
@@ -1020,6 +1020,7 @@
         let timerInterval = null;
         let builderSelectedQuestionIds = []; // Mảng lưu ID câu hỏi khi thiết kế đề mới
         let currentNewQuestionImage = ''; // Lưu dữ liệu ảnh (URL hoặc DataURL) khi tạo câu hỏi mới
+        let editingQuestionId = null; // Lưu ID câu hỏi đang chỉnh sửa (null = thêm mới)
 
         // Khởi tạo dữ liệu khi tải trang
         function initApp() {
@@ -1333,7 +1334,7 @@
             if (navBadge) navBadge.textContent = unmasteredCount;
             if (headerBadge) headerBadge.textContent = `${mistakeBank.length} câu`;
         }
-        
+
         // Hàm tiền xử lý thông minh: Tách biệt vùng công thức Toán ($...$, $$...$$, \[...\], \(...\))
         // và vùng văn bản thường để chuyển đổi lệnh LaTeX văn bản sang HTML mà không làm hỏng ma trận/hệ phương trình
         function formatLatexText(rawText) {
@@ -2553,48 +2554,25 @@
                             <p class="text-sm text-slate-500 mt-1">${preset.description || ''}</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2 shrink-0">
-                            <button onclick="startSpecificPresetFromManager('${preset.id}')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
-                                Thi ngay đề này
+                            <button onclick="printPresetExam('${preset.id}')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition flex items-center gap-1.5">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                                In đề này / PDF
                             </button>
-                            <button onclick="printPresetExam('${preset.id}')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
-                                In đề / PDF
-                            </button>
-                            <button onclick="deletePresetExam('${preset.id}')" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs font-semibold transition">
+                            <button onclick="deletePresetExam('${preset.id}')" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition">
                                 Xóa đề
                             </button>
                         </div>
                     </div>
-
-                    <!-- Xem nhanh danh sách thứ tự câu hỏi trong đề -->
-                    <div class="mt-4 pt-3 border-t border-slate-100">
-                        <div class="text-xs font-bold text-slate-500 uppercase mb-2">Thứ tự câu hỏi cố định trong đề:</div>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
-                            ${validQuestions.map((q, i) => `
-                                <div class="text-xs bg-slate-50 px-3 py-2 rounded-lg border border-slate-200 flex items-center gap-2">
-                                    <span class="font-bold text-indigo-600 shrink-0">Câu ${i + 1}:</span>
-                                    <span class="truncate text-slate-700">${q.content}</span>
-                                </div>
-                            `).join('')}
-                        </div>
-                    </div>
                 </div>`;
             }).join('');
-
-            renderMath(container);
-        }
-
-        function startSpecificPresetFromManager(presetId) {
-            switchTab('exam');
-            switchExamSetupMode('preset');
-            const radio = document.querySelector(`input[name="selected-preset-id"][value="${presetId}"]`);
-            if (radio) radio.checked = true;
-            startPresetExam();
         }
 
         function deletePresetExam(presetId) {
+            const target = presetExams.find(p => p.id === presetId);
+            if (!target) return;
             showConfirmModal(
                 'Xóa đề thiết kế sẵn?',
-                'Đề thi này sẽ bị xóa khỏi danh sách (các câu hỏi gốc trong ngân hàng vẫn được giữ nguyên).',
+                `Bạn có chắc chắn muốn xóa đề "${target.title}" khỏi danh sách đề thi cố định không? (Các câu hỏi gốc trong ngân hàng vẫn được giữ nguyên).`,
                 () => {
                     presetExams = presetExams.filter(p => p.id !== presetId);
                     savePresetsToStorage();
@@ -2612,30 +2590,112 @@
                 .map(id => questionsBank.find(q => q.id === id))
                 .filter(Boolean);
 
+            if (orderedQuestions.length === 0) {
+                showToast('Đề này chưa có câu hỏi hợp lệ để in!', 'warning');
+                return;
+            }
+
             document.getElementById('print-exam-title').textContent = preset.title.toUpperCase();
             document.getElementById('print-exam-subtitle').textContent = `Thời gian làm bài: ${preset.duration} phút (Không kể thời gian phát đề)`;
 
-            // Tạm render danh sách câu hỏi của đề này ra vùng in, sau khi in khôi phục lại toàn bộ ngân hàng
+            const listQ = document.getElementById('bank-questions-list');
+            listQ.classList.remove('hidden');
             renderBankList(orderedQuestions);
-            document.getElementById('bank-questions-list').classList.remove('hidden');
 
             showToast(`Đang chuẩn bị bản in A4 cho "${preset.title}"...`, 'info');
             setTimeout(() => {
                 window.print();
-                // Khôi phục giao diện sub-tab đề thiết kế sẵn sau khi đóng hộp thoại in
-                renderBankList(questionsBank);
-                document.getElementById('bank-questions-list').classList.add('hidden');
-            }, 350);
+                if (!document.getElementById('preset-exams-manage-list').classList.contains('hidden')) {
+                    listQ.classList.add('hidden');
+                }
+            }, 300);
         }
 
-        function toggleAddQuestionForm() {
+        function toggleAddQuestionForm(keepEditState = false) {
             const panel = document.getElementById('add-question-panel');
+            const isOpening = panel.classList.contains('hidden');
             panel.classList.toggle('hidden');
-            if (!panel.classList.contains('hidden')) {
-                clearQuestionImage();
+
+            if (isOpening && !keepEditState) {
+                resetQuestionFormState();
                 renderDynamicAnswerFields();
                 updateLivePreview();
+            } else if (!isOpening) {
+                resetQuestionFormState();
             }
+        }
+
+        function resetQuestionFormState() {
+            editingQuestionId = null;
+            const titleEl = document.getElementById('question-form-title');
+            const submitBtn = document.getElementById('question-form-submit-btn');
+            if (titleEl) titleEl.textContent = 'Soạn Thảo Câu Hỏi Toán Học Mới';
+            if (submitBtn) submitBtn.textContent = 'Lưu vào ngân hàng';
+
+            document.getElementById('new-q-type').value = 'MCQ';
+            document.getElementById('new-q-topic').value = 'Giải tích';
+            document.getElementById('new-q-content').value = '';
+            document.getElementById('new-q-explanation').value = '';
+            clearQuestionImage();
+        }
+
+        // Mở form và nạp toàn bộ dữ liệu câu hỏi cũ để chỉnh sửa
+        function editBankQuestion(qId) {
+            const q = questionsBank.find(item => item.id === qId);
+            if (!q) return;
+
+            editingQuestionId = q.id;
+            const panel = document.getElementById('add-question-panel');
+            panel.classList.remove('hidden');
+
+            const titleEl = document.getElementById('question-form-title');
+            const submitBtn = document.getElementById('question-form-submit-btn');
+            if (titleEl) titleEl.textContent = 'Chỉnh Sửa Câu Hỏi Trong Ngân Hàng';
+            if (submitBtn) submitBtn.textContent = 'Cập nhật câu hỏi';
+
+            document.getElementById('new-q-type').value = q.type;
+            document.getElementById('new-q-topic').value = q.topic || 'Giải tích';
+            document.getElementById('new-q-content').value = q.content || '';
+            document.getElementById('new-q-explanation').value = q.explanation || '';
+
+            // Nạp hình ảnh minh họa (nếu có)
+            clearQuestionImage();
+            if (q.image) {
+                currentNewQuestionImage = q.image;
+                if (!q.image.startsWith('data:')) {
+                    document.getElementById('new-q-image-url').value = q.image;
+                }
+                document.getElementById('clear-q-image-btn').classList.remove('hidden');
+            }
+
+            // Render ô nhập đáp án theo loại câu hỏi rồi điền giá trị cũ
+            renderDynamicAnswerFields();
+            if (q.type === 'MCQ' && q.options) {
+                ['A', 'B', 'C', 'D'].forEach(opt => {
+                    const inputEl = document.getElementById(`new-mcq-${opt}`);
+                    if (inputEl) inputEl.value = q.options[opt] || '';
+                });
+                const radioEl = document.querySelector(`input[name="new-mcq-correct"][value="${q.answer?.correct || 'A'}"]`);
+                if (radioEl) radioEl.checked = true;
+            } else if (q.type === 'TRUE_FALSE' && q.options) {
+                ['a', 'b', 'c', 'd'].forEach(sub => {
+                    const inputEl = document.getElementById(`new-tf-${sub}`);
+                    const selEl = document.getElementById(`new-tf-ans-${sub}`);
+                    if (inputEl) inputEl.value = q.options[sub] || '';
+                    if (selEl) selEl.value = String(Boolean(q.answer?.[sub]));
+                });
+            } else if (q.type === 'SHORT_ANSWER') {
+                const shortEl = document.getElementById('new-short-val');
+                if (shortEl && q.answer?.value !== undefined) shortEl.value = q.answer.value;
+            } else if (q.type === 'ESSAY') {
+                const essayEl = document.getElementById('new-essay-rubric');
+                if (essayEl && Array.isArray(q.answer?.rubric)) {
+                    essayEl.value = q.answer.rubric.map(r => r.step).join('\n');
+                }
+            }
+
+            updateLivePreview();
+            panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
         // Helper hiển thị hình ảnh minh họa của câu hỏi (nếu có)
@@ -2799,7 +2859,7 @@
             }
 
             const newQ = {
-                id: 'q_' + Date.now(),
+                id: editingQuestionId || ('q_' + Date.now()),
                 type,
                 topic,
                 content,
@@ -2846,16 +2906,26 @@
                 };
             }
 
-            questionsBank.unshift(newQ);
-            saveQuestionsToStorage();
-            renderBankList();
-            toggleAddQuestionForm();
-
-            // Reset form
-            document.getElementById('new-q-content').value = '';
-            document.getElementById('new-q-explanation').value = '';
-            clearQuestionImage();
-            showToast('Đã thêm câu hỏi mới vào ngân hàng đề!', 'success');
+            if (editingQuestionId) {
+                const targetIdx = questionsBank.findIndex(item => item.id === editingQuestionId);
+                if (targetIdx !== -1) {
+                    questionsBank[targetIdx] = newQ;
+                } else {
+                    questionsBank.unshift(newQ);
+                }
+                saveQuestionsToStorage();
+                renderBankList();
+                renderPresetManageList();
+                renderPresetExamSelector();
+                toggleAddQuestionForm();
+                showToast('Đã cập nhật nội dung câu hỏi thành công!', 'success');
+            } else {
+                questionsBank.unshift(newQ);
+                saveQuestionsToStorage();
+                renderBankList();
+                toggleAddQuestionForm();
+                showToast('Đã thêm câu hỏi mới vào ngân hàng đề!', 'success');
+            }
         }
 
         function renderBankList(customList = null) {
@@ -2888,7 +2958,10 @@
                             ${getQuestionTypeBadge(q.type)}
                             <span class="text-xs text-slate-400">${q.topic}</span>
                         </div>
-                        <button onclick="deleteBankQuestion('${q.id}')" class="text-xs text-slate-400 hover:text-rose-600 font-medium">Xóa</button>
+                        <div class="flex items-center gap-3">
+                            <button onclick="editBankQuestion('${q.id}')" class="text-xs text-indigo-600 hover:text-indigo-800 font-semibold">Sửa</button>
+                            <button onclick="deleteBankQuestion('${q.id}')" class="text-xs text-slate-400 hover:text-rose-600 font-medium">Xóa</button>
+                        </div>
                     </div>
                     <div class="text-slate-900 text-sm sm:text-base leading-relaxed">
                         <span class="font-bold mr-1">Câu ${idx + 1}:</span> ${formatLatexText(q.content)}
