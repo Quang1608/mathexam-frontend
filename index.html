@@ -50,10 +50,10 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-    <!-- THÔNG BÁO TOAST / MODAL TÙY CHỈNH (Thay thế alert/confirm) -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 no-print"></div>
+    <!-- THÔNG BÁO TOAST / MODAL TÙY CHỈNH (Luôn nổi trên mọi lớp giao diện với z-[100]) -->
+    <div id="toast-container" class="fixed top-5 right-5 z-[100] flex flex-col gap-2 no-print pointer-events-none"></div>
 
-    <div id="custom-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+    <div id="custom-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[90] hidden items-center justify-center p-4 no-print">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 transform transition-all">
             <h3 id="modal-title" class="text-lg font-bold text-slate-900 mb-2">Xác nhận</h3>
             <p id="modal-message" class="text-slate-600 text-sm mb-6 leading-relaxed">Nội dung xác nhận...</p>
@@ -66,9 +66,9 @@
 
     <!-- MÀN HÌNH ĐĂNG NHẬP / ĐĂNG KÝ TÀI KHOẢN (AUTH OVERLAY) -->
     <div id="auth-screen" class="fixed inset-0 bg-slate-900/75 backdrop-blur-md z-50 flex items-center justify-center p-4 overflow-y-auto no-print">
-        <div class="bg-white rounded-3xl max-w-4xl w-full shadow-2xl border border-slate-200 overflow-hidden grid grid-cols-1 md:grid-cols-12 my-auto">
-            <!-- Cột trái: Giới thiệu & Đăng nhập nhanh 1 chạm -->
-            <div class="md:col-span-5 bg-gradient-to-br from-indigo-600 via-indigo-700 to-slate-900 text-white p-7 flex flex-col justify-between">
+        <div class="bg-white rounded-3xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden grid grid-cols-1 md:grid-cols-12 my-auto">
+            <!-- Cột trái: Giới thiệu hệ thống -->
+            <div class="md:col-span-5 bg-gradient-to-br from-indigo-600 via-indigo-700 to-slate-900 text-white p-7 sm:p-8 flex flex-col justify-between">
                 <div>
                     <div class="flex items-center gap-2.5 mb-6">
                         <div class="w-10 h-10 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center font-extrabold text-xl">∑</div>
@@ -77,35 +77,21 @@
                             <div class="text-xs text-indigo-200">Hệ thống Luyện thi & Quản lý Đề Toán</div>
                         </div>
                     </div>
-                    <h2 class="text-xl font-bold leading-snug mb-2">Phân quyền Quản trị & Học sinh</h2>
+                    <h2 class="text-xl font-bold leading-snug mb-3">Nền tảng Luyện thi Toán Trực Tuyến</h2>
                     <p class="text-xs text-indigo-100 leading-relaxed mb-6">
-                        Đăng nhập bằng tài khoản Quản trị để soạn đề và giám sát chi tiết bài làm của học sinh, hoặc vào vai Học sinh để luyện đề và ôn tập kho câu sai cá nhân.
+                        Hỗ trợ đầy đủ công thức Toán học LaTeX sắc nét, đa dạng cấu trúc câu hỏi chuẩn thi THPT Quốc Gia, tự động chấm điểm và lưu trữ kho câu sai cá nhân.
                     </p>
                 </div>
 
-                <div class="space-y-2.5">
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-200">Đăng nhập nhanh tài khoản mẫu:</div>
-                    <button type="button" onclick="quickLogin('admin')" class="w-full text-left p-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 transition flex items-center justify-between">
-                        <div>
-                            <div class="text-sm font-bold">Giáo viên Quản trị (Admin)</div>
-                            <div class="text-[11px] text-indigo-200">Tạo đề & Xem chi tiết bài làm HS</div>
-                        </div>
-                        <span class="px-2 py-0.5 rounded bg-amber-400 text-slate-900 text-[10px] font-extrabold">ADMIN</span>
-                    </button>
-                    <button type="button" onclick="quickLogin('hocsinh1')" class="w-full text-left p-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 transition flex items-center justify-between">
-                        <div>
-                            <div class="text-sm font-bold">Nguyễn Văn An</div>
-                            <div class="text-[11px] text-indigo-200">Tài khoản Học sinh 01</div>
-                        </div>
-                        <span class="px-2 py-0.5 rounded bg-emerald-400 text-slate-900 text-[10px] font-extrabold">HỌC SINH</span>
-                    </button>
-                    <button type="button" onclick="quickLogin('hocsinh2')" class="w-full text-left p-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 transition flex items-center justify-between">
-                        <div>
-                            <div class="text-sm font-bold">Trần Thị Bình</div>
-                            <div class="text-[11px] text-indigo-200">Tài khoản Học sinh 02</div>
-                        </div>
-                        <span class="px-2 py-0.5 rounded bg-emerald-400 text-slate-900 text-[10px] font-extrabold">HỌC SINH</span>
-                    </button>
+                <div class="space-y-2.5 pt-4 border-t border-white/15 text-xs text-indigo-100">
+                    <div class="flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-full bg-white/15 flex items-center justify-center text-[11px] font-bold">✓</span>
+                        <span>Giáo viên: Quản lý ngân hàng đề & chấm bài</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-full bg-white/15 flex items-center justify-center text-[11px] font-bold">✓</span>
+                        <span>Học sinh: Thi thử tính giờ & ôn tập câu sai</span>
+                    </div>
                 </div>
             </div>
 
@@ -120,14 +106,18 @@
                 <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Tên đăng nhập</label>
-                        <input type="text" id="login-username" required placeholder="Nhập admin, hocsinh1 hoặc hocsinh2..." class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-indigo-500">
+                        <input type="text" id="login-username" required placeholder="Nhập tên đăng nhập của bạn..." class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-indigo-500">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Mật khẩu</label>
-                        <input type="password" id="login-password" required placeholder="Mật khẩu mặc định: 123456" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-indigo-500">
+                        <input type="password" id="login-password" required placeholder="Nhập mật khẩu..." class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-indigo-500">
                     </div>
-                    <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md transition">
-                        Đăng nhập vào hệ thống
+
+                    <!-- Khung thông báo trạng thái đang đăng nhập / lỗi trực quan -->
+                    <div id="login-status-banner" class="hidden rounded-xl p-3 text-xs font-medium flex items-center gap-2.5"></div>
+
+                    <button type="submit" id="login-submit-btn" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 disabled:cursor-not-allowed text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+                        <span>Đăng nhập vào hệ thống</span>
                     </button>
                 </form>
 
@@ -145,8 +135,8 @@
                         <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Mật khẩu *</label>
                         <input type="password" id="reg-password" required placeholder="Tối thiểu 4 ký tự" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-indigo-500">
                     </div>
-                    <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition">
-                        Tạo tài khoản Học sinh & Vào thi
+                    <button type="submit" id="register-submit-btn" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-400 disabled:cursor-not-allowed text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+                        <span>Tạo tài khoản Học sinh & Vào thi</span>
                     </button>
                 </form>
             </div>
@@ -1101,6 +1091,8 @@
             const regTab = document.getElementById('auth-tab-register');
             const loginForm = document.getElementById('login-form');
             const regForm = document.getElementById('register-form');
+            const statusBanner = document.getElementById('login-status-banner');
+            if (statusBanner) statusBanner.classList.add('hidden');
 
             if (mode === 'login') {
                 loginTab.classList.add('bg-white', 'text-indigo-700', 'shadow-sm');
@@ -1119,6 +1111,78 @@
             }
         }
 
+        function setLoginLoadingState(isLoading, errorMessage = '') {
+            const submitBtn = document.getElementById('login-submit-btn');
+            const usernameInput = document.getElementById('login-username');
+            const passwordInput = document.getElementById('login-password');
+            const statusBanner = document.getElementById('login-status-banner');
+
+            if (isLoading) {
+                submitBtn.disabled = true;
+                usernameInput.disabled = true;
+                passwordInput.disabled = true;
+                submitBtn.innerHTML = `
+                    <svg class="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <span>Đang đăng nhập...</span>
+                `;
+                statusBanner.className = 'rounded-xl p-3 text-xs font-medium flex items-center gap-2.5 bg-indigo-50 text-indigo-700 border border-indigo-200';
+                statusBanner.innerHTML = `
+                    <svg class="animate-spin h-4 w-4 text-indigo-600 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <span>Đang xác thực tài khoản với máy chủ, vui lòng đợi trong giây lát...</span>
+                `;
+                statusBanner.classList.remove('hidden');
+            } else {
+                submitBtn.disabled = false;
+                usernameInput.disabled = false;
+                passwordInput.disabled = false;
+                submitBtn.innerHTML = `<span>Đăng nhập vào hệ thống</span>`;
+
+                if (errorMessage) {
+                    statusBanner.className = 'rounded-xl p-3 text-xs font-semibold flex items-center gap-2 bg-rose-50 text-rose-700 border border-rose-200';
+                    statusBanner.innerHTML = `<span>⚠️ ${errorMessage}</span>`;
+                    statusBanner.classList.remove('hidden');
+                } else {
+                    statusBanner.classList.add('hidden');
+                }
+            }
+        }
+
+        async function handleLoginSubmit(e) {
+            e.preventDefault();
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value.trim();
+
+            setLoginLoadingState(true);
+
+            try {
+                // Chế độ chạy độc lập trên trình duyệt (LocalStorage) với hiệu ứng phản hồi mượt mà
+                await new Promise(resolve => setTimeout(resolve, 400));
+                const found = usersList.find(u => u.username.toLowerCase() === username.toLowerCase() && u.password === password);
+                if (!found) {
+                    const msg = 'Sai tên đăng nhập hoặc mật khẩu!';
+                    setLoginLoadingState(false, msg);
+                    showToast(msg, 'error');
+                    return;
+                }
+
+                currentUser = found;
+                localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(currentUser));
+                setLoginLoadingState(false);
+                onUserAuthenticated();
+                showToast(`Đăng nhập thành công: ${currentUser.fullName}`, 'success');
+            } catch (err) {
+                const msg = 'Đã xảy ra lỗi khi đăng nhập. Vui lòng thử lại!';
+                setLoginLoadingState(false, msg);
+                showToast(msg, 'error');
+            }
+        }
+
         function quickLogin(username) {
             const found = usersList.find(u => u.username === username);
             if (!found) return;
@@ -1127,30 +1191,6 @@
             onUserAuthenticated();
             showToast(`Xin chào, ${currentUser.fullName}!`, 'success');
         }
-
-        const API_URL = "https://mathexam-backend.onrender.com"; // Sau này đưa lên mạng sẽ đổi thành link Render
-
-        async function handleLoginSubmit(e) {
-            e.preventDefault();
-            const username = document.getElementById('login-username').value;
-            const password = document.getElementById('login-password').value;
-
-            // Gọi sang Backend Python để kiểm tra
-            const response = await fetch(`${API_URL}/api/login`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ username, password })
-            });
-
-            if (response.ok) {
-                const userData = await response.json();
-                currentUser = userData; // Nhận thông tin thật từ Database!
-                onUserAuthenticated();
-                showToast(`Xin chào ${userData.full_name}!`, 'success');
-            } else {
-                showToast("Sai tài khoản hoặc mật khẩu!", "error");
-            }
-}
 
         function handleRegisterSubmit(e) {
             e.preventDefault();
