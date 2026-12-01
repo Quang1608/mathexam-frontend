@@ -1318,6 +1318,22 @@
             const countEl = document.getElementById('bank-preset-count');
             if (countEl) countEl.textContent = presetExams.length;
         }
+
+        function saveMistakesToStorage() {
+            if (!currentUser) return;
+            mistakeBankByUser[currentUser.id] = mistakeBank;
+            localStorage.setItem(STORAGE_KEYS.MISTAKES_BY_USER, JSON.stringify(mistakeBankByUser));
+            updateMistakeBadge();
+        }
+
+        function updateMistakeBadge() {
+            const unmasteredCount = mistakeBank.filter(m => !m.isMastered).length;
+            const navBadge = document.getElementById('mistake-badge');
+            const headerBadge = document.getElementById('mistake-header-count');
+            if (navBadge) navBadge.textContent = unmasteredCount;
+            if (headerBadge) headerBadge.textContent = `${mistakeBank.length} câu`;
+        }
+        
         // Hàm tiền xử lý thông minh: Tách biệt vùng công thức Toán ($...$, $$...$$, \[...\], \(...\))
         // và vùng văn bản thường để chuyển đổi lệnh LaTeX văn bản sang HTML mà không làm hỏng ma trận/hệ phương trình
         function formatLatexText(rawText) {
