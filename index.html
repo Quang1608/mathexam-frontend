@@ -1336,55 +1336,93 @@
         }
 
         // Hàm tiền xử lý thông minh: Tách biệt vùng công thức Toán ($...$, $$...$$, \[...\], \(...\))
-        // và vùng văn bản thường để chuyển đổi lệnh LaTeX văn bản sang HTML mà không làm hỏng ma trận/hệ phương trình
+        // và vùng văn bản thường để chuyển đổi lệnh LaTeX văn bản sang HTML (hỗ trợ cả bảng tabular)
         function formatLatexText(rawText) {
             if (!rawText) return '';
             const source = String(rawText);
 
-            // Tách chuỗi thành các phần: công thức Toán học và văn bản thường
+            // Bước 1: Bảo vệ tạm thời các công thức Toán học bằng placeholder để không bị cắt nhầm bởi dấu & hay \\ trong bảng
+            const mathBlocks = [];
             const mathRegex = /(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$(?:\\.|[^$\\])+\$)/g;
-            const segments = source.split(mathRegex);
+            let textWithPlaceholders = source.replace(mathRegex, (match) => {
+                const token = `__MATH_TOKEN_${mathBlocks.length}__`;
+                mathBlocks.push(match);
+                return token;
+            });
 
-            return segments.map((segment, index) => {
-                // Các phần tử ở vị trí lẻ là công thức Toán học -> giữ nguyên vẹn cho KaTeX render
-                if (index % 2 === 1) {
-                    return segment;
-                }
-
-                // Các phần tử ở vị trí chẵn là văn bản thường -> chuyển đổi định dạng LaTeX sang HTML
-                let text = segment;
-
-                // 1. Xử lý môi trường căn giữa \begin{center}...\end{center}
-                text = text.replace(/\\begin\{center\}([\s\S]*?)\\end\{center\}/g, '<div class="text-center my-2">$1</div>');
-
-                // 2. Xử lý danh sách gạch đầu dòng \begin{itemize} và đánh số \begin{enumerate}
-                text = text.replace(/\\begin\{itemize\}([\s\S]*?)\\end\{itemize\}/g, (_, body) => {
-                    const items = body.split(/\\item\b/).map(s => s.trim()).filter(Boolean);
-                    return `<ul class="list-disc pl-5 my-1.5 space-y-1">${items.map(i => `<li>${i}</li>`).join('')}</ul>`;
-                });
-                text = text.replace(/\\begin\{enumerate\}([\s\S]*?)\\end\{enumerate\}/g, (_, body) => {
-                    const items = body.split(/\\item\b/).map(s => s.trim()).filter(Boolean);
-                    return `<ol class="list-decimal pl-5 my-1.5 space-y-1">${items.map(i => `<li>${i}</li>`).join('')}</ol>`;
-                });
-
-                // 3. Xử lý các lệnh định dạng chữ (hỗ trợ lồng nhau 2 cấp)
+            // Helper định dạng chữ cơ bản (textbf, textit, underline...)
+            const formatInlineText = (str) => {
+                let res = str;
                 for (let pass = 0; pass < 2; pass++) {
-                    text = text.replace(/\\textbf\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/g, '<strong>$1</strong>');
-                    text = text.replace(/\\textit\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/g, '<em>$1</em>');
-                    text = text.replace(/\\underline\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/g, '<u>$1</u>');
-                    text = text.replace(/\\emph\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/g, '<em>$1</em>');
-                    text = text.replace(/\\text\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/g, '$1');
+                    res = res.replace(/\\textbf\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/g, '<strong>$1</strong>');
+                    res = res.replace(/\\textit\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/g, '<em>$1</em>');
+                    res = res.replace(/\\underline\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/g, '<u>$1</u>');
+                    res = res.replace(/\\emph\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/g, '<em>$1</em>');
+                    res = res.replace(/\\text\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/g, '$1');
                 }
+                return res.replace(/\\%/g, '%').replace(/\\_/g, '_');
+            };
 
-                // 4. Xử lý xuống dòng văn bản (\\, \newline, \par, \n) và ký tự đặc biệt LaTeX
-                text = text.replace(/\\par\b/g, '<br><br>');
-                text = text.replace(/\\newline\b/g, '<br>');
-                text = text.replace(/\\\\(?:\[[^\]]*\])?\s*\n?/g, '<br>');
-                text = text.replace(/\n/g, '<br>');
-                text = text.replace(/\\%/g, '%').replace(/\\&/g, '&amp;').replace(/\\_/g, '_');
+            // Bước 2: Chuyển đổi môi trường bảng \begin{tabular}{...}...\end{tabular} thành <table> HTML chuẩn
+            textWithPlaceholders = textWithPlaceholders.replace(
+                /\\begin\{tabular\}\{([^}]*)\}([\s\S]*?)\\end\{tabular\}/g,
+                (_, colSpec, tableBody) => {
+                    const hasOuterBorder = colSpec.includes('|');
+                    // Phân tích căn lề từng cột (l: trái, c: giữa, r: phải)
+                    const colAligns = colSpec.replace(/[^lcr]/g, '').split('').map(ch => {
+                        if (ch === 'c') return 'text-center';
+                        if (ch === 'r') return 'text-right';
+                        return 'text-left';
+                    });
 
-                return text;
-            }).join('');
+                    // Tách các hàng theo ký hiệu xuống dòng \\
+                    const rawRows = tableBody.split(/\\\\(?:\[[^\]]*\])?/);
+                    const htmlRows = [];
+
+                    rawRows.forEach(rawRow => {
+                        const cleanRow = rawRow.replace(/\\hline/g, '').replace(/\\cline\{[^}]*\}/g, '').trim();
+                        if (!cleanRow) return;
+
+                        const cells = cleanRow.split('&').map((cell, cIdx) => {
+                            const alignCls = colAligns[cIdx] || 'text-center';
+                            const cellContent = formatInlineText(cell.trim()).replace(/\\&/g, '&amp;');
+                            const borderCls = hasOuterBorder ? 'border border-slate-300' : 'border-b border-slate-200';
+                            return `<td class="px-3 py-2 ${borderCls} ${alignCls}">${cellContent}</td>`;
+                        });
+
+                        htmlRows.push(`<tr class="even:bg-slate-50/60">${cells.join('')}</tr>`);
+                    });
+
+                    return `<div class="my-3 overflow-x-auto"><table class="inline-table border-collapse text-sm bg-white shadow-2xs rounded-lg overflow-hidden"><tbody>${htmlRows.join('')}</tbody></table></div>`;
+                }
+            );
+
+            // Bước 3: Xử lý môi trường căn giữa \begin{center}...\end{center}
+            textWithPlaceholders = textWithPlaceholders.replace(
+                /\\begin\{center\}([\s\S]*?)\\end\{center\}/g,
+                '<div class="text-center my-2">$1</div>'
+            );
+
+            // Bước 4: Xử lý danh sách gạch đầu dòng \begin{itemize} và đánh số \begin{enumerate}
+            textWithPlaceholders = textWithPlaceholders.replace(/\\begin\{itemize\}([\s\S]*?)\\end\{itemize\}/g, (_, body) => {
+                const items = body.split(/\\item\b/).map(s => s.trim()).filter(Boolean);
+                return `<ul class="list-disc pl-5 my-1.5 space-y-1">${items.map(i => `<li>${i}</li>`).join('')}</ul>`;
+            });
+            textWithPlaceholders = textWithPlaceholders.replace(/\\begin\{enumerate\}([\s\S]*?)\\end\{enumerate\}/g, (_, body) => {
+                const items = body.split(/\\item\b/).map(s => s.trim()).filter(Boolean);
+                return `<ol class="list-decimal pl-5 my-1.5 space-y-1">${items.map(i => `<li>${i}</li>`).join('')}</ol>`;
+            });
+
+            // Bước 5: Định dạng văn bản in đậm/nghiêng và xuống dòng còn lại
+            textWithPlaceholders = formatInlineText(textWithPlaceholders);
+            textWithPlaceholders = textWithPlaceholders.replace(/\\par\b/g, '<br><br>');
+            textWithPlaceholders = textWithPlaceholders.replace(/\\newline\b/g, '<br>');
+            textWithPlaceholders = textWithPlaceholders.replace(/\\\\(?:\[[^\]]*\])?\s*\n?/g, '<br>');
+            textWithPlaceholders = textWithPlaceholders.replace(/\n/g, '<br>');
+            textWithPlaceholders = textWithPlaceholders.replace(/\\&/g, '&amp;');
+
+            // Bước 6: Khôi phục lại nguyên vẹn các công thức Toán học để KaTeX render
+            return textWithPlaceholders.replace(/__MATH_TOKEN_(\d+)__/g, (_, idx) => mathBlocks[Number(idx)]);
         }
 
         function renderMath(element) {
