@@ -74,13 +74,24 @@
                         <div class="w-10 h-10 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center font-extrabold text-xl">∑</div>
                         <div>
                             <div class="font-extrabold text-lg tracking-tight">mèo luyện thi</div>
-                            <div class="text-xs text-indigo-200">luyện đề với meo meoo</div>
+                            <div class="text-xs text-indigo-200">meow meow</div>
                         </div>
                     </div>
-                    <h2 class="text-xl font-bold leading-snug mb-3">app luyện đề toán online</h2>
+                    <h2 class="text-xl font-bold leading-snug mb-3">app làm đề online</h2>
                     <p class="text-xs text-indigo-100 leading-relaxed mb-6">
                         Luyện đề toán nhanh chóng với bộ đề đa dạng, giao diện dễ nhìn, hệ thống đếm thời gian mô phòng phòng thi. Thí sinh biết kết quả ngay sau khi làm bài xong.
                     </p>
+                </div>
+
+                <div class="space-y-2.5 pt-4 border-t border-white/15 text-xs text-indigo-100">
+                    <div class="flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-full bg-white/15 flex items-center justify-center text-[11px] font-bold">✓</span>
+                        <span>Giáo viên: Quản lý ngân hàng đề & chấm bài</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-full bg-white/15 flex items-center justify-center text-[11px] font-bold">✓</span>
+                        <span>Học sinh: Thi thử tính giờ & ôn tập câu sai</span>
+                    </div>
                 </div>
             </div>
 
@@ -144,7 +155,7 @@
                         </div>
                         <div>
                             <span class="font-extrabold text-lg tracking-tight text-slate-900">mèo luyện thi</span>
-                            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 ml-1">meowww</span>
+                            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 ml-1">Studio</span>
                         </div>
                     </div>
 
@@ -688,11 +699,11 @@
                 <div class="flex justify-between items-start text-sm">
                     <div>
                         <p class="font-bold uppercase">SỞ GIÁO DỤC VÀ ĐÀO TẠO</p>
-                        <p class="font-bold">TRƯỜNG THPT ........</p>
+                        <p class="font-bold">TRƯỜNG THPT CHUYÊN TOÁN HỌC</p>
                     </div>
                     <div class="text-center">
-                        <p id="print-exam-title" class="font-bold uppercase">ĐỀ KIỂM TRA ..................</p>
-                        <p id="print-exam-subtitle" class="italic">Thời gian làm bài: ....... phút (Không kể thời gian phát đề)</p>
+                        <p id="print-exam-title" class="font-bold uppercase">ĐỀ KIỂM TRA ĐỊNH KỲ MÔN TOÁN</p>
+                        <p id="print-exam-subtitle" class="italic">Thời gian làm bài: 45 phút (Không kể thời gian phát đề)</p>
                     </div>
                 </div>
                 <div class="mt-4 text-sm flex gap-8">
@@ -1307,23 +1318,58 @@
             const countEl = document.getElementById('bank-preset-count');
             if (countEl) countEl.textContent = presetExams.length;
         }
+        // Hàm tiền xử lý thông minh: Tách biệt vùng công thức Toán ($...$, $$...$$, \[...\], \(...\))
+        // và vùng văn bản thường để chuyển đổi lệnh LaTeX văn bản sang HTML mà không làm hỏng ma trận/hệ phương trình
+        function formatLatexText(rawText) {
+            if (!rawText) return '';
+            const source = String(rawText);
 
-        function saveMistakesToStorage() {
-            if (!currentUser) return;
-            mistakeBankByUser[currentUser.id] = mistakeBank;
-            localStorage.setItem(STORAGE_KEYS.MISTAKES_BY_USER, JSON.stringify(mistakeBankByUser));
-            updateMistakeBadge();
+            // Tách chuỗi thành các phần: công thức Toán học và văn bản thường
+            const mathRegex = /(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$(?:\\.|[^$\\])+\$)/g;
+            const segments = source.split(mathRegex);
+
+            return segments.map((segment, index) => {
+                // Các phần tử ở vị trí lẻ là công thức Toán học -> giữ nguyên vẹn cho KaTeX render
+                if (index % 2 === 1) {
+                    return segment;
+                }
+
+                // Các phần tử ở vị trí chẵn là văn bản thường -> chuyển đổi định dạng LaTeX sang HTML
+                let text = segment;
+
+                // 1. Xử lý môi trường căn giữa \begin{center}...\end{center}
+                text = text.replace(/\\begin\{center\}([\s\S]*?)\\end\{center\}/g, '<div class="text-center my-2">$1</div>');
+
+                // 2. Xử lý danh sách gạch đầu dòng \begin{itemize} và đánh số \begin{enumerate}
+                text = text.replace(/\\begin\{itemize\}([\s\S]*?)\\end\{itemize\}/g, (_, body) => {
+                    const items = body.split(/\\item\b/).map(s => s.trim()).filter(Boolean);
+                    return `<ul class="list-disc pl-5 my-1.5 space-y-1">${items.map(i => `<li>${i}</li>`).join('')}</ul>`;
+                });
+                text = text.replace(/\\begin\{enumerate\}([\s\S]*?)\\end\{enumerate\}/g, (_, body) => {
+                    const items = body.split(/\\item\b/).map(s => s.trim()).filter(Boolean);
+                    return `<ol class="list-decimal pl-5 my-1.5 space-y-1">${items.map(i => `<li>${i}</li>`).join('')}</ol>`;
+                });
+
+                // 3. Xử lý các lệnh định dạng chữ (hỗ trợ lồng nhau 2 cấp)
+                for (let pass = 0; pass < 2; pass++) {
+                    text = text.replace(/\\textbf\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/g, '<strong>$1</strong>');
+                    text = text.replace(/\\textit\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/g, '<em>$1</em>');
+                    text = text.replace(/\\underline\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/g, '<u>$1</u>');
+                    text = text.replace(/\\emph\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/g, '<em>$1</em>');
+                    text = text.replace(/\\text\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/g, '$1');
+                }
+
+                // 4. Xử lý xuống dòng văn bản (\\, \newline, \par, \n) và ký tự đặc biệt LaTeX
+                text = text.replace(/\\par\b/g, '<br><br>');
+                text = text.replace(/\\newline\b/g, '<br>');
+                text = text.replace(/\\\\(?:\[[^\]]*\])?\s*\n?/g, '<br>');
+                text = text.replace(/\n/g, '<br>');
+                text = text.replace(/\\%/g, '%').replace(/\\&/g, '&amp;').replace(/\\_/g, '_');
+
+                return text;
+            }).join('');
         }
 
-        function updateMistakeBadge() {
-            const unmasteredCount = mistakeBank.filter(m => !m.isMastered).length;
-            const badgeEl = document.getElementById('mistake-badge');
-            const headerCountEl = document.getElementById('mistake-header-count');
-            if (badgeEl) badgeEl.textContent = unmasteredCount;
-            if (headerCountEl) headerCountEl.textContent = `${mistakeBank.length} câu (${unmasteredCount} cần ôn)`;
-        }
-
-        // Hàm render KaTeX an toàn cho một phần tử DOM
         function renderMath(element) {
             if (!element || typeof renderMathInElement !== 'function') return;
             renderMathInElement(element, {
@@ -1609,7 +1655,7 @@
                                 <input type="radio" name="ans_${q.id}" value="${opt}" ${isChecked} onchange="recordAnswer('${q.id}', '${opt}')" class="peer sr-only">
                                 <div class="p-3.5 rounded-xl border border-slate-200 peer-checked:border-indigo-600 peer-checked:bg-indigo-50/70 hover:bg-slate-50 transition flex items-start gap-3">
                                     <span class="w-7 h-7 rounded-lg bg-slate-100 peer-checked:bg-indigo-600 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 text-slate-700 group-hover:bg-slate-200">${opt}</span>
-                                    <div class="text-sm text-slate-800 pt-1">${q.options[opt]}</div>
+                                    <div class="text-sm text-slate-800 pt-1">${formatLatexText(q.options[opt])}</div>
                                 </div>
                             </label>`;
                         }).join('')}
@@ -1628,7 +1674,7 @@
                             <tbody class="divide-y divide-slate-100">
                                 ${['a', 'b', 'c', 'd'].map(sub => `
                                 <tr class="hover:bg-slate-50/50">
-                                    <td class="py-3 px-4 text-slate-800"><strong class="text-indigo-600 mr-1">${sub})</strong> ${q.options[sub]}</td>
+                                    <td class="py-3 px-4 text-slate-800"><strong class="text-indigo-600 mr-1">${sub})</strong> ${formatLatexText(q.options[sub])}</td>
                                     <td class="py-3 px-3 text-center">
                                         <input type="radio" name="tf_${q.id}_${sub}" value="true" ${currentTF[sub] === true ? 'checked' : ''} onchange="recordTrueFalse('${q.id}', '${sub}', true)" class="w-4 h-4 text-indigo-600 focus:ring-indigo-500 cursor-pointer">
                                     </td>
@@ -1671,7 +1717,7 @@
                             </button>
                         </div>
                     </div>
-                    <div class="text-slate-900 text-base leading-relaxed font-medium">${q.content}</div>
+                    <div class="text-slate-900 text-base leading-relaxed font-medium">${formatLatexText(q.content)}</div>
                     ${renderQuestionImageBlock(q.image)}
                     ${inputHTML}
                 `;
@@ -2006,7 +2052,7 @@
                             else if (isUserChoice && !isCorrect) style = 'border-rose-500 bg-rose-50 text-rose-900';
 
                             return `<div class="p-3 rounded-xl border ${style} text-sm flex items-center justify-between">
-                                <div><strong class="mr-1.5">${opt}.</strong> ${q.options[opt]}</div>
+                                <div><strong class="mr-1.5">${opt}.</strong> ${formatLatexText(q.options[opt])}</div>
                                 ${isCorrect ? '<span class="text-xs font-bold text-emerald-600">✓ Đáp án</span>' : ''}
                                 ${isUserChoice && !isCorrect ? '<span class="text-xs font-bold text-rose-600">✗ Bạn chọn</span>' : ''}
                             </div>`;
@@ -2031,7 +2077,7 @@
                                     const uText = uVal === true ? 'Đúng' : (uVal === false ? 'Sai' : 'Trống');
                                     const cText = cVal ? 'Đúng' : 'Sai';
                                     return `<tr class="${isSubRight ? 'bg-emerald-50/30' : 'bg-rose-50/30'}">
-                                        <td class="py-2.5 px-3"><strong>${sub})</strong> ${q.options[sub]}</td>
+                                        <td class="py-2.5 px-3"><strong>${sub})</strong> ${formatLatexText(q.options[sub])}</td>
                                         <td class="py-2.5 px-3 text-center font-semibold ${isSubRight ? 'text-emerald-700' : 'text-rose-600'}">${uText}</td>
                                         <td class="py-2.5 px-3 text-center font-bold text-slate-800">${cText}</td>
                                     </tr>`;
@@ -2077,12 +2123,12 @@
                         </div>
                         ${statusBadge}
                     </div>
-                    <div class="text-slate-900 text-base leading-relaxed">${q.content}</div>
+                    <div class="text-slate-900 text-base leading-relaxed">${formatLatexText(q.content)}</div>
                     ${renderQuestionImageBlock(q.image)}
                     ${detailHTML}
                     <div class="mt-4 pt-3 border-t border-slate-100">
                         <div class="text-xs font-bold text-slate-500 uppercase mb-1">Lời giải chi tiết:</div>
-                        <div class="text-sm text-slate-700 bg-slate-50 p-3.5 rounded-xl leading-relaxed">${q.explanation}</div>
+                        <div class="text-sm text-slate-700 bg-slate-50 p-3.5 rounded-xl leading-relaxed">${formatLatexText(q.explanation)}</div>
                     </div>
                 `;
                 listContainer.appendChild(card);
@@ -2162,14 +2208,14 @@
                         ${['A', 'B', 'C', 'D'].map(opt => `
                             <label class="cursor-pointer flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-sm">
                                 <input type="radio" name="retry_${q.id}" value="${opt}" class="w-4 h-4 text-indigo-600">
-                                <span><strong>${opt}.</strong> ${q.options[opt]}</span>
+                                <span><strong>${opt}.</strong> ${formatLatexText(q.options[opt])}</span>
                             </label>`).join('')}
                     </div>`;
                 } else if (q.type === 'TRUE_FALSE') {
                     retryHTML = `<div class="mt-3 space-y-2 border border-slate-200 rounded-xl p-3 bg-slate-50/50 text-sm">
                         ${['a', 'b', 'c', 'd'].map(sub => `
                         <div class="flex flex-wrap items-center justify-between gap-2 py-1.5 border-b last:border-b-0 border-slate-200">
-                            <span class="flex-1"><strong>${sub})</strong> ${q.options[sub]}</span>
+                            <span class="flex-1"><strong>${sub})</strong> ${formatLatexText(q.options[sub])}</span>
                             <div class="flex items-center gap-3">
                                 <label class="cursor-pointer flex items-center gap-1"><input type="radio" name="retry_tf_${q.id}_${sub}" value="true"> Đúng</label>
                                 <label class="cursor-pointer flex items-center gap-1"><input type="radio" name="retry_tf_${q.id}_${sub}" value="false"> Sai</label>
@@ -2197,7 +2243,7 @@
                         <button onclick="removeMistake('${q.id}')" class="text-xs text-slate-400 hover:text-rose-600 font-medium">Xóa khỏi kho</button>
                     </div>
 
-                    <div class="text-slate-900 text-base leading-relaxed font-medium">${q.content}</div>
+                    <div class="text-slate-900 text-base leading-relaxed font-medium">${formatLatexText(q.content)}</div>
                     ${renderQuestionImageBlock(q.image)}
 
                     <!-- Khu vực thử sức làm lại -->
@@ -2218,7 +2264,7 @@
                         <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 text-slate-800 space-y-1.5">
                             <div class="font-bold text-emerald-800 text-xs uppercase">Đáp án & Lời giải chi tiết:</div>
                             <div>${formatCorrectAnswerSummary(q)}</div>
-                            <div class="pt-1 border-t border-emerald-200/60 leading-relaxed">${q.explanation}</div>
+                            <div class="pt-1 border-t border-emerald-200/60 leading-relaxed">${formatLatexText(q.explanation)}</div>
                         </div>
                     </div>
                 `;
@@ -2690,22 +2736,23 @@
 
         function updateLivePreview() {
             const type = document.getElementById('new-q-type').value;
-            const content = document.getElementById('new-q-content').value || '<span class="text-slate-400 italic">(Chưa nhập nội dung câu hỏi)</span>';
-            const explanation = document.getElementById('new-q-explanation').value;
+            const rawContent = document.getElementById('new-q-content').value;
+            const content = rawContent ? formatLatexText(rawContent) : '<span class="text-slate-400 italic">(Chưa nhập nội dung câu hỏi)</span>';
+            const explanation = formatLatexText(document.getElementById('new-q-explanation').value);
             const previewBox = document.getElementById('live-preview-box');
 
             let optionsPreview = '';
             if (type === 'MCQ') {
                 optionsPreview = `<div class="grid grid-cols-2 gap-2 mt-2">
                     ${['A', 'B', 'C', 'D'].map(opt => {
-                        const val = document.getElementById(`new-mcq-${opt}`)?.value || '...';
+                        const val = formatLatexText(document.getElementById(`new-mcq-${opt}`)?.value || '...');
                         return `<div class="p-2 rounded bg-slate-50 border border-slate-200 text-xs"><strong>${opt}.</strong> ${val}</div>`;
                     }).join('')}
                 </div>`;
             } else if (type === 'TRUE_FALSE') {
                 optionsPreview = `<div class="space-y-1 mt-2 text-xs">
                     ${['a', 'b', 'c', 'd'].map(sub => {
-                        const val = document.getElementById(`new-tf-${sub}`)?.value || '...';
+                        const val = formatLatexText(document.getElementById(`new-tf-${sub}`)?.value || '...');
                         return `<div><strong>${sub})</strong> ${val}</div>`;
                     }).join('')}
                 </div>`;
@@ -2719,7 +2766,7 @@
                 <div class="font-medium text-slate-900 leading-relaxed">${content}</div>
                 ${renderQuestionImageBlock(currentNewQuestionImage)}
                 ${optionsPreview}
-                ${explanation ? `<div class="pt-2 border-t border-slate-100 text-xs text-slate-600"><strong>Lời giải:</strong> ${explanation}</div>` : ''}
+                ${explanation ? `<div class="pt-2 border-t border-slate-100 text-xs text-slate-600 leading-relaxed"><strong>Lời giải:</strong> ${explanation}</div>` : ''}
             `;
             renderMath(previewBox);
         }
@@ -2808,11 +2855,11 @@
                 let bodyHTML = '';
                 if (q.type === 'MCQ') {
                     bodyHTML = `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2.5 text-sm">
-                        ${['A', 'B', 'C', 'D'].map(opt => `<div><strong>${opt}.</strong> ${q.options[opt]}</div>`).join('')}
+                        ${['A', 'B', 'C', 'D'].map(opt => `<div><strong>${opt}.</strong> ${formatLatexText(q.options[opt])}</div>`).join('')}
                     </div>`;
                 } else if (q.type === 'TRUE_FALSE') {
                     bodyHTML = `<div class="space-y-1 mt-2.5 text-sm pl-2">
-                        ${['a', 'b', 'c', 'd'].map(sub => `<div><strong>${sub})</strong> ${q.options[sub]}</div>`).join('')}
+                        ${['a', 'b', 'c', 'd'].map(sub => `<div><strong>${sub})</strong> ${formatLatexText(q.options[sub])}</div>`).join('')}
                     </div>`;
                 } else if (q.type === 'SHORT_ANSWER') {
                     bodyHTML = `<div class="mt-2 text-xs text-slate-500 italic no-print">Đáp số lưu hệ thống: <strong>${q.answer.value}</strong></div>`;
@@ -2828,7 +2875,7 @@
                         <button onclick="deleteBankQuestion('${q.id}')" class="text-xs text-slate-400 hover:text-rose-600 font-medium">Xóa</button>
                     </div>
                     <div class="text-slate-900 text-sm sm:text-base leading-relaxed">
-                        <span class="font-bold mr-1">Câu ${idx + 1}:</span> ${q.content}
+                        <span class="font-bold mr-1">Câu ${idx + 1}:</span> ${formatLatexText(q.content)}
                     </div>
                     ${renderQuestionImageBlock(q.image)}
                     ${bodyHTML}
@@ -3017,7 +3064,7 @@
                             else if (isStudentPick && !isCorrect) cls = 'border-rose-500 bg-rose-50 text-rose-900 font-semibold';
 
                             return `<div class="p-2.5 rounded-xl border ${cls} flex items-center justify-between">
-                                <span><strong>${opt}.</strong> ${q.options[opt]}</span>
+                                <span><strong>${opt}.</strong> ${formatLatexText(q.options[opt])}</span>
                                 ${isCorrect ? '<span class="text-xs font-bold text-emerald-600">✓ Đáp án</span>' : ''}
                                 ${isStudentPick && !isCorrect ? '<span class="text-xs font-bold text-rose-600">✗ HS chọn</span>' : ''}
                             </div>`;
@@ -3040,7 +3087,7 @@
                                     const cVal = q.answer[subKey];
                                     const ok = uVal === cVal;
                                     return `<tr class="${ok ? 'bg-emerald-50/30' : 'bg-rose-50/30'}">
-                                        <td class="py-2 px-3"><strong>${subKey})</strong> ${q.options[subKey]}</td>
+                                        <td class="py-2 px-3"><strong>${subKey})</strong> ${formatLatexText(q.options[subKey])}</td>
                                         <td class="py-2 px-3 text-center font-bold ${ok ? 'text-emerald-700' : 'text-rose-600'}">${uVal === true ? 'Đúng' : (uVal === false ? 'Sai' : 'Trống')}</td>
                                         <td class="py-2 px-3 text-center font-bold text-slate-800">${cVal ? 'Đúng' : 'Sai'}</td>
                                     </tr>`;
@@ -3086,7 +3133,7 @@
                         </div>
                         ${statusBadge}
                     </div>
-                    <div class="text-slate-900 text-sm sm:text-base leading-relaxed">${q.content}</div>
+                    <div class="text-slate-900 text-sm sm:text-base leading-relaxed">${formatLatexText(q.content)}</div>
                     ${renderQuestionImageBlock(q.image)}
                     ${answerComparisonHTML}
                 `;
