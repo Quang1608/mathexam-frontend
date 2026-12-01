@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MathExam Studio - Phòng Luyện Thi Toán Trực Tuyến</title>
+    <title>mèo luyện thi</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- KaTeX CSS & JS để render công thức Toán học siêu nhanh -->
@@ -73,25 +73,14 @@
                     <div class="flex items-center gap-2.5 mb-6">
                         <div class="w-10 h-10 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center font-extrabold text-xl">∑</div>
                         <div>
-                            <div class="font-extrabold text-lg tracking-tight">MathExam Studio</div>
-                            <div class="text-xs text-indigo-200">Hệ thống Luyện thi & Quản lý Đề Toán</div>
+                            <div class="font-extrabold text-lg tracking-tight">mèo luyện thi</div>
+                            <div class="text-xs text-indigo-200">luyện đề với meo meoo</div>
                         </div>
                     </div>
-                    <h2 class="text-xl font-bold leading-snug mb-3">Nền tảng Luyện thi Toán Trực Tuyến</h2>
+                    <h2 class="text-xl font-bold leading-snug mb-3">app luyện đề toán online</h2>
                     <p class="text-xs text-indigo-100 leading-relaxed mb-6">
-                        Hỗ trợ đầy đủ công thức Toán học LaTeX sắc nét, đa dạng cấu trúc câu hỏi chuẩn thi THPT Quốc Gia, tự động chấm điểm và lưu trữ kho câu sai cá nhân.
+                        Luyện đề toán nhanh chóng với bộ đề đa dạng, giao diện dễ nhìn, hệ thống đếm thời gian mô phòng phòng thi. Thí sinh biết kết quả ngay sau khi làm bài xong.
                     </p>
-                </div>
-
-                <div class="space-y-2.5 pt-4 border-t border-white/15 text-xs text-indigo-100">
-                    <div class="flex items-center gap-2">
-                        <span class="w-5 h-5 rounded-full bg-white/15 flex items-center justify-center text-[11px] font-bold">✓</span>
-                        <span>Giáo viên: Quản lý ngân hàng đề & chấm bài</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <span class="w-5 h-5 rounded-full bg-white/15 flex items-center justify-center text-[11px] font-bold">✓</span>
-                        <span>Học sinh: Thi thử tính giờ & ôn tập câu sai</span>
-                    </div>
                 </div>
             </div>
 
@@ -154,8 +143,8 @@
                             ∑
                         </div>
                         <div>
-                            <span class="font-extrabold text-lg tracking-tight text-slate-900">MathExam</span>
-                            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 ml-1">Studio</span>
+                            <span class="font-extrabold text-lg tracking-tight text-slate-900">mèo luyện thi</span>
+                            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 ml-1">meowww</span>
                         </div>
                     </div>
 
@@ -699,11 +688,11 @@
                 <div class="flex justify-between items-start text-sm">
                     <div>
                         <p class="font-bold uppercase">SỞ GIÁO DỤC VÀ ĐÀO TẠO</p>
-                        <p class="font-bold">TRƯỜNG THPT CHUYÊN TOÁN HỌC</p>
+                        <p class="font-bold">TRƯỜNG THPT ........</p>
                     </div>
                     <div class="text-center">
-                        <p id="print-exam-title" class="font-bold uppercase">ĐỀ KIỂM TRA ĐỊNH KỲ MÔN TOÁN</p>
-                        <p id="print-exam-subtitle" class="italic">Thời gian làm bài: 45 phút (Không kể thời gian phát đề)</p>
+                        <p id="print-exam-title" class="font-bold uppercase">ĐỀ KIỂM TRA ..................</p>
+                        <p id="print-exam-subtitle" class="italic">Thời gian làm bài: ....... phút (Không kể thời gian phát đề)</p>
                     </div>
                 </div>
                 <div class="mt-4 text-sm flex gap-8">
@@ -2299,10 +2288,16 @@
         }
 
         function removeMistake(qId) {
-            mistakeBank = mistakeBank.filter(m => m.question.id !== qId);
-            saveMistakesToStorage();
-            renderMistakeBank();
-            showToast('Đã xóa câu hỏi khỏi kho câu sai.', 'info');
+            showConfirmModal(
+                'Xóa câu hỏi khỏi kho câu sai?',
+                'Bạn có chắc chắn muốn xóa câu hỏi này khỏi Kho câu sai cá nhân không? Thao tác này không thể hoàn tác.',
+                () => {
+                    mistakeBank = mistakeBank.filter(m => m.question.id !== qId);
+                    saveMistakesToStorage();
+                    renderMistakeBank();
+                    showToast('Đã xóa câu hỏi khỏi kho câu sai.', 'info');
+                }
+            );
         }
 
         // =========================================================================
@@ -2502,7 +2497,9 @@
                             <button onclick="printPresetExam('${preset.id}')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
                                 In đề / PDF
                             </button>
-                            ${!preset.isDefault ? `<button onclick="deletePresetExam('${preset.id}')" class="px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-50 text-xs font-semibold transition">Xóa</button>` : ''}
+                            <button onclick="deletePresetExam('${preset.id}')" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs font-semibold transition">
+                                Xóa đề
+                            </button>
                         </div>
                     </div>
 
@@ -2847,10 +2844,21 @@
                 showToast('Cần giữ lại ít nhất 1 câu hỏi trong ngân hàng!', 'warning');
                 return;
             }
-            questionsBank = questionsBank.filter(q => q.id !== qId);
-            saveQuestionsToStorage();
-            renderBankList();
-            showToast('Đã xóa câu hỏi khỏi ngân hàng.', 'info');
+            const targetQ = questionsBank.find(q => q.id === qId);
+            const topicInfo = targetQ ? ` (Chuyên đề: ${targetQ.topic})` : '';
+
+            showConfirmModal(
+                'Xác nhận xóa câu hỏi?',
+                `Bạn có chắc chắn muốn xóa câu hỏi này${topicInfo} khỏi Ngân hàng câu hỏi không? Câu hỏi bị xóa sẽ không thể khôi phục lại trừ khi khôi phục toàn bộ dữ liệu mẫu.`,
+                () => {
+                    questionsBank = questionsBank.filter(q => q.id !== qId);
+                    saveQuestionsToStorage();
+                    renderBankList();
+                    renderPresetManageList();
+                    renderPresetExamSelector();
+                    showToast('Đã xóa câu hỏi khỏi ngân hàng.', 'info');
+                }
+            );
         }
 
         function confirmResetDefaultData() {
