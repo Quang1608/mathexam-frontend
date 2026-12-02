@@ -521,6 +521,10 @@
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
                             In toàn bộ ngân hàng / PDF
                         </button>
+                        <button onclick="pushLocalDataToSupabase()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition flex items-center gap-1.5 shadow-sm">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                            Đẩy dữ liệu Local lên Supabase
+                        </button>
                         <button onclick="confirmResetDefaultData()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
                             Khôi phục mẫu
                         </button>
@@ -833,212 +837,108 @@
 
     <script>
         // =========================================================================
-        // 1. DỮ LIỆU MẪU CHUẨN TOÁN THPT
+        // 1. DỮ LIỆU MẪU MẶC ĐỊNH (DỰ PHÒNG KHI CHẠY OFFLINE HOẶC KHÔI PHỤC MẪU)
         // =========================================================================
+        const DEFAULT_USERS = [
+            { id: 'admin_1', username: 'admin', password: '123', fullName: 'Giáo viên Quản trị', role: 'admin' },
+            { id: 'stu_1', username: 'hocsinh1', password: '123', fullName: 'Nguyễn Minh Anh', role: 'student' }
+        ];
+
         const DEFAULT_QUESTIONS = [
             {
-                id: 'q_01',
+                id: 'q_default_1',
                 type: 'MCQ',
-                topic: 'Giải tích - Tích phân',
-                content: 'Tính tích phân xác định $I = \\int_{0}^{1} (3x^2 + 2x + 1)\\,dx$.',
-                options: {
-                    A: '$I = 2$',
-                    B: '$I = 3$',
-                    C: '$I = 4$',
-                    D: '$I = 6$'
-                },
+                topic: 'Giải tích',
+                content: 'Cho hàm số $y = f(x)$ có đạo hàm $f\'(x) = x(x - 1)(x + 2)^2$ với mọi $x \\in \\mathbb{R}$. Số điểm cực trị của hàm số đã cho là:',
+                image: null,
+                options: { A: '$1$', B: '$2$', C: '$3$', D: '$4$' },
+                optionImages: null,
                 answer: { correct: 'B' },
-                explanation: 'Ta có nguyên hàm $F(x) = x^3 + x^2 + x$. Thay cận từ $0$ đến $1$: $I = (1^3 + 1^2 + 1) - 0 = 3$.'
+                explanation: 'Ta có $f\'(x) = 0 \\Leftrightarrow x \\in \\{0; 1; -2\\}$. Trong đó $x = -2$ là nghiệm bội chẵn nên $f\'(x)$ chỉ đổi dấu khi đi qua $x = 0$ và $x = 1$. Vậy hàm số có $2$ điểm cực trị.',
+                explanationImage: null
             },
             {
-                id: 'q_02',
+                id: 'q_default_2',
                 type: 'MCQ',
-                topic: 'Hàm số & Đạo hàm',
-                content: 'Cho hàm số $y = x^3 - 3x + 2$. Số điểm cực trị của đồ thị hàm số đã cho là:',
-                options: {
-                    A: '$0$',
-                    B: '$1$',
-                    C: '$2$',
-                    D: '$3$'
-                },
-                answer: { correct: 'C' },
-                explanation: 'Ta có $y\' = 3x^2 - 3$. Giải $y\' = 0 \\Leftrightarrow x = \\pm 1$. Vì $y\'$ đổi dấu qua hai nghiệm phân biệt nên hàm số có $2$ điểm cực trị.'
-            },
-            {
-                id: 'q_03',
-                type: 'MCQ',
-                topic: 'Số phức',
-                content: 'Cho hai số phức $z_1 = 2 + 3i$ và $z_2 = 1 - 4i$. Tính môđun của số phức $w = z_1 + z_2$.',
-                options: {
-                    A: '$|w| = \\sqrt{10}$',
-                    B: '$|w| = 10$',
-                    C: '$|w| = \\sqrt{58}$',
-                    D: '$|w| = 2\\sqrt{2}$'
-                },
+                topic: 'Nguyên hàm - Tích phân',
+                content: 'Tính tích phân $I = \\int_{0}^{1} (3x^2 + 2x - 1)\\,dx$.',
+                image: null,
+                options: { A: '$I = 1$', B: '$I = 2$', C: '$I = 0$', D: '$I = 3$' },
+                optionImages: null,
                 answer: { correct: 'A' },
-                explanation: 'Ta có $w = (2 + 1) + (3 - 4)i = 3 - i$. Do đó $|w| = \\sqrt{3^2 + (-1)^2} = \\sqrt{10}$.'
+                explanation: '$I = \\left.(x^3 + x^2 - x)\\right|_{0}^{1} = (1 + 1 - 1) - 0 = 1$.',
+                explanationImage: null
             },
             {
-                id: 'q_04',
-                type: 'MCQ',
-                topic: 'Hình học không gian Oxyz',
-                content: 'Trong không gian $Oxyz$, mặt cầu $(S): (x - 1)^2 + (y + 2)^2 + (z - 3)^2 = 16$ có tâm $I$ và bán kính $R$ là:',
-                options: {
-                    A: '$I(-1; 2; -3), R = 4$',
-                    B: '$I(1; -2; 3), R = 16$',
-                    C: '$I(1; -2; 3), R = 4$',
-                    D: '$I(-1; 2; -3), R = 16$'
-                },
-                answer: { correct: 'C' },
-                explanation: 'Phương trình mặt cầu chuẩn $(x - a)^2 + (y - b)^2 + (z - c)^2 = R^2$ có tâm $I(1; -2; 3)$ và bán kính $R = \\sqrt{16} = 4$.'
-            },
-            {
-                id: 'q_05',
+                id: 'q_default_3',
                 type: 'TRUE_FALSE',
-                topic: 'Khảo sát hàm số',
-                content: 'Cho hàm số $f(x) = \\frac{2x - 1}{x + 1}$. Xét tính đúng sai của các mệnh đề sau:',
+                topic: 'Hàm số & Đồ thị',
+                content: 'Cho hàm số $y = \\frac{2x - 1}{x - 1}$ có đồ thị $(C)$. Xét tính đúng sai của các mệnh đề sau:',
+                image: null,
                 options: {
-                    a: 'Tập xác định của hàm số là $D = \\mathbb{R} \\setminus \\{-1\\}$.',
-                    b: 'Đạo hàm của hàm số là $f\'(x) = \\frac{1}{(x + 1)^2}$ với mọi $x \\neq -1$.',
-                    c: 'Đồ thị hàm số có đường tiệm cận ngang là $y = 2$.',
-                    d: 'Hàm số nghịch biến trên từng khoảng xác định.'
+                    a: 'Tập xác định của hàm số là $D = \\mathbb{R} \\setminus \\{1\\}$.',
+                    b: 'Đồ thị $(C)$ có tiệm cận đứng là đường thẳng $x = 2$.',
+                    c: 'Hàm số nghịch biến trên từng khoảng xác định.',
+                    d: 'Đồ thị $(C)$ cắt trục tung tại điểm có tung độ bằng $-1$.'
                 },
+                optionImages: null,
                 answer: { a: true, b: false, c: true, d: false },
-                explanation: 'a) Đúng vì mẫu $x + 1 \\neq 0 \\Leftrightarrow x \\neq -1$.<br>b) Sai vì $f\'(x) = \\frac{2\\cdot 1 - (-1)\\cdot 1}{(x+1)^2} = \\frac{3}{(x+1)^2}$.<br>c) Đúng vì $\\lim_{x \\to \\pm\\infty} f(x) = 2$.<br>d) Sai vì $f\'(x) > 0$ nên hàm số đồng biến trên từng khoảng xác định.'
+                explanation: 'a) Đúng vì mẫu $x - 1 \\ne 0$.\\\\b) Sai vì tiệm cận đứng là $x = 1$, tiệm cận ngang là $y = 2$.\\\\c) Đúng vì $y\' = \\frac{-1}{(x-1)^2} < 0, \\forall x \\ne 1$.\\\\d) Sai vì tại $x = 0 \\Rightarrow y = 1$.',
+                explanationImage: null
             },
             {
-                id: 'q_06',
-                type: 'TRUE_FALSE',
-                topic: 'Xác suất & Tổ hợp',
-                content: 'Một hộp chứa $5$ viên bi xanh và $4$ viên bi đỏ. Lấy ngẫu nhiên đồng thời $2$ viên bi từ hộp. Xét các mệnh đề sau:',
-                options: {
-                    a: 'Số phần tử của không gian mẫu là $n(\\Omega) = 36$.',
-                    b: 'Xác suất để lấy được $2$ viên bi cùng màu xanh là $\\frac{5}{18}$.',
-                    c: 'Xác suất để lấy được $2$ viên bi khác màu là $\\frac{4}{9}$.',
-                    d: 'Xác suất để lấy được ít nhất $1$ viên bi đỏ là $\\frac{13}{18}$.'
-                },
-                answer: { a: true, b: true, c: false, d: true },
-                explanation: 'a) Đúng: $n(\\Omega) = C_9^2 = 36$.<br>b) Đúng: $P = \\frac{C_5^2}{36} = \\frac{10}{36} = \\frac{5}{18}$.<br>c) Sai: $P = \\frac{5 \\times 4}{36} = \\frac{20}{36} = \\frac{5}{9}$.<br>d) Đúng: Dùng biến cố đối $1 - \\frac{5}{18} = \\frac{13}{18}$.'
-            },
-            {
-                id: 'q_07',
+                id: 'q_default_4',
                 type: 'SHORT_ANSWER',
-                topic: 'Mũ & Logarit',
-                content: 'Tìm nghiệm thực của phương trình $\\log_2(3x - 2) = 3$. (Nhập kết quả làm tròn đến hàng phần trăm, ví dụ: 3.33 hoặc nhập phân số 10/3)',
+                topic: 'Hình học không gian Oxyz',
+                content: 'Trong không gian $Oxyz$, cho hai điểm $A(1; 2; -1)$ và $B(3; -2; 3)$. Tính độ dài đoạn thẳng $AB$ (làm tròn đến hàng phần trăm).',
+                image: null,
                 options: null,
-                answer: { value: 3.33, tolerance: 0.02 },
-                explanation: 'Điều kiện: $x > \\frac{2}{3}$. Phương trình tương đương $3x - 2 = 2^3 = 8 \\Leftrightarrow 3x = 10 \\Leftrightarrow x = \\frac{10}{3} \\approx 3.33$.'
+                optionImages: null,
+                answer: { value: 6, tolerance: 0.02 },
+                explanation: '$\\overrightarrow{AB} = (2; -4; 4) \\Rightarrow AB = \\sqrt{2^2 + (-4)^2 + 4^2} = \\sqrt{36} = 6$.',
+                explanationImage: null
             },
             {
-                id: 'q_08',
-                type: 'SHORT_ANSWER',
-                topic: 'Ứng dụng Tích phân',
-                content: 'Tính diện tích $S$ của hình phẳng giới hạn bởi đồ thị hàm số $y = x^2 - 2x$, trục hoành $Ox$ và hai đường thẳng $x = 0, x = 2$. (Nhập kết quả làm tròn 2 chữ số thập phân hoặc phân số 4/3)',
-                options: null,
-                answer: { value: 1.33, tolerance: 0.02 },
-                explanation: 'Trên đoạn $[0; 2]$, $x^2 - 2x \\le 0$ nên $S = \\int_{0}^{2} |x^2 - 2x|\\,dx = \\int_{0}^{2} (2x - x^2)\\,dx = \\left.\\left(x^2 - \\frac{x^3}{3}\\right)\\right|_0^2 = 4 - \\frac{8}{3} = \\frac{4}{3} \\approx 1.33$.'
-            },
-            {
-                id: 'q_09',
+                id: 'q_default_5',
                 type: 'ESSAY',
-                topic: 'Phương trình lượng giác',
-                content: 'Giải phương trình lượng giác sau trên tập số thực: $2\\cos^2 x - 3\\cos x + 1 = 0$.',
+                topic: 'Phương trình mũ - Logarit',
+                content: 'Giải phương trình: $\\log_2(x - 1) + \\log_2(x + 1) = 3$.',
+                image: null,
                 options: null,
+                optionImages: null,
                 answer: {
                     rubric: [
-                        { step: 'Đặt ẩn phụ $t = \\cos x$ ($-1 \\le t \\le 1$) và giải đúng $t = 1$ hoặc $t = \\frac{1}{2}$', ratio: 0.4 },
-                        { step: 'Giải đúng họ nghiệm $x = k2\\pi$ ($k \\in \\mathbb{Z}$)', ratio: 0.3 },
-                        { step: 'Giải đúng họ nghiệm $x = \\pm\\frac{\\pi}{3} + k2\\pi$ ($k \\in \\mathbb{Z}$)', ratio: 0.3 }
+                        { step: 'Tìm đúng điều kiện xác định $x > 1$', ratio: 0.4 },
+                        { step: 'Biến đổi về phương trình $x^2 - 1 = 8 \\Leftrightarrow x = \\pm 3$', ratio: 0.4 },
+                        { step: 'Đối chiếu điều kiện và kết luận nghiệm duy nhất $x = 3$', ratio: 0.2 }
                     ]
                 },
-                explanation: 'Coi đây là phương trình bậc hai theo $\\cos x$: $\\left[\\begin{matrix} \\cos x = 1 \\\\ \\cos x = \\frac{1}{2} \\end{matrix}\\right. \\Leftrightarrow \\left[\\begin{matrix} x = k2\\pi \\\\ x = \\pm\\frac{\\pi}{3} + k2\\pi \\end{matrix}\\right. (k \\in \\mathbb{Z})$.'
-            },
-            {
-                id: 'q_10',
-                type: 'ESSAY',
-                topic: 'Bất đẳng thức & Cực trị',
-                content: 'Tìm giá trị lớn nhất và giá trị nhỏ nhất của hàm số $y = x + \\frac{4}{x}$ trên đoạn $[1; 3]$.',
-                options: null,
-                answer: {
-                    rubric: [
-                        { step: 'Tính đúng đạo hàm $y\' = 1 - \\frac{4}{x^2}$ và tìm nghiệm $x = 2 \\in [1; 3]$', ratio: 0.4 },
-                        { step: 'Tính đúng các giá trị tại biên và điểm tới hạn: $y(1) = 5, y(2) = 4, y(3) = \\frac{13}{3}$', ratio: 0.4 },
-                        { step: 'Kết luận chính xác $\\max_{[1;3]} y = 5$ tại $x=1$ và $\\min_{[1;3]} y = 4$ tại $x=2$', ratio: 0.2 }
-                    ]
-                },
-                explanation: 'Hàm số liên tục trên $[1; 3]$. Ta có $y\' = 1 - \\frac{4}{x^2} = 0 \\Leftrightarrow x = 2$ (do $x \\in [1; 3]$).<br>Tính giá trị: $y(1) = 5$; $y(2) = 4$; $y(3) = \\frac{13}{3} \\approx 4.33$.<br>Vậy $\\max_{[1;3]} y = 5$ đạt được tại $x = 1$ và $\\min_{[1;3]} y = 4$ đạt được tại $x = 2$.'
+                explanation: 'Điều kiện: $x > 1$.\\\\Phương trình $\\Leftrightarrow \\log_2[(x-1)(x+1)] = 3 \\Leftrightarrow x^2 - 1 = 8 \\Leftrightarrow x^2 = 9 \\Leftrightarrow x = 3$ (do $x > 1$).',
+                explanationImage: null
             }
         ];
 
         const DEFAULT_PRESET_EXAMS = [
             {
-                id: 'preset_thptqg_01',
-                title: 'Đề thi thử THPT Quốc Gia - Đề số 01',
-                duration: 90,
-                description: 'Đề tổng hợp toàn diện 10 câu chuẩn cấu trúc mới: 4 câu Trắc nghiệm, 2 câu Đúng/Sai, 2 câu Trả lời ngắn và 2 câu Tự luận.',
-                questionIds: ['q_01', 'q_02', 'q_03', 'q_04', 'q_05', 'q_06', 'q_07', 'q_08', 'q_09', 'q_10'],
-                scoringConfig: { mode: 'equal' },
-                isDefault: true
-            },
-            {
-                id: 'preset_giaitich_45',
-                title: 'Đề kiểm tra 1 tiết Giải tích',
+                id: 'preset_default_1',
+                title: 'Đề kiểm tra tổng hợp Toán 12 - Đề số 01',
                 duration: 45,
-                description: 'Chuyên đề Hàm số, Tích phân và Phương trình Logarit. Thứ tự câu hỏi từ cơ bản đến vận dụng.',
-                questionIds: ['q_01', 'q_02', 'q_05', 'q_07', 'q_09', 'q_10'],
+                description: 'Đề cấu trúc chuẩn gồm Trắc nghiệm 4 phương án, Đúng/Sai, Trả lời ngắn và Tự luận.',
+                questionIds: ['q_default_1', 'q_default_2', 'q_default_3', 'q_default_4', 'q_default_5'],
                 scoringConfig: { mode: 'equal' },
                 isDefault: true
             }
         ];
 
-        const DEFAULT_USERS = [
-            { id: 'u_admin', username: 'admin', password: '123456', fullName: 'Giáo viên Quản trị', role: 'admin' },
-            { id: 'u_hs1', username: 'hocsinh1', password: '123456', fullName: 'Nguyễn Văn An', role: 'student' },
-            { id: 'u_hs2', username: 'hocsinh2', password: '123456', fullName: 'Trần Thị Bình', role: 'student' }
-        ];
-
-        const DEFAULT_SUBMISSIONS = [
-            {
-                id: 'sub_demo_01',
-                studentId: 'u_hs1',
-                studentName: 'Nguyễn Văn An',
-                examTitle: 'Đề kiểm tra 1 tiết Giải tích',
-                mode: 'PRESET',
-                submittedAt: '28/11/2026, 20:15:30',
-                timeTakenSeconds: 1845,
-                totalScore: 7.50,
-                items: [
-                    { question: DEFAULT_QUESTIONS[0], userResponse: 'B', earnedRatio: 1, maxScore: 1.6667, status: 'CORRECT', checkedRubricIndices: [] },
-                    { question: DEFAULT_QUESTIONS[1], userResponse: 'A', earnedRatio: 0, maxScore: 1.6667, status: 'WRONG', checkedRubricIndices: [] },
-                    { question: DEFAULT_QUESTIONS[4], userResponse: { a: true, b: false, c: true, d: true }, earnedRatio: 0.5, maxScore: 1.6667, status: 'PARTIAL', checkedRubricIndices: [] },
-                    { question: DEFAULT_QUESTIONS[6], userResponse: '10/3', earnedRatio: 1, maxScore: 1.6667, status: 'CORRECT', checkedRubricIndices: [] },
-                    { question: DEFAULT_QUESTIONS[8], userResponse: 'Đặt t = cos(x) => t = 1 hoặc t = 1/2 => x = k2pi hoặc x = +-pi/3 + k2pi', earnedRatio: 1, maxScore: 1.6667, status: 'CORRECT', checkedRubricIndices: [0, 1, 2] },
-                    { question: DEFAULT_QUESTIONS[9], userResponse: 'y\' = 1 - 4/x^2 = 0 => x = 2. Tính y(1)=5, y(2)=4, y(3)=13/3.', earnedRatio: 0.8, maxScore: 1.6667, status: 'PARTIAL', checkedRubricIndices: [0, 1] }
-                ]
-            },
-            {
-                id: 'sub_demo_02',
-                studentId: 'u_hs2',
-                studentName: 'Trần Thị Bình',
-                examTitle: 'Đề kiểm tra 1 tiết Giải tích',
-                mode: 'PRESET',
-                submittedAt: '29/11/2026, 09:42:10',
-                timeTakenSeconds: 2410,
-                totalScore: 8.75,
-                items: [
-                    { question: DEFAULT_QUESTIONS[0], userResponse: 'B', earnedRatio: 1, maxScore: 1.6667, status: 'CORRECT', checkedRubricIndices: [] },
-                    { question: DEFAULT_QUESTIONS[1], userResponse: 'C', earnedRatio: 1, maxScore: 1.6667, status: 'CORRECT', checkedRubricIndices: [] },
-                    { question: DEFAULT_QUESTIONS[4], userResponse: { a: true, b: false, c: true, d: false }, earnedRatio: 1, maxScore: 1.6667, status: 'CORRECT', checkedRubricIndices: [] },
-                    { question: DEFAULT_QUESTIONS[6], userResponse: '3.33', earnedRatio: 1, maxScore: 1.6667, status: 'CORRECT', checkedRubricIndices: [] },
-                    { question: DEFAULT_QUESTIONS[8], userResponse: 'cos x = 1 => x = k2pi; cos x = 1/2 => x = +-pi/3 + k2pi', earnedRatio: 1, maxScore: 1.6667, status: 'CORRECT', checkedRubricIndices: [0, 1, 2] },
-                    { question: DEFAULT_QUESTIONS[9], userResponse: 'x = 2 => min y = 4', earnedRatio: 0.25, maxScore: 1.6667, status: 'PARTIAL', checkedRubricIndices: [0] }
-                ]
-            }
-        ];
+        const DEFAULT_SUBMISSIONS = [];
 
         // =========================================================================
-        // 2. QUẢN LÝ TRẠNG THÁI ỨNG DỤNG, TÀI KHOẢN & LOCALSTORAGE
+        // 2. QUẢN LÝ TRẠNG THÁI ỨNG DỤNG, TÀI KHOẢN & KẾT NỐI SUPABASE QUA RENDER
         // =========================================================================
+        // 👉 THAY LINK RENDER BACKEND CỦA BẠN VÀO ĐÂY (Ví dụ: "https://mathexam-backend.onrender.com")
+        // Nếu để rỗng "" thì web sẽ chạy ở chế độ Offline (lưu tạm trên trình duyệt localStorage)
+        const API_BASE_URL = "https://mathexam-backend.onrender.com";
+
         const STORAGE_KEYS = {
             USERS: 'mathexam_users_v2',
             CURRENT_USER: 'mathexam_current_user_v2',
@@ -1070,8 +970,11 @@
             initApp();
         };
 
-        function initApp() {
+        async function initApp() {
             loadAppData();
+            if (API_BASE_URL) {
+                await syncQuestionsFromServer();
+            }
             renderDynamicAnswerFields();
             renderBankList();
             renderPresetExamsRadioList();
@@ -1082,9 +985,8 @@
             if (savedSessionUser) {
                 try {
                     const parsedUser = JSON.parse(savedSessionUser);
-                    const foundUser = usersList.find(u => u.id === parsedUser.id);
-                    if (foundUser) {
-                        currentUser = foundUser;
+                    if (parsedUser && parsedUser.username) {
+                        currentUser = parsedUser;
                         onUserAuthenticated();
                         return;
                     }
@@ -1093,6 +995,21 @@
                 }
             }
             document.getElementById('auth-screen').classList.remove('hidden');
+        }
+
+        async function syncQuestionsFromServer() {
+            try {
+                const res = await fetch(`${API_BASE_URL}/api/questions`);
+                if (res.ok) {
+                    const serverQuestions = await res.json();
+                    if (Array.isArray(serverQuestions) && serverQuestions.length > 0) {
+                        questionsBank = serverQuestions;
+                        saveQuestionsToStorage();
+                    }
+                }
+            } catch (err) {
+                console.warn('Không thể tải câu hỏi từ Server, tạm dùng dữ liệu local:', err);
+            }
         }
 
         function loadAppData() {
@@ -1345,15 +1262,15 @@
         }
 
         // =========================================================================
-        // 4. HỆ THỐNG ĐĂNG NHẬP, ĐĂNG KÝ & PHÂN QUYỀN NGƯỜI DÙNG
+        // 4. XÁC THỰC ĐĂNG NHẬP, ĐĂNG KÝ & PHÂN QUYỀN NGƯỜI DÙNG
         // =========================================================================
         function switchAuthForm(mode) {
             const loginForm = document.getElementById('login-form');
             const regForm = document.getElementById('register-form');
             const tabLogin = document.getElementById('auth-tab-login');
             const tabReg = document.getElementById('auth-tab-register');
-            const statusBanner = document.getElementById('login-status-banner');
-            if (statusBanner) statusBanner.classList.add('hidden');
+            const banner = document.getElementById('login-status-banner');
+            if (banner) banner.classList.add('hidden');
 
             if (mode === 'login') {
                 loginForm.classList.remove('hidden');
@@ -1361,8 +1278,8 @@
                 tabLogin.className = 'flex-1 py-2 rounded-lg text-sm font-bold bg-white text-indigo-700 shadow-sm transition';
                 tabReg.className = 'flex-1 py-2 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 transition';
             } else {
-                loginForm.classList.add('hidden');
                 regForm.classList.remove('hidden');
+                loginForm.classList.add('hidden');
                 tabReg.className = 'flex-1 py-2 rounded-lg text-sm font-bold bg-white text-emerald-700 shadow-sm transition';
                 tabLogin.className = 'flex-1 py-2 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 transition';
             }
@@ -1371,27 +1288,60 @@
         function setLoginLoadingState(isLoading) {
             const btn = document.getElementById('login-submit-btn');
             const banner = document.getElementById('login-status-banner');
-            if (!btn || !banner) return;
+            if (!btn) return;
 
             if (isLoading) {
                 btn.disabled = true;
-                btn.innerHTML = `
-                    <svg class="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
-                    <span>Đang đăng nhập...</span>
-                `;
-                banner.className = 'rounded-xl p-3 text-xs font-medium flex items-center gap-2.5 bg-indigo-50 text-indigo-700 border border-indigo-200';
-                banner.innerHTML = `<span>Đang xác thực tài khoản, vui lòng đợi trong giây lát...</span>`;
-                banner.classList.remove('hidden');
+                btn.innerHTML = `<svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg><span>Đang kết nối & đăng nhập...</span>`;
+                if (banner) {
+                    banner.className = 'rounded-xl p-3 text-xs font-semibold flex items-center gap-2 bg-indigo-50 text-indigo-700 border border-indigo-200';
+                    banner.innerHTML = `<span>Đang xác thực tài khoản với máy chủ, vui lòng đợi trong giây lát...</span>`;
+                    banner.classList.remove('hidden');
+                }
             } else {
                 btn.disabled = false;
                 btn.innerHTML = `<span>Đăng nhập vào hệ thống</span>`;
             }
         }
 
-        function handleLoginSubmit(e) {
+        function onUserAuthenticated() {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('header-user-name').textContent = currentUser.fullName;
+            document.getElementById('header-user-role').textContent = currentUser.role === 'admin' ? 'Quản trị viên' : 'Học sinh';
+            document.getElementById('mobile-user-badge').textContent = currentUser.fullName;
+
+            const studentNavs = document.querySelectorAll('.student-nav');
+            const adminNavs = document.querySelectorAll('.admin-nav');
+
+            if (currentUser.role === 'admin') {
+                studentNavs.forEach(el => el.classList.add('hidden'));
+                adminNavs.forEach(el => el.classList.remove('hidden'));
+                switchTab('admin-submissions');
+            } else {
+                adminNavs.forEach(el => el.classList.add('hidden'));
+                studentNavs.forEach(el => el.classList.remove('hidden'));
+                mistakeBank = mistakeBankByUser[currentUser.id] || [];
+                updateMistakeBadge();
+
+                const savedActive = localStorage.getItem(STORAGE_KEYS.ACTIVE_EXAM);
+                if (savedActive) {
+                    try {
+                        const parsed = JSON.parse(savedActive);
+                        if (parsed && parsed.studentId === currentUser.id && parsed.deadline > Date.now()) {
+                            activeExam = parsed;
+                            switchTab('exam');
+                            beginExamSession(true);
+                            return;
+                        }
+                    } catch (e) {
+                        localStorage.removeItem(STORAGE_KEYS.ACTIVE_EXAM);
+                    }
+                }
+                switchTab('exam');
+            }
+        }
+
+        async function handleLoginSubmit(e) {
             e.preventDefault();
             const username = document.getElementById('login-username').value.trim();
             const password = document.getElementById('login-password').value.trim();
@@ -1399,6 +1349,56 @@
 
             setLoginLoadingState(true);
 
+            // Chế độ kết nối Server thật (Render + Supabase)
+            if (API_BASE_URL) {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/api/login`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ username, password })
+                    });
+
+                    setLoginLoadingState(false);
+
+                    if (!response.ok) {
+                        const errData = await response.json().catch(() => ({}));
+                        const errMsg = errData.detail || 'Tên đăng nhập hoặc mật khẩu không chính xác!';
+                        if (banner) {
+                            banner.className = 'rounded-xl p-3 text-xs font-bold flex items-center gap-2 bg-rose-50 text-rose-700 border border-rose-200';
+                            banner.innerHTML = `<span>${errMsg}</span>`;
+                            banner.classList.remove('hidden');
+                        }
+                        showToast(errMsg, 'error');
+                        return;
+                    }
+
+                    const user = await response.json();
+                    if (banner) banner.classList.add('hidden');
+                    currentUser = {
+                        id: String(user.id),
+                        username: user.username,
+                        fullName: user.fullName || user.full_name || user.username,
+                        role: user.role || 'student'
+                    };
+                    localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(currentUser));
+                    await syncQuestionsFromServer();
+                    renderBankList();
+                    onUserAuthenticated();
+                    showToast(`Xin chào ${currentUser.fullName}!`, 'success');
+                } catch (networkErr) {
+                    setLoginLoadingState(false);
+                    const msg = 'Không kết nối được máy chủ Render (Server có thể đang khởi động, thử lại sau 15s)!';
+                    if (banner) {
+                        banner.className = 'rounded-xl p-3 text-xs font-bold flex items-center gap-2 bg-rose-50 text-rose-700 border border-rose-200';
+                        banner.innerHTML = `<span>${msg}</span>`;
+                        banner.classList.remove('hidden');
+                    }
+                    showToast(msg, 'error');
+                }
+                return;
+            }
+
+            // Chế độ dự phòng Offline (localStorage)
             setTimeout(() => {
                 const user = usersList.find(u => u.username === username && u.password === password);
                 setLoginLoadingState(false);
@@ -1431,68 +1431,57 @@
                 showToast('Mật khẩu cần tối thiểu 4 ký tự!', 'warning');
                 return;
             }
-            if (usersList.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+
+            if (API_BASE_URL) {
+                const btn = document.getElementById('register-submit-btn');
+                if (btn) btn.disabled = true;
+                fetch(`${API_BASE_URL}/api/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ fullName, username, password })
+                })
+                .then(async res => {
+                    if (btn) btn.disabled = false;
+                    const data = await res.json();
+                    if (!res.ok) {
+                        showToast(data.detail || 'Đăng ký thất bại!', 'error');
+                        return;
+                    }
+                    currentUser = {
+                        id: String(data.id),
+                        username: data.username,
+                        fullName: data.fullName || fullName,
+                        role: data.role || 'student'
+                    };
+                    localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(currentUser));
+                    onUserAuthenticated();
+                    showToast(`Đã tạo tài khoản trên Supabase! Chào ${currentUser.fullName}!`, 'success');
+                })
+                .catch(() => {
+                    if (btn) btn.disabled = false;
+                    showToast('Không kết nối được máy chủ Render!', 'error');
+                });
+                return;
+            }
+
+            if (usersList.some(u => u.username === username)) {
                 showToast('Tên đăng nhập này đã có người sử dụng!', 'error');
                 return;
             }
 
             const newUser = {
-                id: 'u_' + Date.now(),
+                id: 'stu_' + Date.now(),
                 username,
                 password,
                 fullName,
                 role: 'student'
             };
-
             usersList.push(newUser);
             localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(usersList));
             currentUser = newUser;
             localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(newUser));
             onUserAuthenticated();
-            showToast(`Tạo tài khoản thành công! Chào mừng ${fullName}.`, 'success');
-        }
-
-        function onUserAuthenticated() {
-            if (!currentUser) return;
-            document.getElementById('auth-screen').classList.add('hidden');
-
-            document.getElementById('header-user-name').textContent = currentUser.fullName;
-            document.getElementById('header-user-role').textContent = currentUser.role === 'admin' ? 'Quản trị viên' : 'Học sinh';
-            document.getElementById('mobile-user-badge').textContent = `${currentUser.fullName} (${currentUser.role === 'admin' ? 'Admin' : 'HS'})`;
-
-            const studentNavs = document.querySelectorAll('.student-nav');
-            const adminNavs = document.querySelectorAll('.admin-nav');
-
-            if (currentUser.role === 'admin') {
-                studentNavs.forEach(el => el.classList.add('hidden'));
-                adminNavs.forEach(el => el.classList.remove('hidden'));
-                switchTab('admin-submissions');
-            } else {
-                adminNavs.forEach(el => el.classList.add('hidden'));
-                studentNavs.forEach(el => el.classList.remove('hidden'));
-
-                mistakeBank = mistakeBankByUser[currentUser.id] || [];
-                updateMistakeBadge();
-
-                const savedActive = localStorage.getItem(STORAGE_KEYS.ACTIVE_EXAM);
-                if (savedActive) {
-                    try {
-                        const parsed = JSON.parse(savedActive);
-                        if (parsed && parsed.deadline > Date.now() && (!parsed.studentId || parsed.studentId === currentUser.id)) {
-                            activeExam = parsed;
-                            switchTab('exam');
-                            beginExamSession(true);
-                            showToast('Đã khôi phục phiên làm bài đang dở của bạn!', 'info');
-                            return;
-                        } else if (parsed && parsed.deadline <= Date.now()) {
-                            localStorage.removeItem(STORAGE_KEYS.ACTIVE_EXAM);
-                        }
-                    } catch (e) {
-                        localStorage.removeItem(STORAGE_KEYS.ACTIVE_EXAM);
-                    }
-                }
-                switchTab('exam');
-            }
+            showToast(`Tạo tài khoản thành công! Chào ${fullName}!`, 'success');
         }
 
         function logoutUser() {
@@ -3037,7 +3026,7 @@
             panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
-        function saveNewQuestion() {
+        async function saveNewQuestion() {
             const type = document.getElementById('new-q-type').value;
             const topic = document.getElementById('new-q-topic').value.trim() || 'Toán tổng hợp';
             const content = document.getElementById('new-q-content').value.trim();
@@ -3109,6 +3098,25 @@
             }
 
             if (editingQuestionId) {
+                if (API_BASE_URL) {
+                    try {
+                        await fetch(`${API_BASE_URL}/api/questions/${editingQuestionId}`, {
+                            method: 'PUT',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                type: questionPayload.type,
+                                topic: questionPayload.topic,
+                                content: questionPayload.content,
+                                image_url: questionPayload.image,
+                                options_json: questionPayload.options,
+                                answer_json: questionPayload.answer,
+                                explanation: questionPayload.explanation
+                            })
+                        });
+                    } catch (e) {
+                        console.warn('Lỗi cập nhật câu hỏi lên Server:', e);
+                    }
+                }
                 const existingIndex = questionsBank.findIndex(q => q.id === editingQuestionId);
                 if (existingIndex !== -1) {
                     questionsBank[existingIndex] = questionPayload;
@@ -3122,12 +3130,40 @@
                 document.getElementById('add-question-panel').classList.add('hidden');
                 showToast('Đã cập nhật câu hỏi thành công!', 'success');
             } else {
+                if (API_BASE_URL) {
+                    try {
+                        const res = await fetch(`${API_BASE_URL}/api/questions`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                type: questionPayload.type,
+                                topic: questionPayload.topic,
+                                content: questionPayload.content,
+                                image_url: questionPayload.image,
+                                options_json: questionPayload.options,
+                                answer_json: questionPayload.answer,
+                                explanation: questionPayload.explanation
+                            })
+                        });
+                        if (res.ok) {
+                            const saved = await res.json();
+                            if (saved.id) questionPayload.id = String(saved.id);
+                            showToast('Đã lưu câu hỏi lên Database Supabase!', 'success');
+                        } else {
+                            showToast('Lỗi lưu lên Server, đã lưu tạm trên trình duyệt.', 'warning');
+                        }
+                    } catch (e) {
+                        showToast('Mất kết nối Server, đã lưu tạm trên trình duyệt.', 'warning');
+                    }
+                } else {
+                    showToast('Đã thêm câu hỏi mới vào ngân hàng!', 'success');
+                }
+
                 questionsBank.unshift(questionPayload);
                 saveQuestionsToStorage();
                 renderBankList();
                 resetQuestionFormState();
                 document.getElementById('add-question-panel').classList.add('hidden');
-                showToast('Đã thêm câu hỏi mới vào ngân hàng!', 'success');
             }
         }
 
@@ -3220,7 +3256,14 @@
             showConfirmModal(
                 'Cảnh báo xóa câu hỏi',
                 `Bạn có chắc chắn muốn xóa vĩnh viễn câu hỏi này${topicLabel} khỏi Ngân hàng câu hỏi không? Câu hỏi cũng sẽ tự động bị gỡ khỏi các đề thiết kế sẵn đang chứa nó.`,
-                () => {
+                async () => {
+                    if (API_BASE_URL) {
+                        try {
+                            await fetch(`${API_BASE_URL}/api/questions/${qId}`, { method: 'DELETE' });
+                        } catch (e) {
+                            console.warn('Lỗi xóa trên Server:', e);
+                        }
+                    }
                     questionsBank = questionsBank.filter(item => item.id !== qId);
                     presetExams.forEach(p => {
                         p.questionIds = p.questionIds.filter(id => id !== qId);
@@ -3230,6 +3273,41 @@
                     renderBankList();
                     renderPresetManageList();
                     showToast('Đã xóa câu hỏi khỏi ngân hàng.', 'info');
+                }
+            );
+        }
+
+        async function pushLocalDataToSupabase() {
+            if (!API_BASE_URL) {
+                showToast('Chưa cấu hình API_BASE_URL tới Render!', 'error');
+                return;
+            }
+            showConfirmModal(
+                'Đẩy dữ liệu Local lên Supabase?',
+                `Hệ thống sẽ đồng bộ ${questionsBank.length} câu hỏi và ${usersList.length} tài khoản hiện có trên trình duyệt của bạn lên Database Supabase (tự động bỏ qua các mục đã trùng).`,
+                async () => {
+                    try {
+                        showToast('Đang đồng bộ dữ liệu lên Supabase...', 'info');
+                        const res = await fetch(`${API_BASE_URL}/api/sync-bulk`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                users: usersList,
+                                questions: questionsBank
+                            })
+                        });
+                        if (!res.ok) {
+                            const err = await res.json().catch(() => ({}));
+                            showToast(err.detail || 'Lỗi đồng bộ dữ liệu!', 'error');
+                            return;
+                        }
+                        const result = await res.json();
+                        await syncQuestionsFromServer();
+                        renderBankList();
+                        showToast(`Hoàn tất! Đã thêm ${result.added_questions} câu hỏi và ${result.added_users} tài khoản lên Supabase.`, 'success');
+                    } catch (err) {
+                        showToast('Không thể kết nối tới Render Backend để đồng bộ!', 'error');
+                    }
                 }
             );
         }
