@@ -425,6 +425,7 @@
                             <div class="flex flex-wrap items-center gap-2">
                                 <span id="res-exam-title" class="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">Kết quả bài làm</span>
                                 <span id="res-submitted-at" class="text-xs text-slate-400 font-medium"></span>
+                                <span id="res-sync-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full"></span>
                             </div>
                             <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3">Bảng Điểm & Đáp Án Chi Tiết</h2>
                             <p class="text-slate-500 text-sm mt-1">Các câu làm sai đã được tự động lưu vào <strong>Kho câu sai</strong> cá nhân của bạn.</p>
@@ -453,6 +454,9 @@
                         </button>
                         <button onclick="switchTab('mistakes')" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-semibold transition">
                             Ôn tập ngay các câu sai →
+                        </button>
+                        <button id="res-retry-sync-btn" onclick="retrySyncCurrentStudentSubmission()" class="hidden px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-sm font-bold transition">
+                            ☁️ Đẩy lại bài này lên Server
                         </button>
                     </div>
                 </div>
@@ -799,9 +803,9 @@
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
                                 Tải bài làm mới nhất từ Server
                             </button>
-                            <button onclick="pushLocalDataToSupabase()" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition flex items-center gap-1.5">
+                            <button onclick="pushAllSubmissionsToServer()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-xs">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
-                                Đẩy dữ liệu Local lên Supabase
+                                Đẩy toàn bộ bài làm lên Supabase
                             </button>
                         </div>
                     </div>
@@ -1274,6 +1278,56 @@
             }
         }
 
+        function normalizeServerSubmission(raw) {
+            let parsedItems = raw.items ?? raw.items_json ?? [];
+            if (typeof parsedItems === 'string') {
+                try { parsedItems = JSON.parse(parsedItems); } catch (e) { parsedItems = []; }
+            }
+            return {
+                id: String(raw.id),
+                studentId: String(raw.studentId ?? raw.student_id ?? ''),
+                studentName: raw.studentName ?? raw.student_name ?? 'Học sinh',
+                examTitle: raw.examTitle ?? raw.exam_title ?? 'Đề luyện thi',
+                mode: raw.mode || 'PRESET',
+                submittedAt: raw.submittedAt ?? raw.submitted_at ?? '',
+                timeTakenSeconds: Number(raw.timeTakenSeconds ?? raw.time_taken_seconds ?? 0),
+                totalScore: Number(raw.totalScore ?? raw.total_score ?? 0),
+                items: Array.isArray(parsedItems) ? parsedItems : [],
+                syncedToServer: true
+            };
+        }
+
+        function buildSubmissionServerPayload(submission) {
+            const safeStudentId = String(submission.studentId || '');
+            const safeStudentName = submission.studentName || 'Học sinh';
+            const safeExamTitle = submission.examTitle || 'Đề luyện thi';
+            const safeMode = submission.mode || 'PRESET';
+            const safeSubmittedAt = submission.submittedAt || new Date().toLocaleString('vi-VN');
+            const safeTimeTaken = Number(submission.timeTakenSeconds || 0);
+            const safeTotalScore = Number(submission.totalScore || 0);
+            const safeItems = Array.isArray(submission.items) ? submission.items : [];
+
+            // Gửi đồng thời cả snake_case (chuẩn FastAPI/PostgreSQL) và camelCase để tương thích mọi cấu hình Backend
+            return {
+                id: String(submission.id),
+                student_id: safeStudentId,
+                student_name: safeStudentName,
+                exam_title: safeExamTitle,
+                mode: safeMode,
+                submitted_at: safeSubmittedAt,
+                time_taken_seconds: safeTimeTaken,
+                total_score: safeTotalScore,
+                items_json: safeItems,
+                studentId: safeStudentId,
+                studentName: safeStudentName,
+                examTitle: safeExamTitle,
+                submittedAt: safeSubmittedAt,
+                timeTakenSeconds: safeTimeTaken,
+                totalScore: safeTotalScore,
+                items: safeItems
+            };
+        }
+
         async function syncSubmissionsFromServer(notifyUser = false) {
             API_BASE_URL = getApiBaseUrl();
             if (!API_BASE_URL) {
@@ -1289,17 +1343,7 @@
                         const mergedMap = new Map();
                         allSubmissions.forEach(s => mergedMap.set(String(s.id), s));
                         serverSubs.forEach(raw => {
-                            const normalized = {
-                                id: String(raw.id),
-                                studentId: String(raw.studentId || raw.student_id || ''),
-                                studentName: raw.studentName || raw.student_name || 'Học sinh',
-                                examTitle: raw.examTitle || raw.exam_title || 'Đề luyện thi',
-                                mode: raw.mode || 'PRESET',
-                                submittedAt: raw.submittedAt || raw.submitted_at || '',
-                                timeTakenSeconds: Number(raw.timeTakenSeconds ?? raw.time_taken_seconds ?? 0),
-                                totalScore: Number(raw.totalScore ?? raw.total_score ?? 0),
-                                items: raw.items || raw.items_json || []
-                            };
+                            const normalized = normalizeServerSubmission(raw);
                             mergedMap.set(normalized.id, normalized);
                         });
                         allSubmissions = Array.from(mergedMap.values());
@@ -1314,7 +1358,7 @@
                         }
                     }
                 } else if (notifyUser) {
-                    showToast(`Server chưa hỗ trợ GET /api/submissions (HTTP ${res.status}).`, 'warning');
+                    showToast(`Server phản hồi lỗi HTTP ${res.status} khi tải GET /api/submissions.`, 'warning');
                 }
             } catch (err) {
                 console.warn('Không thể tải bài làm từ Server:', err);
@@ -1326,17 +1370,77 @@
 
         async function pushSingleSubmissionToServer(submission) {
             API_BASE_URL = getApiBaseUrl();
-            if (!API_BASE_URL) return false;
+            if (!API_BASE_URL) {
+                return { ok: false, reason: 'Chưa cấu hình URL Render' };
+            }
+            const payload = buildSubmissionServerPayload(submission);
             try {
                 const res = await fetchWithWakeupRetry(`${API_BASE_URL}/api/submissions`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(submission)
+                    body: JSON.stringify(payload)
                 });
-                return res.ok;
+                if (res.ok) {
+                    submission.syncedToServer = true;
+                    saveSubmissionsToStorage();
+                    return { ok: true };
+                }
+                const errData = await res.json().catch(() => ({}));
+                const detail = typeof errData.detail === 'string'
+                    ? errData.detail
+                    : (errData.detail ? JSON.stringify(errData.detail) : `HTTP ${res.status}`);
+                console.warn('Server từ chối lưu bài làm:', res.status, detail);
+                return { ok: false, status: res.status, reason: detail };
             } catch (err) {
                 console.warn('Lỗi gửi bài làm lên Server:', err);
-                return false;
+                return { ok: false, reason: 'Không kết nối được tới Render Server' };
+            }
+        }
+
+        async function pushAllSubmissionsToServer() {
+            API_BASE_URL = getApiBaseUrl();
+            if (!API_BASE_URL) {
+                showToast('Chưa cấu hình URL Render! Hãy bấm "Link Render" trong tab Ngân hàng câu hỏi.', 'error');
+                return;
+            }
+            if (allSubmissions.length === 0) {
+                showToast('Hiện chưa có bài làm nào để đẩy lên Supabase.', 'info');
+                return;
+            }
+            showToast(`Đang đẩy ${allSubmissions.length} bài làm học sinh lên Supabase...`, 'info');
+            await fetchWithWakeupRetry(`${API_BASE_URL}/api/questions`, { method: 'GET' }).catch(() => {});
+
+            let successCount = 0;
+            let lastFailReason = '';
+            for (const sub of allSubmissions) {
+                const res = await pushSingleSubmissionToServer(sub);
+                if (res.ok) successCount++;
+                else lastFailReason = res.reason || 'Lỗi không xác định';
+            }
+
+            if (currentUser && currentUser.role === 'admin') {
+                renderAdminSubmissions();
+            } else if (currentUser && currentUser.role === 'student') {
+                renderStudentResults();
+            }
+
+            if (successCount === allSubmissions.length) {
+                showToast(`Đã đẩy thành công toàn bộ ${successCount}/${allSubmissions.length} bài làm lên Supabase!`, 'success');
+            } else {
+                showToast(`Đã đẩy ${successCount}/${allSubmissions.length} bài làm. Lỗi: ${lastFailReason}`, 'error');
+            }
+        }
+
+        async function retrySyncCurrentStudentSubmission() {
+            const sub = allSubmissions.find(s => s.id === selectedStudentSubmissionId && s.studentId === currentUser.id);
+            if (!sub) return;
+            showToast('Đang đồng bộ lại bài làm lên hệ thống...', 'info');
+            const res = await pushSingleSubmissionToServer(sub);
+            renderStudentResults();
+            if (res.ok) {
+                showToast('Đã đồng bộ bài làm lên hệ thống giáo viên thành công!', 'success');
+            } else {
+                showToast(`Không thể đẩy bài làm: ${res.reason}`, 'error');
             }
         }
 
@@ -1414,13 +1518,11 @@
             if (!rawText) return '';
             let text = String(rawText);
 
-            // Bước 1: Tách và bảo vệ toàn bộ công thức Toán học ($...$, $$...$$, \[...\], \(...\), align*, align, gather*, equation*, eqnarray*)
             const mathBlocks = [];
             const mathRegex = /(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\\begin\{(?:align\*?|aligned|gather\*?|gathered|equation\*?|eqnarray\*?|multline\*?)\}[\s\S]*?\\end\{(?:align\*?|aligned|gather\*?|gathered|equation\*?|eqnarray\*?|multline\*?)\}|\$(?:\\.|[^$\\])+\$)/g;
 
             text = text.replace(mathRegex, (match) => {
                 let normalizedMatch = match;
-                // KaTeX yêu cầu chuyển \begin{align*}...\end{align*} sang $$\begin{aligned}...\end{aligned}$$
                 const alignEnvMatch = normalizedMatch.match(/^\\begin\{(align\*?|gather\*?|equation\*?|eqnarray\*?|multline\*?)\}([\s\S]*?)\\end\{\1\}$/);
                 if (alignEnvMatch) {
                     const innerMath = alignEnvMatch[2].trim();
@@ -1430,7 +1532,6 @@
                 return `__MATH_BLOCK_${idx}__`;
             });
 
-            // Bước 2: Xử lý môi trường bảng LaTeX \begin{tabular}{...} ... \end{tabular}
             text = text.replace(/\\begin\{tabular\}\{([^}]*)\}([\s\S]*?)\\end\{tabular\}/g, (_, colSpec, body) => {
                 const aligns = [];
                 const bordersLeft = [];
@@ -1496,7 +1597,6 @@
                 return `<div class="overflow-x-auto my-2"><table class="border-collapse mx-auto text-xs sm:text-sm bg-white">${htmlRows}</table></div>`;
             });
 
-            // Bước 3: Xử lý các lệnh định dạng văn bản LaTeX
             for (let pass = 0; pass < 3; pass++) {
                 text = text
                     .replace(/\\textbf\{([^{}]*)\}/g, '<strong>$1</strong>')
@@ -1505,7 +1605,6 @@
                     .replace(/\\underline\{([^{}]*)\}/g, '<span class="underline">$1</span>');
             }
 
-            // Bước 4: Xử lý môi trường center & danh sách itemize / enumerate
             text = text
                 .replace(/\\begin\{center\}([\s\S]*?)\\end\{center\}/g, '<div class="text-center my-2">$1</div>')
                 .replace(/\\begin\{itemize\}([\s\S]*?)\\end\{itemize\}/g, (_, inner) => {
@@ -1517,14 +1616,12 @@
                     return `<ol class="list-decimal pl-5 my-1 space-y-1">${items.map(it => `<li>${it}</li>`).join('')}</ol>`;
                 });
 
-            // Bước 5: Xử lý ngắt dòng LaTeX
             text = text
                 .replace(/\\\\\s*(\[[^\]]*\])?\s*\n?/g, '<br>')
                 .replace(/\\newline\b/g, '<br>')
                 .replace(/\\par\b/g, '<br><br>')
                 .replace(/\n/g, '<br>');
 
-            // Bước 6: Khôi phục nguyên vẹn các công thức Toán học
             text = text.replace(/__MATH_BLOCK_(\d+)__/g, (_, idx) => mathBlocks[Number(idx)]);
 
             return text;
@@ -1556,7 +1653,7 @@
                 error: 'bg-rose-600 text-white'
             };
             const toast = document.createElement('div');
-            toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 transform transition-all duration-300 translate-x-0 pointer-events-auto`;
+            toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 transform transition-all duration-300 translate-x-0 pointer-events-auto max-w-md`;
             toast.innerHTML = `<span>${message}</span>`;
             container.appendChild(toast);
 
@@ -1564,7 +1661,7 @@
                 toast.style.opacity = '0';
                 toast.style.transform = 'translateX(20px)';
                 setTimeout(() => toast.remove(), 300);
-            }, 3200);
+            }, 3800);
         }
 
         function showConfirmModal(title, message, onConfirm) {
@@ -1678,7 +1775,6 @@
 
             setLoginLoadingState(true);
 
-            // Chế độ kết nối Server thật (Render + Supabase)
             if (API_BASE_URL) {
                 try {
                     const response = await fetch(`${API_BASE_URL}/api/login`, {
@@ -1730,7 +1826,6 @@
                 return;
             }
 
-            // Chế độ dự phòng Offline (localStorage)
             setTimeout(() => {
                 const user = usersList.find(u => u.username === username && u.password === password);
                 setLoginLoadingState(false);
@@ -2271,7 +2366,7 @@
             showConfirmModal('Nộp bài thi', msg, () => submitExam(false));
         }
 
-        function submitExam(isAutoSubmit) {
+        async function submitExam(isAutoSubmit) {
             if (!activeExam) return;
             clearInterval(timerInterval);
 
@@ -2334,19 +2429,13 @@
                 submittedAt: nowStr,
                 timeTakenSeconds,
                 totalScore: Number(totalScore.toFixed(2)),
-                items: gradedItems
+                items: gradedItems,
+                syncedToServer: false
             };
 
             allSubmissions.unshift(newSubmission);
             saveSubmissionsToStorage();
             selectedStudentSubmissionId = newSubmission.id;
-
-            // Tự động đồng bộ bài làm lên Render / Supabase
-            pushSingleSubmissionToServer(newSubmission).then(synced => {
-                if (synced) {
-                    showToast('Bài làm đã được đồng bộ lên hệ thống giáo viên!', 'success');
-                }
-            });
 
             activeExam = null;
             localStorage.removeItem(STORAGE_KEYS.ACTIVE_EXAM);
@@ -2355,7 +2444,18 @@
 
             switchTab('results');
             if (!isAutoSubmit) {
-                showToast('Đã nộp bài và lưu kết quả thành công!', 'success');
+                showToast('Đã nộp bài! Đang tự động gửi kết quả lên Database...', 'info');
+            }
+
+            // Tự động đồng bộ bài làm lên Render / Supabase ngay sau khi nộp
+            const syncResult = await pushSingleSubmissionToServer(newSubmission);
+            if (selectedStudentSubmissionId === newSubmission.id) {
+                renderStudentResults();
+            }
+            if (syncResult.ok) {
+                showToast('✓ Bài làm đã được tự động lưu lên Database Supabase!', 'success');
+            } else if (getApiBaseUrl()) {
+                showToast(`Bài đã lưu trên máy nhưng chưa đẩy được lên Server (${syncResult.reason}).`, 'warning');
             }
         }
 
@@ -2404,6 +2504,21 @@
             document.getElementById('res-submitted-at').textContent = `Nộp lúc: ${sub.submittedAt}`;
             document.getElementById('res-total-score').textContent = Number(sub.totalScore).toFixed(2);
             document.getElementById('res-time-taken').textContent = formatDuration(sub.timeTakenSeconds);
+
+            const syncBadge = document.getElementById('res-sync-badge');
+            const retryBtn = document.getElementById('res-retry-sync-btn');
+            if (syncBadge && retryBtn) {
+                if (sub.syncedToServer) {
+                    syncBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+                    syncBadge.textContent = '✓ Đã đồng bộ Database';
+                    retryBtn.classList.add('hidden');
+                } else {
+                    syncBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+                    syncBadge.textContent = '⏳ Chưa đồng bộ Database';
+                    if (getApiBaseUrl()) retryBtn.classList.remove('hidden');
+                    else retryBtn.classList.add('hidden');
+                }
+            }
 
             const fullCorrectCount = sub.items.filter(it => it.earnedRatio >= 0.99).length;
             document.getElementById('res-correct-count').textContent = `${fullCorrectCount}/${sub.items.length}`;
@@ -2532,6 +2647,7 @@
             sub.totalScore = Number(newTotal.toFixed(2));
 
             saveSubmissionsToStorage();
+            pushSingleSubmissionToServer(sub);
             renderSubmissionDetailForStudent(sub);
         }
 
@@ -3659,6 +3775,7 @@
                         });
 
                         // Bước 2: Đẩy toàn bộ users, questions, preset_exams và submissions lên /api/sync-bulk
+                        const formattedSubmissionsForBulk = allSubmissions.map(buildSubmissionServerPayload);
                         const res = await fetchWithWakeupRetry(`${API_BASE_URL}/api/sync-bulk`, {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
@@ -3666,7 +3783,7 @@
                                 users: usersList,
                                 questions: questionsBank,
                                 preset_exams: presetExams,
-                                submissions: allSubmissions
+                                submissions: formattedSubmissionsForBulk
                             })
                         });
 
@@ -3680,20 +3797,25 @@
 
                         // Bước 3: Dự phòng nếu backend chưa xử lý preset_exams trong /api/sync-bulk
                         let syncedPresetsCount = result.added_presets ?? 0;
-                        if (result.added_presets === undefined && presetExams.length > 0) {
+                        if ((!syncedPresetsCount) && presetExams.length > 0) {
                             for (const preset of presetExams) {
                                 const savedPreset = await pushSinglePresetToServer(preset, false);
                                 if (savedPreset) syncedPresetsCount++;
                             }
                         }
 
-                        // Bước 4: Dự phòng nếu backend chưa xử lý mảng submissions trong /api/sync-bulk
+                        // Bước 4: Dự phòng đẩy từng bài làm qua POST /api/submissions nếu /api/sync-bulk chưa ghi nhận submissions
                         let syncedSubsCount = result.added_submissions ?? 0;
-                        if (result.added_submissions === undefined && allSubmissions.length > 0) {
+                        let subErrorMsg = '';
+                        if ((!syncedSubsCount) && allSubmissions.length > 0) {
                             for (const sub of allSubmissions) {
-                                const ok = await pushSingleSubmissionToServer(sub);
-                                if (ok) syncedSubsCount++;
+                                const subRes = await pushSingleSubmissionToServer(sub);
+                                if (subRes.ok) syncedSubsCount++;
+                                else subErrorMsg = subRes.reason || '';
                             }
+                        } else if (syncedSubsCount > 0) {
+                            allSubmissions.forEach(s => { s.syncedToServer = true; });
+                            saveSubmissionsToStorage();
                         }
 
                         await syncQuestionsFromServer();
@@ -3703,10 +3825,13 @@
                         renderPresetManageList();
                         renderPresetExamsRadioList();
                         renderAdminSubmissions();
-                        showToast(
-                            `Đồng bộ hoàn tất! (+${result.added_questions || 0} câu hỏi, +${syncedPresetsCount} đề mẫu, +${result.added_users || 0} tài khoản, +${syncedSubsCount} bài làm)`,
-                            'success'
-                        );
+
+                        const summaryMsg = `Đồng bộ hoàn tất! (+${result.added_questions || 0} câu hỏi, +${syncedPresetsCount} đề mẫu, +${result.added_users || 0} tài khoản, +${syncedSubsCount}/${allSubmissions.length} bài làm)`;
+                        if (allSubmissions.length > 0 && syncedSubsCount === 0 && subErrorMsg) {
+                            showToast(`${summaryMsg}. Lỗi đẩy bài làm: ${subErrorMsg}`, 'warning');
+                        } else {
+                            showToast(summaryMsg, 'success');
+                        }
                     } catch (err) {
                         console.error('Lỗi đồng bộ Render:', err);
                         showToast('Không thể kết nối tới Render Backend! Bấm "Link Render" để kiểm tra lại URL hoặc trạng thái server.', 'error');
@@ -3816,6 +3941,9 @@
                         <div class="flex flex-wrap items-center gap-2">
                             <span class="font-extrabold text-slate-900 text-base">${sub.studentName}</span>
                             <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">${sub.examTitle}</span>
+                            ${sub.syncedToServer
+                                ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700">✓ Supabase</span>'
+                                : '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700">Local</span>'}
                         </div>
                         <div class="text-xs text-slate-500 flex flex-wrap items-center gap-4">
                             <span>Thời điểm nộp: <strong>${sub.submittedAt}</strong></span>
