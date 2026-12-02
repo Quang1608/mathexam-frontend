@@ -80,6 +80,7 @@
                     <h2 class="text-xl font-bold leading-snug mb-3">App luyện thi trực tuyến</h2>
                     <p class="text-xs text-indigo-100 leading-relaxed mb-6">
                         Luyện đề toán nhanh chóng với bộ đề đa dạng, giao diện dễ nhìn, hệ thống đếm thời gian mô phòng phòng thi. Thí sinh biết kết quả ngay sau khi làm bài xong.
+                    </p>
                 </div>
 
                 <div class="space-y-2.5 pt-4 border-t border-white/15 text-xs text-indigo-100">
@@ -527,7 +528,7 @@
                         </button>
                         <button onclick="pushLocalDataToSupabase()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition flex items-center gap-1.5 shadow-sm">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
-                            Đẩy toàn bộ dữ liệu & bài làm lên Supabase
+                            Đẩy toàn bộ dữ liệu lên Supabase
                         </button>
                         <button onclick="openApiConfigModal()" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-semibold transition flex items-center gap-1.5">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
@@ -544,6 +545,14 @@
                     <button onclick="toggleCreatePresetForm()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition flex items-center gap-1.5 shadow-sm">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                         Tạo đề thiết kế sẵn mới
+                    </button>
+                    <button onclick="syncPresetsFromServer(true)" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-semibold transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                        Tải đề mẫu từ Server
+                    </button>
+                    <button onclick="pushLocalDataToSupabase()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition flex items-center gap-1.5 shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                        Đẩy đề mẫu lên Supabase
                     </button>
                 </div>
             </div>
@@ -792,7 +801,7 @@
                             </button>
                             <button onclick="pushLocalDataToSupabase()" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition flex items-center gap-1.5">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
-                                Đẩy bài làm Local lên Supabase
+                                Đẩy dữ liệu Local lên Supabase
                             </button>
                         </div>
                     </div>
@@ -1121,8 +1130,10 @@
             loadAppData();
             updateServerIndicatorUI();
             await syncQuestionsFromServer();
+            await syncPresetsFromServer(false);
             renderBankList();
             renderPresetExamsRadioList();
+            renderPresetManageList();
             renderDynamicAnswerFields();
 
             const savedUserRaw = localStorage.getItem(STORAGE_KEYS.CURRENT_USER);
@@ -1178,6 +1189,88 @@
                 }
             } catch (err) {
                 console.warn('Không thể tải câu hỏi từ Server, tạm dùng dữ liệu local:', err);
+            }
+        }
+
+        function normalizeServerPreset(raw) {
+            let qIds = raw.questionIds ?? raw.question_ids_json ?? raw.question_ids ?? [];
+            let scoringCfg = raw.scoringConfig ?? raw.scoring_config_json ?? raw.scoring_config ?? { mode: 'equal' };
+            if (typeof qIds === 'string') {
+                try { qIds = JSON.parse(qIds); } catch (e) { qIds = []; }
+            }
+            if (typeof scoringCfg === 'string') {
+                try { scoringCfg = JSON.parse(scoringCfg); } catch (e) { scoringCfg = { mode: 'equal' }; }
+            }
+            return {
+                id: String(raw.id ?? ('preset_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))),
+                title: raw.title || 'Đề thiết kế sẵn',
+                duration: Number(raw.duration || 45),
+                description: raw.description || '',
+                questionIds: Array.isArray(qIds) ? qIds.map(String) : [],
+                scoringConfig: (scoringCfg && typeof scoringCfg === 'object') ? scoringCfg : { mode: 'equal' },
+                isDefault: Boolean(raw.isDefault ?? raw.is_default ?? false)
+            };
+        }
+
+        async function syncPresetsFromServer(notifyUser = false) {
+            API_BASE_URL = getApiBaseUrl();
+            if (!API_BASE_URL) {
+                if (notifyUser) showToast('Đang ở chế độ Offline (chưa cấu hình URL Render).', 'warning');
+                return;
+            }
+            try {
+                if (notifyUser) showToast('Đang tải danh sách đề thiết kế sẵn từ Server...', 'info');
+                const res = await fetchWithWakeupRetry(`${API_BASE_URL}/api/presets`);
+                if (res.ok) {
+                    const serverPresets = await res.json();
+                    if (Array.isArray(serverPresets) && serverPresets.length > 0) {
+                        presetExams = serverPresets.map(normalizeServerPreset);
+                        savePresetsToStorage();
+                        renderPresetManageList();
+                        renderPresetExamsRadioList();
+                    }
+                    if (notifyUser) {
+                        showToast(`Đã tải ${Array.isArray(serverPresets) ? serverPresets.length : 0} đề thiết kế sẵn từ hệ thống!`, 'success');
+                    }
+                } else if (notifyUser) {
+                    showToast(`Server chưa hỗ trợ GET /api/presets (HTTP ${res.status}).`, 'warning');
+                }
+            } catch (err) {
+                console.warn('Không thể tải đề thiết kế sẵn từ Server:', err);
+                if (notifyUser) {
+                    showToast('Không thể kết nối tới Render để tải đề thiết kế sẵn!', 'error');
+                }
+            }
+        }
+
+        async function pushSinglePresetToServer(preset, isUpdate = false) {
+            API_BASE_URL = getApiBaseUrl();
+            if (!API_BASE_URL) return null;
+            const payload = {
+                id: preset.id,
+                title: preset.title,
+                duration: preset.duration,
+                description: preset.description,
+                question_ids_json: preset.questionIds,
+                scoring_config_json: preset.scoringConfig || { mode: 'equal' },
+                is_default: Boolean(preset.isDefault)
+            };
+            try {
+                const url = isUpdate
+                    ? `${API_BASE_URL}/api/presets/${encodeURIComponent(preset.id)}`
+                    : `${API_BASE_URL}/api/presets`;
+                const res = await fetchWithWakeupRetry(url, {
+                    method: isUpdate ? 'PUT' : 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) {
+                    return await res.json().catch(() => ({ id: preset.id }));
+                }
+                return null;
+            } catch (err) {
+                console.warn('Lỗi đồng bộ đề thiết kế sẵn lên Server:', err);
+                return null;
             }
         }
 
@@ -1618,7 +1711,10 @@
                     };
                     localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(currentUser));
                     await syncQuestionsFromServer();
+                    await syncPresetsFromServer(false);
                     renderBankList();
+                    renderPresetManageList();
+                    renderPresetExamsRadioList();
                     onUserAuthenticated();
                     showToast(`Xin chào ${currentUser.fullName}!`, 'success');
                 } catch (networkErr) {
@@ -2782,7 +2878,7 @@
             renderPresetBuilderLists();
         }
 
-        function saveNewPresetExam() {
+        async function saveNewPresetExam() {
             const title = document.getElementById('new-preset-title').value.trim();
             const duration = parseInt(document.getElementById('new-preset-duration').value, 10);
             const description = document.getElementById('new-preset-desc').value.trim();
@@ -2813,6 +2909,7 @@
                 }
                 : { mode: 'equal' };
 
+            const isEditing = Boolean(editingPresetId);
             const presetPayload = {
                 id: editingPresetId || ('preset_' + Date.now()),
                 title,
@@ -2823,18 +2920,24 @@
                 isDefault: false
             };
 
-            if (editingPresetId) {
+            const serverRes = await pushSinglePresetToServer(presetPayload, isEditing);
+            if (!isEditing && serverRes && serverRes.id) {
+                presetPayload.id = String(serverRes.id);
+            }
+
+            if (isEditing) {
                 const idx = presetExams.findIndex(p => p.id === editingPresetId);
                 if (idx !== -1) presetExams[idx] = presetPayload;
                 else presetExams.unshift(presetPayload);
-                showToast('Đã cập nhật đề thiết kế sẵn!', 'success');
+                showToast(serverRes ? 'Đã cập nhật đề thiết kế sẵn lên Supabase!' : 'Đã cập nhật đề thiết kế sẵn!', 'success');
             } else {
                 presetExams.unshift(presetPayload);
-                showToast('Đã tạo đề thiết kế sẵn mới!', 'success');
+                showToast(serverRes ? 'Đã lưu đề thiết kế sẵn lên Supabase!' : 'Đã tạo đề thiết kế sẵn mới!', 'success');
             }
 
             savePresetsToStorage();
             renderPresetManageList();
+            renderPresetExamsRadioList();
             resetPresetFormState();
             document.getElementById('create-preset-panel').classList.add('hidden');
         }
@@ -2889,7 +2992,17 @@
             showConfirmModal(
                 'Xóa đề thiết kế sẵn?',
                 `Bạn có chắc chắn muốn xóa "${preset.title}"? Các câu hỏi gốc trong ngân hàng vẫn được giữ nguyên.`,
-                () => {
+                async () => {
+                    API_BASE_URL = getApiBaseUrl();
+                    if (API_BASE_URL) {
+                        try {
+                            await fetchWithWakeupRetry(`${API_BASE_URL}/api/presets/${encodeURIComponent(presetId)}`, {
+                                method: 'DELETE'
+                            });
+                        } catch (e) {
+                            console.warn('Lỗi xóa đề thiết kế sẵn trên Server:', e);
+                        }
+                    }
                     presetExams = presetExams.filter(p => p.id !== presetId);
                     savePresetsToStorage();
                     renderPresetManageList();
@@ -3535,7 +3648,7 @@
             }
             showConfirmModal(
                 'Đẩy dữ liệu Local lên Supabase?',
-                `Hệ thống sẽ đồng bộ ${questionsBank.length} câu hỏi, ${usersList.length} tài khoản và ${allSubmissions.length} bài làm học sinh hiện có trên trình duyệt lên Database Supabase.`,
+                `Hệ thống sẽ đồng bộ ${questionsBank.length} câu hỏi, ${presetExams.length} đề thiết kế sẵn, ${usersList.length} tài khoản và ${allSubmissions.length} bài làm học sinh hiện có trên trình duyệt lên Database Supabase.`,
                 async () => {
                     try {
                         showToast('Đang kết nối & đánh thức Render Backend (vui lòng đợi 10-40s nếu server đang ngủ)...', 'info');
@@ -3565,7 +3678,16 @@
 
                         const result = await res.json().catch(() => ({}));
 
-                        // Bước 3: Dự phòng nếu backend cũ chưa xử lý mảng submissions trong /api/sync-bulk
+                        // Bước 3: Dự phòng nếu backend chưa xử lý preset_exams trong /api/sync-bulk
+                        let syncedPresetsCount = result.added_presets ?? 0;
+                        if (result.added_presets === undefined && presetExams.length > 0) {
+                            for (const preset of presetExams) {
+                                const savedPreset = await pushSinglePresetToServer(preset, false);
+                                if (savedPreset) syncedPresetsCount++;
+                            }
+                        }
+
+                        // Bước 4: Dự phòng nếu backend chưa xử lý mảng submissions trong /api/sync-bulk
                         let syncedSubsCount = result.added_submissions ?? 0;
                         if (result.added_submissions === undefined && allSubmissions.length > 0) {
                             for (const sub of allSubmissions) {
@@ -3575,11 +3697,14 @@
                         }
 
                         await syncQuestionsFromServer();
+                        await syncPresetsFromServer(false);
                         await syncSubmissionsFromServer(false);
                         renderBankList();
+                        renderPresetManageList();
+                        renderPresetExamsRadioList();
                         renderAdminSubmissions();
                         showToast(
-                            `Đồng bộ hoàn tất! (+${result.added_questions || 0} câu hỏi, +${result.added_users || 0} tài khoản, +${syncedSubsCount} bài làm)`,
+                            `Đồng bộ hoàn tất! (+${result.added_questions || 0} câu hỏi, +${syncedPresetsCount} đề mẫu, +${result.added_users || 0} tài khoản, +${syncedSubsCount} bài làm)`,
                             'success'
                         );
                     } catch (err) {
@@ -3600,7 +3725,7 @@
         function confirmResetDefaultData() {
             showConfirmModal(
                 'Khôi phục ngân hàng đề mẫu?',
-                'Toàn bộ câu hỏi và đề thiết kế sẵn sẽ quay về 10 câu hỏi mẫu & 2 đề thi mẫu ban đầu. Bạn chắc chắn chứ?',
+                'Toàn bộ câu hỏi và đề thiết kế sẵn sẽ quay về dữ liệu mẫu ban đầu. Bạn chắc chắn chứ?',
                 () => {
                     questionsBank = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
                     presetExams = JSON.parse(JSON.stringify(DEFAULT_PRESET_EXAMS));
