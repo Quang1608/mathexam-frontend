@@ -80,7 +80,6 @@
                     <h2 class="text-xl font-bold leading-snug mb-3">App luyện thi trực tuyến</h2>
                     <p class="text-xs text-indigo-100 leading-relaxed mb-6">
                         Luyện đề toán nhanh chóng với bộ đề đa dạng, giao diện dễ nhìn, hệ thống đếm thời gian mô phòng phòng thi. Thí sinh biết kết quả ngay sau khi làm bài xong.
-                    </p>
                 </div>
 
                 <div class="space-y-2.5 pt-4 border-t border-white/15 text-xs text-indigo-100">
@@ -118,6 +117,11 @@
                     <button type="submit" id="login-submit-btn" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 disabled:cursor-not-allowed text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
                         <span>Đăng nhập vào hệ thống</span>
                     </button>
+
+                    <div class="pt-2 flex items-center justify-between text-[11px] text-slate-500">
+                        <span id="auth-server-indicator" class="truncate max-w-[230px]">Server: Đang kiểm tra...</span>
+                        <button type="button" onclick="openApiConfigModal()" class="font-bold text-indigo-600 hover:underline shrink-0">Cấu hình link Render</button>
+                    </div>
                 </form>
 
                 <!-- Form Đăng ký tài khoản Học sinh -->
@@ -523,7 +527,11 @@
                         </button>
                         <button onclick="pushLocalDataToSupabase()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition flex items-center gap-1.5 shadow-sm">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
-                            Đẩy dữ liệu Local lên Supabase
+                            Đẩy toàn bộ dữ liệu & bài làm lên Supabase
+                        </button>
+                        <button onclick="openApiConfigModal()" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-semibold transition flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                            Link Render
                         </button>
                         <button onclick="confirmResetDefaultData()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
                             Khôi phục mẫu
@@ -777,6 +785,16 @@
                         <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md">Bảng điều khiển Quản trị viên</span>
                         <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">Quản Lý Bài Làm Của Học Sinh</h2>
                         <p class="text-sm text-slate-500 mt-1">Theo dõi thời điểm nộp bài, thời gian làm bài, điểm số và xem chi tiết từng câu đúng/sai của tất cả học sinh.</p>
+                        <div class="mt-2.5 flex flex-wrap items-center gap-2">
+                            <button onclick="syncSubmissionsFromServer(true)" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition flex items-center gap-1.5">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                                Tải bài làm mới nhất từ Server
+                            </button>
+                            <button onclick="pushLocalDataToSupabase()" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition flex items-center gap-1.5">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                                Đẩy bài làm Local lên Supabase
+                            </button>
+                        </div>
                     </div>
                     <div class="grid grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200 text-center">
                         <div class="px-3 border-r border-slate-200">
@@ -834,6 +852,33 @@
         </section>
 
     </main>
+
+    <!-- MODAL CẤU HÌNH & KIỂM TRA KẾT NỐI RENDER BACKEND -->
+    <div id="api-config-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[95] hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-lg font-extrabold text-slate-900">Cấu Hình Máy Chủ Render Backend</h3>
+                <button onclick="closeApiConfigModal()" class="text-slate-400 hover:text-slate-600">✕</button>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+                Nhập đường dẫn URL dịch vụ Web Service trên Render của bạn (không có dấu <code>/</code> ở cuối). Để trống nếu chỉ muốn chạy Offline trên trình duyệt.
+            </p>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">URL Render Backend</label>
+                <input type="url" id="api-url-input" placeholder="https://mathexam-backend.onrender.com" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono outline-none focus:border-indigo-500">
+            </div>
+            <div id="api-test-result" class="hidden rounded-xl p-3 text-xs font-medium leading-relaxed"></div>
+            <div class="flex flex-wrap justify-between items-center gap-2 pt-2">
+                <button type="button" onclick="testRenderConnection()" id="btn-test-render" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 transition">
+                    Kiểm tra & Đánh thức Server
+                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeApiConfigModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">Đóng</button>
+                    <button type="button" onclick="saveApiConfigUrl()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700">Lưu cấu hình</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <script>
         // =========================================================================
@@ -935,32 +980,40 @@
         // =========================================================================
         // 2. QUẢN LÝ TRẠNG THÁI ỨNG DỤNG, TÀI KHOẢN & KẾT NỐI SUPABASE QUA RENDER
         // =========================================================================
-        // 👉 THAY LINK RENDER BACKEND CỦA BẠN VÀO ĐÂY (Ví dụ: "https://mathexam-backend.onrender.com")
-        // Nếu để rỗng "" thì web sẽ chạy ở chế độ Offline (lưu tạm trên trình duyệt localStorage)
-        const API_BASE_URL = "https://mathexam-backend.onrender.com";
+        const DEFAULT_API_BASE_URL = "https://mathexam-backend.onrender.com";
+        const API_URL_STORAGE_KEY = 'mathexam_api_base_url_v1';
+
+        function getApiBaseUrl() {
+            const saved = localStorage.getItem(API_URL_STORAGE_KEY);
+            const raw = saved !== null ? saved : DEFAULT_API_BASE_URL;
+            return String(raw || '').trim().replace(/\/+$/, '');
+        }
+
+        let API_BASE_URL = getApiBaseUrl();
 
         const STORAGE_KEYS = {
             USERS: 'mathexam_users_v2',
-            CURRENT_USER: 'mathexam_current_user_v2',
-            QUESTIONS: 'mathexam_questions_v1',
-            PRESETS: 'mathexam_presets_v1',
+            QUESTIONS: 'mathexam_questions_v2',
+            PRESETS: 'mathexam_presets_v2',
             MISTAKES_BY_USER: 'mathexam_mistakes_by_user_v2',
             SUBMISSIONS: 'mathexam_submissions_v2',
-            ACTIVE_EXAM: 'mathexam_active_exam_v1'
+            ACTIVE_EXAM: 'mathexam_active_exam_v2',
+            CURRENT_USER: 'mathexam_current_user_v2'
         };
 
         let usersList = [];
-        let currentUser = null;
         let questionsBank = [];
         let presetExams = [];
         let mistakeBankByUser = {};
         let mistakeBank = [];
         let allSubmissions = [];
-        let selectedStudentSubmissionId = null;
+        let currentUser = null;
         let activeExam = null;
         let timerInterval = null;
-        let builderSelectedQuestionIds = [];
+        let selectedStudentSubmissionId = null;
+
         let editingPresetId = null;
+        let builderSelectedQuestionIds = [];
         let editingQuestionId = null;
         let currentNewQuestionImage = '';
         let currentOptionImages = { A: '', B: '', C: '', D: '' };
@@ -970,45 +1023,227 @@
             initApp();
         };
 
+        async function fetchWithWakeupRetry(url, options = {}, onRetryStatus = null) {
+            const maxAttempts = 2;
+            let lastError = null;
+            for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+                const controller = new AbortController();
+                const timeoutMs = attempt === 1 ? 25000 : 45000;
+                const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+                try {
+                    const res = await fetch(url, { ...options, signal: controller.signal });
+                    clearTimeout(timeoutId);
+                    return res;
+                } catch (err) {
+                    clearTimeout(timeoutId);
+                    lastError = err;
+                    if (attempt < maxAttempts) {
+                        if (onRetryStatus) {
+                            onRetryStatus('Server Render đang khởi động (Cold Start), đang thử kết nối lại lần 2...');
+                        }
+                        await new Promise(r => setTimeout(r, 2000));
+                    }
+                }
+            }
+            throw lastError;
+        }
+
+        function updateServerIndicatorUI() {
+            const el = document.getElementById('auth-server-indicator');
+            if (!el) return;
+            API_BASE_URL = getApiBaseUrl();
+            el.textContent = API_BASE_URL ? `Server: ${API_BASE_URL}` : 'Chế độ: Offline (LocalStorage)';
+        }
+
+        function openApiConfigModal() {
+            const modal = document.getElementById('api-config-modal');
+            const input = document.getElementById('api-url-input');
+            const resBox = document.getElementById('api-test-result');
+            input.value = getApiBaseUrl();
+            resBox.classList.add('hidden');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeApiConfigModal() {
+            const modal = document.getElementById('api-config-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function testRenderConnection() {
+            const inputUrl = document.getElementById('api-url-input').value.trim().replace(/\/+$/, '');
+            const resBox = document.getElementById('api-test-result');
+            const btn = document.getElementById('btn-test-render');
+            if (!inputUrl) {
+                resBox.className = 'rounded-xl p-3 text-xs font-semibold bg-slate-100 text-slate-700';
+                resBox.textContent = 'URL đang để trống -> Hệ thống sẽ chạy ở chế độ Offline.';
+                resBox.classList.remove('hidden');
+                return;
+            }
+            btn.disabled = true;
+            btn.textContent = 'Đang kết nối...';
+            resBox.className = 'rounded-xl p-3 text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200';
+            resBox.textContent = 'Đang gửi tín hiệu tới Render (có thể mất 15-40s nếu server đang ngủ)...';
+            resBox.classList.remove('hidden');
+
+            try {
+                const res = await fetchWithWakeupRetry(`${inputUrl}/api/questions`, { method: 'GET' }, (msg) => {
+                    resBox.textContent = msg;
+                });
+                if (res.ok) {
+                    const data = await res.json().catch(() => []);
+                    resBox.className = 'rounded-xl p-3 text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+                    resBox.textContent = `✓ Kết nối thành công tới Render! Hiện có ${Array.isArray(data) ? data.length : 0} câu hỏi trên Supabase.`;
+                } else {
+                    resBox.className = 'rounded-xl p-3 text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200';
+                    resBox.textContent = `Server phản hồi mã lỗi HTTP ${res.status}. Hãy kiểm tra lại log trên Render Dashboard.`;
+                }
+            } catch (err) {
+                resBox.className = 'rounded-xl p-3 text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200';
+                resBox.innerHTML = `✕ Không thể kết nối tới <code>${inputUrl}</code>.<br>• Kiểm tra lại xem tên miền Render đã chính xác chưa.<br>• Đảm bảo Backend đã bật CORS (<code>allow_origins=["*"]</code>) và đang ở trạng thái <strong>Live</strong> trên Render.`;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Kiểm tra & Đánh thức Server';
+            }
+        }
+
+        function saveApiConfigUrl() {
+            const newUrl = document.getElementById('api-url-input').value.trim().replace(/\/+$/, '');
+            localStorage.setItem(API_URL_STORAGE_KEY, newUrl);
+            API_BASE_URL = newUrl;
+            updateServerIndicatorUI();
+            closeApiConfigModal();
+            showToast(newUrl ? `Đã lưu URL Server: ${newUrl}` : 'Đã chuyển sang chế độ Offline.', 'success');
+        }
+
         async function initApp() {
             loadAppData();
-            if (API_BASE_URL) {
-                await syncQuestionsFromServer();
-            }
-            renderDynamicAnswerFields();
+            updateServerIndicatorUI();
+            await syncQuestionsFromServer();
             renderBankList();
             renderPresetExamsRadioList();
-            renderPresetManageList();
-            updateAdminSubBadge();
+            renderDynamicAnswerFields();
 
-            const savedSessionUser = localStorage.getItem(STORAGE_KEYS.CURRENT_USER);
-            if (savedSessionUser) {
+            const savedUserRaw = localStorage.getItem(STORAGE_KEYS.CURRENT_USER);
+            if (savedUserRaw) {
                 try {
-                    const parsedUser = JSON.parse(savedSessionUser);
-                    if (parsedUser && parsedUser.username) {
-                        currentUser = parsedUser;
+                    currentUser = JSON.parse(savedUserRaw);
+                    if (currentUser && currentUser.id) {
                         onUserAuthenticated();
-                        return;
                     }
                 } catch (e) {
                     localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
                 }
             }
-            document.getElementById('auth-screen').classList.remove('hidden');
+        }
+
+        function normalizeServerQuestion(raw) {
+            let parsedOptions = raw.options ?? raw.options_json ?? null;
+            let parsedAnswer = raw.answer ?? raw.answer_json ?? {};
+            if (typeof parsedOptions === 'string') {
+                try { parsedOptions = JSON.parse(parsedOptions); } catch (e) { parsedOptions = null; }
+            }
+            if (typeof parsedAnswer === 'string') {
+                try { parsedAnswer = JSON.parse(parsedAnswer); } catch (e) { parsedAnswer = {}; }
+            }
+            if (!parsedAnswer || typeof parsedAnswer !== 'object') {
+                parsedAnswer = {};
+            }
+            return {
+                id: String(raw.id ?? ('q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))),
+                type: raw.type || 'MCQ',
+                topic: raw.topic || 'Toán tổng hợp',
+                content: raw.content || '',
+                image: raw.image ?? raw.image_url ?? null,
+                options: parsedOptions,
+                optionImages: raw.optionImages || null,
+                answer: parsedAnswer,
+                explanation: raw.explanation || '',
+                explanationImage: raw.explanationImage || null
+            };
         }
 
         async function syncQuestionsFromServer() {
+            API_BASE_URL = getApiBaseUrl();
+            if (!API_BASE_URL) return;
             try {
-                const res = await fetch(`${API_BASE_URL}/api/questions`);
+                const res = await fetchWithWakeupRetry(`${API_BASE_URL}/api/questions`);
                 if (res.ok) {
                     const serverQuestions = await res.json();
                     if (Array.isArray(serverQuestions) && serverQuestions.length > 0) {
-                        questionsBank = serverQuestions;
+                        questionsBank = serverQuestions.map(normalizeServerQuestion);
                         saveQuestionsToStorage();
                     }
                 }
             } catch (err) {
                 console.warn('Không thể tải câu hỏi từ Server, tạm dùng dữ liệu local:', err);
+            }
+        }
+
+        async function syncSubmissionsFromServer(notifyUser = false) {
+            API_BASE_URL = getApiBaseUrl();
+            if (!API_BASE_URL) {
+                if (notifyUser) showToast('Đang ở chế độ Offline (chưa cấu hình URL Render).', 'warning');
+                return;
+            }
+            try {
+                if (notifyUser) showToast('Đang tải danh sách bài làm từ Server...', 'info');
+                const res = await fetchWithWakeupRetry(`${API_BASE_URL}/api/submissions`);
+                if (res.ok) {
+                    const serverSubs = await res.json();
+                    if (Array.isArray(serverSubs)) {
+                        const mergedMap = new Map();
+                        allSubmissions.forEach(s => mergedMap.set(String(s.id), s));
+                        serverSubs.forEach(raw => {
+                            const normalized = {
+                                id: String(raw.id),
+                                studentId: String(raw.studentId || raw.student_id || ''),
+                                studentName: raw.studentName || raw.student_name || 'Học sinh',
+                                examTitle: raw.examTitle || raw.exam_title || 'Đề luyện thi',
+                                mode: raw.mode || 'PRESET',
+                                submittedAt: raw.submittedAt || raw.submitted_at || '',
+                                timeTakenSeconds: Number(raw.timeTakenSeconds ?? raw.time_taken_seconds ?? 0),
+                                totalScore: Number(raw.totalScore ?? raw.total_score ?? 0),
+                                items: raw.items || raw.items_json || []
+                            };
+                            mergedMap.set(normalized.id, normalized);
+                        });
+                        allSubmissions = Array.from(mergedMap.values());
+                        saveSubmissionsToStorage();
+                        if (currentUser && currentUser.role === 'admin') {
+                            renderAdminSubmissions();
+                        } else if (currentUser && currentUser.role === 'student') {
+                            renderStudentResults();
+                        }
+                        if (notifyUser) {
+                            showToast(`Đã đồng bộ ${serverSubs.length} bài làm từ hệ thống!`, 'success');
+                        }
+                    }
+                } else if (notifyUser) {
+                    showToast(`Server chưa hỗ trợ GET /api/submissions (HTTP ${res.status}).`, 'warning');
+                }
+            } catch (err) {
+                console.warn('Không thể tải bài làm từ Server:', err);
+                if (notifyUser) {
+                    showToast('Không thể kết nối tới Render để tải bài làm!', 'error');
+                }
+            }
+        }
+
+        async function pushSingleSubmissionToServer(submission) {
+            API_BASE_URL = getApiBaseUrl();
+            if (!API_BASE_URL) return false;
+            try {
+                const res = await fetchWithWakeupRetry(`${API_BASE_URL}/api/submissions`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(submission)
+                });
+                return res.ok;
+            } catch (err) {
+                console.warn('Lỗi gửi bài làm lên Server:', err);
+                return false;
             }
         }
 
@@ -1316,13 +1551,14 @@
             if (currentUser.role === 'admin') {
                 studentNavs.forEach(el => el.classList.add('hidden'));
                 adminNavs.forEach(el => el.classList.remove('hidden'));
+                syncSubmissionsFromServer(false);
                 switchTab('admin-submissions');
             } else {
                 adminNavs.forEach(el => el.classList.add('hidden'));
                 studentNavs.forEach(el => el.classList.remove('hidden'));
                 mistakeBank = mistakeBankByUser[currentUser.id] || [];
                 updateMistakeBadge();
-
+                syncSubmissionsFromServer(false);
                 const savedActive = localStorage.getItem(STORAGE_KEYS.ACTIVE_EXAM);
                 if (savedActive) {
                     try {
@@ -1956,19 +2192,20 @@
                     : defaultEqualScore;
 
                 if (q.type === 'MCQ') {
-                    earnedRatio = (userResp === q.answer.correct) ? 1 : 0;
+                    earnedRatio = (userResp && userResp === q.answer?.correct) ? 1 : 0;
                 } else if (q.type === 'TRUE_FALSE') {
                     const uObj = userResp || {};
+                    const ansObj = q.answer || {};
                     let correctSub = 0;
                     ['a', 'b', 'c', 'd'].forEach(s => {
-                        if (uObj[s] === q.answer[s]) correctSub++;
+                        if (uObj[s] === ansObj[s]) correctSub++;
                     });
                     const ratioMap = { 0: 0, 1: 0.1, 2: 0.25, 3: 0.5, 4: 1.0 };
                     earnedRatio = ratioMap[correctSub] || 0;
                 } else if (q.type === 'SHORT_ANSWER') {
                     const parsed = parseNumericResponse(userResp);
-                    const tol = q.answer.tolerance || 0.02;
-                    if (!isNaN(parsed) && Math.abs(parsed - q.answer.value) <= tol) {
+                    const tol = q.answer?.tolerance || 0.02;
+                    if (!isNaN(parsed) && q.answer?.value !== undefined && Math.abs(parsed - q.answer.value) <= tol) {
                         earnedRatio = 1;
                     }
                 } else if (q.type === 'ESSAY') {
@@ -2007,6 +2244,13 @@
             allSubmissions.unshift(newSubmission);
             saveSubmissionsToStorage();
             selectedStudentSubmissionId = newSubmission.id;
+
+            // Tự động đồng bộ bài làm lên Render / Supabase
+            pushSingleSubmissionToServer(newSubmission).then(synced => {
+                if (synced) {
+                    showToast('Bài làm đã được đồng bộ lên hệ thống giáo viên!', 'success');
+                }
+            });
 
             activeExam = null;
             localStorage.removeItem(STORAGE_KEYS.ACTIVE_EXAM);
@@ -2077,9 +2321,10 @@
 
                 if (q.type === 'MCQ') {
                     const optImgs = q.optionImages || {};
+                    const correctAns = q.answer?.correct || '';
                     detailHtml = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3 text-sm">
                         ${['A', 'B', 'C', 'D'].map(k => {
-                            const isCorrect = k === q.answer.correct;
+                            const isCorrect = k === correctAns;
                             const isUser = k === item.userResponse;
                             let cls = 'border-slate-200 bg-white';
                             if (isCorrect) cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold';
@@ -2096,14 +2341,15 @@
                     </div>`;
                 } else if (q.type === 'TRUE_FALSE') {
                     const uObj = item.userResponse || {};
+                    const ansObj = q.answer || {};
                     detailHtml = `<div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                         ${['a', 'b', 'c', 'd'].map(s => {
-                            const isOk = uObj[s] === q.answer[s];
+                            const isOk = uObj[s] === ansObj[s];
                             return `<div class="p-2.5 rounded-xl border ${isOk ? 'border-emerald-300 bg-emerald-50/70' : 'border-rose-300 bg-rose-50/70'}">
-                                <div class="font-semibold text-slate-800 mb-1">${s}) ${formatLatexText(q.options[s])}</div>
+                                <div class="font-semibold text-slate-800 mb-1">${s}) ${formatLatexText(q.options?.[s] || '')}</div>
                                 <div class="flex items-center gap-3 text-[11px]">
                                     <span>Bạn chọn: <strong>${uObj[s] === true ? 'Đúng' : (uObj[s] === false ? 'Sai' : 'Bỏ trống')}</strong></span>
-                                    <span class="text-emerald-700">Đáp án: <strong>${q.answer[s] ? 'Đúng' : 'Sai'}</strong></span>
+                                    <span class="text-emerald-700">Đáp án: <strong>${ansObj[s] ? 'Đúng' : 'Sai'}</strong></span>
                                 </div>
                             </div>`;
                         }).join('')}
@@ -2111,7 +2357,7 @@
                 } else if (q.type === 'SHORT_ANSWER') {
                     detailHtml = `<div class="mt-3 flex flex-wrap gap-3 text-sm">
                         <span class="px-3 py-1.5 rounded-xl bg-slate-100">Bạn nhập: <strong>${item.userResponse || '(Bỏ trống)'}</strong></span>
-                        <span class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 font-semibold">Đáp số đúng: <strong>${q.answer.value}</strong></span>
+                        <span class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 font-semibold">Đáp số đúng: <strong>${q.answer?.value ?? ''}</strong></span>
                     </div>`;
                 } else if (q.type === 'ESSAY') {
                     const rubric = q.answer?.rubric || [];
@@ -2216,6 +2462,7 @@
             sub.totalScore = Number(newTotal.toFixed(2));
 
             saveSubmissionsToStorage();
+            pushSingleSubmissionToServer(sub);
             openAdminSubmissionDetail(subId);
             showToast('Đã cập nhật điểm tự luận cho học sinh!', 'success');
         }
@@ -3213,18 +3460,20 @@
                 let optionsPreview = '';
                 if (q.type === 'MCQ') {
                     const optImgs = q.optionImages || {};
+                    const correctKey = q.answer?.correct || '';
                     optionsPreview = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2 text-sm text-slate-700">
-                        ${['A', 'B', 'C', 'D'].map(k => `<div class="p-2 rounded-lg border ${k === q.answer.correct ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-100'} space-y-1">
-                            <div><strong class="${k === q.answer.correct ? 'text-emerald-700 font-bold' : ''}">${k}.</strong> ${formatLatexText(q.options?.[k] || '')}</div>
+                        ${['A', 'B', 'C', 'D'].map(k => `<div class="p-2 rounded-lg border ${k === correctKey ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-100'} space-y-1">
+                            <div><strong class="${k === correctKey ? 'text-emerald-700 font-bold' : ''}">${k}.</strong> ${formatLatexText(q.options?.[k] || '')}</div>
                             ${optImgs[k] ? `<img src="${optImgs[k]}" alt="Đáp án ${k}" onerror="this.style.display='none'" class="max-h-28 w-auto rounded border border-slate-200 object-contain bg-white">` : ''}
                         </div>`).join('')}
                     </div>`;
                 } else if (q.type === 'TRUE_FALSE') {
+                    const ansObj = q.answer || {};
                     optionsPreview = `<div class="mt-2 space-y-1 text-sm text-slate-700">
-                        ${['a', 'b', 'c', 'd'].map(s => `<div><strong>${s})</strong> ${formatLatexText(q.options[s])} <span class="no-print text-xs font-bold ${q.answer[s] ? 'text-emerald-600' : 'text-rose-500'}">[${q.answer[s] ? 'Đ' : 'S'}]</span></div>`).join('')}
+                        ${['a', 'b', 'c', 'd'].map(s => `<div><strong>${s})</strong> ${formatLatexText(q.options?.[s] || '')} <span class="no-print text-xs font-bold ${ansObj[s] ? 'text-emerald-600' : 'text-rose-500'}">[${ansObj[s] ? 'Đ' : 'S'}]</span></div>`).join('')}
                     </div>`;
                 } else if (q.type === 'SHORT_ANSWER') {
-                    optionsPreview = `<div class="mt-2 text-xs font-bold text-emerald-700 no-print">Đáp số: ${q.answer.value}</div>`;
+                    optionsPreview = `<div class="mt-2 text-xs font-bold text-emerald-700 no-print">Đáp số: ${q.answer?.value ?? ''}</div>`;
                 }
 
                 card.innerHTML = `
@@ -3278,35 +3527,64 @@
         }
 
         async function pushLocalDataToSupabase() {
+            API_BASE_URL = getApiBaseUrl();
             if (!API_BASE_URL) {
-                showToast('Chưa cấu hình API_BASE_URL tới Render!', 'error');
+                showToast('Chưa cấu hình URL Render! Hãy bấm nút "Link Render" để nhập.', 'error');
+                openApiConfigModal();
                 return;
             }
             showConfirmModal(
                 'Đẩy dữ liệu Local lên Supabase?',
-                `Hệ thống sẽ đồng bộ ${questionsBank.length} câu hỏi và ${usersList.length} tài khoản hiện có trên trình duyệt của bạn lên Database Supabase (tự động bỏ qua các mục đã trùng).`,
+                `Hệ thống sẽ đồng bộ ${questionsBank.length} câu hỏi, ${usersList.length} tài khoản và ${allSubmissions.length} bài làm học sinh hiện có trên trình duyệt lên Database Supabase.`,
                 async () => {
                     try {
-                        showToast('Đang đồng bộ dữ liệu lên Supabase...', 'info');
-                        const res = await fetch(`${API_BASE_URL}/api/sync-bulk`, {
+                        showToast('Đang kết nối & đánh thức Render Backend (vui lòng đợi 10-40s nếu server đang ngủ)...', 'info');
+
+                        // Bước 1: Đánh thức Render Server trước khi gửi gói dữ liệu lớn
+                        await fetchWithWakeupRetry(`${API_BASE_URL}/api/questions`, { method: 'GET' }, (retryMsg) => {
+                            showToast(retryMsg, 'warning');
+                        });
+
+                        // Bước 2: Đẩy toàn bộ users, questions, preset_exams và submissions lên /api/sync-bulk
+                        const res = await fetchWithWakeupRetry(`${API_BASE_URL}/api/sync-bulk`, {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({
                                 users: usersList,
-                                questions: questionsBank
+                                questions: questionsBank,
+                                preset_exams: presetExams,
+                                submissions: allSubmissions
                             })
                         });
+
                         if (!res.ok) {
                             const err = await res.json().catch(() => ({}));
-                            showToast(err.detail || 'Lỗi đồng bộ dữ liệu!', 'error');
+                            showToast(err.detail || `Server trả về lỗi HTTP ${res.status} khi đồng bộ!`, 'error');
                             return;
                         }
-                        const result = await res.json();
+
+                        const result = await res.json().catch(() => ({}));
+
+                        // Bước 3: Dự phòng nếu backend cũ chưa xử lý mảng submissions trong /api/sync-bulk
+                        let syncedSubsCount = result.added_submissions ?? 0;
+                        if (result.added_submissions === undefined && allSubmissions.length > 0) {
+                            for (const sub of allSubmissions) {
+                                const ok = await pushSingleSubmissionToServer(sub);
+                                if (ok) syncedSubsCount++;
+                            }
+                        }
+
                         await syncQuestionsFromServer();
+                        await syncSubmissionsFromServer(false);
                         renderBankList();
-                        showToast(`Hoàn tất! Đã thêm ${result.added_questions} câu hỏi và ${result.added_users} tài khoản lên Supabase.`, 'success');
+                        renderAdminSubmissions();
+                        showToast(
+                            `Đồng bộ hoàn tất! (+${result.added_questions || 0} câu hỏi, +${result.added_users || 0} tài khoản, +${syncedSubsCount} bài làm)`,
+                            'success'
+                        );
                     } catch (err) {
-                        showToast('Không thể kết nối tới Render Backend để đồng bộ!', 'error');
+                        console.error('Lỗi đồng bộ Render:', err);
+                        showToast('Không thể kết nối tới Render Backend! Bấm "Link Render" để kiểm tra lại URL hoặc trạng thái server.', 'error');
                     }
                 }
             );
