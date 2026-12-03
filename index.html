@@ -405,9 +405,14 @@
                 </div>
                 <h2 class="text-xl font-bold text-slate-800">Chưa có kết quả bài thi nào</h2>
                 <p class="text-slate-500 text-sm mt-2 mb-6">Hãy vào Phòng luyện thi, hoàn thành một đề và nộp bài để xem bảng điểm chi tiết tại đây.</p>
-                <button onclick="switchTab('exam')" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700 transition">
-                    Vào phòng thi ngay
-                </button>
+                <div class="flex flex-wrap justify-center gap-2.5">
+                    <button onclick="switchTab('exam')" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700 transition">
+                        Vào phòng thi ngay
+                    </button>
+                    <button onclick="syncStudentCloudData(true)" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+                        ↻ Tải bài cũ từ Server
+                    </button>
+                </div>
             </div>
 
             <div id="results-content" class="hidden space-y-6">
@@ -416,7 +421,12 @@
                         <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         <span>Lịch sử bài đã nộp của bạn (<span id="student-history-count">0</span> lượt):</span>
                     </div>
-                    <select id="student-submission-selector" onchange="onSelectStudentSubmission(this.value)" class="rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-semibold text-slate-800 outline-none focus:border-indigo-500 max-w-md w-full"></select>
+                    <div class="flex items-center gap-2 flex-1 sm:justify-end">
+                        <select id="student-submission-selector" onchange="onSelectStudentSubmission(this.value)" class="rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-semibold text-slate-800 outline-none focus:border-indigo-500 max-w-md w-full"></select>
+                        <button onclick="syncStudentCloudData(true)" title="Tải lại lịch sử bài làm từ Database" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold shrink-0 transition">
+                            ↻ Đồng bộ
+                        </button>
+                    </div>
                 </div>
 
                 <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
@@ -428,7 +438,7 @@
                                 <span id="res-sync-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full"></span>
                             </div>
                             <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3">Bảng Điểm & Đáp Án Chi Tiết</h2>
-                            <p class="text-slate-500 text-sm mt-1">Các câu làm sai đã được tự động lưu vào <strong>Kho câu sai</strong> cá nhân của bạn.</p>
+                            <p class="text-slate-500 text-sm mt-1">Các câu làm sai đã được tự động lưu vào <strong>Kho câu sai</strong> cá nhân của bạn trên đám mây.</p>
                         </div>
 
                         <div class="flex items-center gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
@@ -475,9 +485,12 @@
                         <h2 class="text-xl font-extrabold text-slate-900">Kho Lưu Trữ Câu Sai</h2>
                         <span id="mistake-header-count" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700">0 câu</span>
                     </div>
-                    <p class="text-sm text-slate-500 mt-1">Tự động lưu lại các câu hỏi bạn từng làm sai kèm đáp án và lời giải. Hãy thử giải lại để đánh dấu "Đã khắc phục".</p>
+                    <p class="text-sm text-slate-500 mt-1">Tự động lưu trữ trên Database các câu hỏi bạn từng làm sai kèm đáp án và lời giải để ôn tập trên mọi thiết bị.</p>
                 </div>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="syncStudentCloudData(true)" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs sm:text-sm font-bold transition">
+                        ↻ Đồng bộ từ Server
+                    </button>
                     <select id="mistake-filter" onchange="renderMistakeBank()" class="rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-medium text-slate-700 outline-none focus:border-indigo-500">
                         <option value="all">Tất cả câu sai</option>
                         <option value="unmastered">Chưa khắc phục</option>
@@ -1373,6 +1386,127 @@
             updateAdminSubBadge();
         }
 
+        async function pushSingleMistakeToServer(studentId, mistakeItem) {
+            API_BASE_URL = getApiBaseUrl();
+            if (!API_BASE_URL || !studentId || !mistakeItem?.question) return false;
+            try {
+                const res = await fetchWithWakeupRetry(`${API_BASE_URL}/api/mistakes`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        student_id: String(studentId),
+                        question_id: String(mistakeItem.question.id),
+                        question_json: mistakeItem.question,
+                        wrong_count: Number(mistakeItem.wrongCount) || 1,
+                        is_mastered: Boolean(mistakeItem.isMastered),
+                        last_wrong_at: mistakeItem.lastWrongAt || new Date().toLocaleDateString('vi-VN')
+                    })
+                });
+                return res.ok;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        async function deleteSingleMistakeFromServer(studentId, questionId) {
+            API_BASE_URL = getApiBaseUrl();
+            if (!API_BASE_URL || !studentId || !questionId) return false;
+            try {
+                const res = await fetchWithWakeupRetry(
+                    `${API_BASE_URL}/api/mistakes/${encodeURIComponent(studentId)}/${encodeURIComponent(questionId)}`,
+                    { method: 'DELETE' }
+                );
+                return res.ok;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        async function syncStudentMistakesFromServer(studentId, notify = false) {
+            API_BASE_URL = getApiBaseUrl();
+            if (!API_BASE_URL || !studentId) return;
+            try {
+                const res = await fetchWithWakeupRetry(
+                    `${API_BASE_URL}/api/mistakes/${encodeURIComponent(studentId)}?_t=${Date.now()}`,
+                    { method: 'GET' }
+                );
+                if (res.ok) {
+                    const rows = await res.json();
+                    if (Array.isArray(rows)) {
+                        const serverMistakes = rows.map(r => {
+                            const rawQ = parseFlexibleJson(r.question ?? r.question_json, null);
+                            if (!rawQ) return null;
+                            return {
+                                question: normalizeServerQuestion(rawQ),
+                                wrongCount: Number(r.wrongCount ?? r.wrong_count ?? 1),
+                                isMastered: Boolean(r.isMastered ?? r.is_mastered),
+                                lastWrongAt: r.lastWrongAt ?? r.last_wrong_at ?? ''
+                            };
+                        }).filter(Boolean);
+
+                        // Gộp dữ liệu từ Server và LocalStorage của thiết bị hiện tại
+                        const mergedMap = new Map();
+                        serverMistakes.forEach(m => mergedMap.set(String(m.question.id), m));
+                        mistakeBank.forEach(localM => {
+                            const qId = String(localM.question.id);
+                            if (!mergedMap.has(qId)) {
+                                mergedMap.set(qId, localM);
+                                pushSingleMistakeToServer(studentId, localM);
+                            }
+                        });
+
+                        mistakeBank = Array.from(mergedMap.values());
+                        saveMistakesToStorage();
+                        if (notify) showToast(`✓ Đã đồng bộ ${mistakeBank.length} câu sai từ Database!`, 'success');
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.warn('Không thể tải kho câu sai từ Server:', e);
+            }
+        }
+
+        function rebuildMissingMistakesFromStudentSubmissions(studentId) {
+            if (!studentId) return;
+            const mySubs = allSubmissions.filter(s => String(s.studentId) === String(studentId));
+            let added = 0;
+            mySubs.forEach(sub => {
+                (sub.items || []).forEach(it => {
+                    if (it.question && it.question.type !== 'ESSAY' && Number(it.earnedRatio) < 0.99) {
+                        const qId = String(it.question.id);
+                        if (!mistakeBank.some(m => String(m.question.id) === qId)) {
+                            const itemObj = {
+                                question: normalizeServerQuestion(it.question),
+                                wrongCount: 1,
+                                isMastered: false,
+                                lastWrongAt: sub.submittedAt || new Date().toLocaleDateString('vi-VN')
+                            };
+                            mistakeBank.push(itemObj);
+                            pushSingleMistakeToServer(studentId, itemObj);
+                            added++;
+                        }
+                    }
+                });
+            });
+            if (added > 0) {
+                saveMistakesToStorage();
+            }
+        }
+
+        async function syncStudentCloudData(notify = false) {
+            if (!currentUser || currentUser.role !== 'student') return;
+            if (notify) showToast('Đang tải lịch sử bài làm & kho câu sai từ Server...', 'info');
+            await syncSubmissionsFromServer(false);
+            await syncStudentMistakesFromServer(currentUser.id, false);
+            rebuildMissingMistakesFromStudentSubmissions(currentUser.id);
+            renderStudentResults();
+            renderMistakeBank();
+            if (notify) {
+                const mySubsCount = allSubmissions.filter(s => String(s.studentId) === String(currentUser.id)).length;
+                showToast(`✓ Đã đồng bộ ${mySubsCount} bài làm và ${mistakeBank.length} câu sai của bạn!`, 'success');
+            }
+        }
+
         async function syncQuestionsFromServer(notify = false) {
             API_BASE_URL = getApiBaseUrl();
             if (!API_BASE_URL) return false;
@@ -1792,6 +1926,9 @@
                 adminNavs.forEach(el => el.classList.add('hidden'));
                 studentNavs.forEach(el => el.classList.remove('hidden'));
                 switchTab('exam');
+
+                // Tải toàn bộ lịch sử bài làm cũ & kho câu sai cũ của học sinh từ Server về (hỗ trợ đăng nhập trên máy mới)
+                syncStudentCloudData(false);
 
                 const savedActive = localStorage.getItem(STORAGE_KEYS.ACTIVE_EXAM);
                 if (savedActive) {
@@ -2631,7 +2768,7 @@
                 renderStudentResults();
             }
             if (syncResult.ok) {
-                showToast('✓ Bài làm đã được tự động lưu lên Database Supabase!', 'success');
+                showToast('✓ Bài làm & danh sách câu sai đã được lưu lên Database Supabase!', 'success');
             } else if (getApiBaseUrl()) {
                 showToast(`Bài đã lưu trên máy nhưng chưa đẩy được lên Server (${syncResult.reason}).`, 'warning');
             }
@@ -2641,7 +2778,7 @@
         // 7. HIỂN THỊ KẾT QUẢ & LỊCH SỬ BÀI LÀM CỦA HỌC SINH
         // =========================================================================
         function renderStudentResults() {
-            const mySubs = allSubmissions.filter(s => s.studentId === currentUser.id);
+            const mySubs = allSubmissions.filter(s => String(s.studentId) === String(currentUser.id));
             const emptyEl = document.getElementById('results-empty-state');
             const contentEl = document.getElementById('results-content');
 
@@ -2673,7 +2810,7 @@
 
         function onSelectStudentSubmission(subId) {
             selectedStudentSubmissionId = subId;
-            const sub = allSubmissions.find(s => s.id === subId && s.studentId === currentUser.id);
+            const sub = allSubmissions.find(s => s.id === subId && String(s.studentId) === String(currentUser.id));
             if (sub) renderSubmissionDetailForStudent(sub);
         }
 
@@ -2858,23 +2995,30 @@
         }
 
         // =========================================================================
-        // 8. KHO LƯU TRỮ CÂU SAI CÁ NHÂN (MISTAKE BANK)
+        // 8. KHO LƯU TRỮ CÂU SAI CÁ NHÂN (MISTAKE BANK - ĐỒNG BỘ SUPABASE)
         // =========================================================================
         function addOrUpdateMistake(question) {
-            const existing = mistakeBank.find(m => m.question.id === question.id);
+            const existing = mistakeBank.find(m => String(m.question.id) === String(question.id));
+            let targetItem = null;
             if (existing) {
+                existing.question = question;
                 existing.wrongCount += 1;
                 existing.isMastered = false;
                 existing.lastWrongAt = new Date().toLocaleDateString('vi-VN');
+                targetItem = existing;
             } else {
-                mistakeBank.unshift({
+                targetItem = {
                     question,
                     wrongCount: 1,
                     isMastered: false,
                     lastWrongAt: new Date().toLocaleDateString('vi-VN')
-                });
+                };
+                mistakeBank.unshift(targetItem);
             }
             saveMistakesToStorage();
+            if (currentUser && currentUser.id) {
+                pushSingleMistakeToServer(currentUser.id, targetItem);
+            }
         }
 
         function renderMistakeBank() {
@@ -2932,23 +3076,29 @@
             renderMath(container);
         }
 
-        function markMistakeMastered(qId) {
-            const item = mistakeBank.find(m => m.question.id === qId);
+        async function markMistakeMastered(qId) {
+            const item = mistakeBank.find(m => String(m.question.id) === String(qId));
             if (!item) return;
             item.isMastered = !item.isMastered;
             saveMistakesToStorage();
             renderMistakeBank();
-            showToast(item.isMastered ? 'Đã đánh dấu khắc phục câu hỏi!' : 'Đã chuyển về trạng thái cần ôn tập.', 'info');
+            if (currentUser && currentUser.id) {
+                await pushSingleMistakeToServer(currentUser.id, item);
+            }
+            showToast(item.isMastered ? 'Đã đánh dấu khắc phục & cập nhật lên Database!' : 'Đã chuyển về trạng thái cần ôn tập.', 'info');
         }
 
         function removeMistake(qId) {
             showConfirmModal(
                 'Xóa khỏi Kho câu sai?',
-                'Bạn có chắc chắn muốn xóa câu hỏi này khỏi kho ôn tập cá nhân không?',
-                () => {
-                    mistakeBank = mistakeBank.filter(m => m.question.id !== qId);
+                'Bạn có chắc chắn muốn xóa câu hỏi này khỏi kho ôn tập cá nhân trên mọi thiết bị không?',
+                async () => {
+                    mistakeBank = mistakeBank.filter(m => String(m.question.id) !== String(qId));
                     saveMistakesToStorage();
                     renderMistakeBank();
+                    if (currentUser && currentUser.id) {
+                        await deleteSingleMistakeFromServer(currentUser.id, qId);
+                    }
                     showToast('Đã xóa câu hỏi khỏi kho câu sai.', 'info');
                 }
             );
