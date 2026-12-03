@@ -1281,7 +1281,8 @@
             }
 
             // Khôi phục optionImages & explanationImage nếu được gói trong JSON hoặc từ bản lưu cục bộ
-            const extractedOptionImages = raw.optionImages
+            const rawOptImgs = parseFlexibleJson(raw.optionImages ?? raw.option_images ?? raw.option_images_json ?? null, null);
+            const extractedOptionImages = rawOptImgs
                 || (parsedOptions && typeof parsedOptions === 'object' ? parsedOptions._optionImages : null)
                 || existingLocalQ?.optionImages
                 || null;
@@ -1434,8 +1435,10 @@
                 content: q.content,
                 image_url: q.image,
                 options_json: optionsForServer,
+                option_images: q.optionImages || null,
                 answer_json: answerForServer,
-                explanation: q.explanation
+                explanation: q.explanation,
+                explanation_image: q.explanationImage || null
             };
 
             try {
@@ -3788,8 +3791,10 @@
                                 content: questionPayload.content,
                                 image_url: questionPayload.image,
                                 options_json: optionsForServer,
+                                option_images: questionPayload.optionImages || null,
                                 answer_json: answerForServer,
-                                explanation: questionPayload.explanation
+                                explanation: questionPayload.explanation,
+                                explanation_image: questionPayload.explanationImage || null
                             })
                         });
                         if (res.ok) {
@@ -3874,8 +3879,10 @@
                                 image_url: q.image,
                                 options: optionsForServer,
                                 options_json: optionsForServer,
+                                option_images: q.optionImages || null,
                                 answer: answerForServer,
-                                answer_json: answerForServer
+                                answer_json: answerForServer,
+                                explanation_image: q.explanationImage || null
                             };
                         });
                         const formattedSubmissionsForBulk = allSubmissions.map(buildSubmissionServerPayload);
