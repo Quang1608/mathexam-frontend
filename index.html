@@ -1319,6 +1319,23 @@
             };
         }
 
+        function hydrateQuestionWithBank(rawQ) {
+            if (!rawQ || typeof rawQ !== 'object') return rawQ;
+            const qId = String(rawQ.id ?? '');
+            const qContent = String(rawQ.content || '').trim();
+            const bankMatch = questionsBank.find(
+                bq => (qId && String(bq.id) === qId) || (qContent && String(bq.content || '').trim() === qContent)
+            ) || null;
+            const normalized = normalizeServerQuestion(rawQ, bankMatch);
+            if (bankMatch) {
+                normalized.image = normalized.image || bankMatch.image || null;
+                normalized.optionImages = normalized.optionImages || bankMatch.optionImages || null;
+                normalized.explanation = normalized.explanation || bankMatch.explanation || '';
+                normalized.explanationImage = normalized.explanationImage || bankMatch.explanationImage || null;
+            }
+            return normalized;
+        }
+
         // =========================================================================
         // 3. LƯU TRỮ LOCALSTORAGE & ĐỒNG BỘ HAI CHIỀU VỚI RENDER / SUPABASE
         // =========================================================================
@@ -1437,7 +1454,7 @@
                             const rawQ = parseFlexibleJson(r.question ?? r.question_json, null);
                             if (!rawQ) return null;
                             return {
-                                question: normalizeServerQuestion(rawQ),
+                                question: hydrateQuestionWithBank(rawQ),
                                 wrongCount: Number(r.wrongCount ?? r.wrong_count ?? 1),
                                 isMastered: Boolean(r.isMastered ?? r.is_mastered),
                                 lastWrongAt: r.lastWrongAt ?? r.last_wrong_at ?? ''
@@ -1496,6 +1513,7 @@
         async function syncStudentCloudData(notify = false) {
             if (!currentUser || currentUser.role !== 'student') return;
             if (notify) showToast('Đang tải lịch sử bài làm & kho câu sai từ Server...', 'info');
+            await syncQuestionsFromServer(false);
             await syncSubmissionsFromServer(false);
             await syncStudentMistakesFromServer(currentUser.id, false);
             rebuildMissingMistakesFromStudentSubmissions(currentUser.id);
@@ -1717,20 +1735,36 @@
                 if (!res.ok) return;
                 const rows = await res.json();
                 if (Array.isArray(rows)) {
-                    const normalized = rows.map(r => ({
-                        id: String(r.id),
-                        studentId: String(r.studentId ?? r.student_id ?? ''),
-                        studentName: r.studentName ?? r.student_name ?? 'Học sinh',
-                        examTitle: r.examTitle ?? r.exam_title ?? 'Đề luyện tập',
-                        mode: r.mode || 'PRESET',
-                        submittedAt: r.submittedAt ?? r.submitted_at ?? '',
-                        timeTakenSeconds: Number(r.timeTakenSeconds ?? r.time_taken_seconds ?? 0),
-                        totalScore: Number(r.totalScore ?? r.total_score ?? 0),
-                        items: parseFlexibleJson(r.items ?? r.items_json, []),
-                        syncedToServer: true
-                    }));
+                    const normalized = rows.map(r => {
+                        const rawItems = parseFlexibleJson(r.items ?? r.items_json, []);
+                        const hydratedItems = Array.isArray(rawItems)
+                            ? rawItems.map(it => ({
+                                ...it,
+                                question: it?.question ? hydrateQuestionWithBank(it.question) : it?.question
+                            }))
+                            : [];
+                        return {
+                            id: String(r.id),
+                            studentId: String(r.studentId ?? r.student_id ?? ''),
+                            studentName: r.studentName ?? r.student_name ?? 'Học sinh',
+                            examTitle: r.examTitle ?? r.exam_title ?? 'Đề luyện tập',
+                            mode: r.mode || 'PRESET',
+                            submittedAt: r.submittedAt ?? r.submitted_at ?? '',
+                            timeTakenSeconds: Number(r.timeTakenSeconds ?? r.time_taken_seconds ?? 0),
+                            totalScore: Number(r.totalScore ?? r.total_score ?? 0),
+                            items: hydratedItems,
+                            syncedToServer: true
+                        };
+                    });
                     const serverIds = new Set(normalized.map(s => s.id));
-                    const localUnsynced = allSubmissions.filter(s => !serverIds.has(s.id));
+                    const localUnsynced = allSubmissions
+                        .filter(s => !serverIds.has(s.id))
+                        .map(s => ({
+                            ...s,
+                            items: Array.isArray(s.items)
+                                ? s.items.map(it => ({ ...it, question: it?.question ? hydrateQuestionWithBank(it.question) : it?.question }))
+                                : []
+                        }));
                     allSubmissions = [...normalized, ...localUnsynced];
                     saveSubmissionsToStorage();
                     renderAdminSubmissions();
@@ -2842,7 +2876,8 @@
             listEl.innerHTML = '';
 
             sub.items.forEach((item, idx) => {
-                const q = item.question;
+                const q = hydrateQuestionWithBank(item.question);
+                item.question = q;
                 let detailHtml = '';
 
                 if (q.type === 'MCQ') {
@@ -4248,13 +4283,28 @@
             qContainer.innerHTML = '';
 
             sub.items.forEach((item, idx) => {
-                const q = item.question;
+                const q = hydrateQuestionWithBank(item.question);
+                item.question = q;
                 let answerDetail = '';
 
                 if (q.type === 'MCQ') {
-                    answerDetail = `<div class="mt-2.5 text-sm flex flex-wrap gap-3">
-                        <span class="px-3 py-1 rounded-lg bg-slate-100">Học sinh chọn: <strong>${item.userResponse || '(Bỏ trống)'}</strong></span>
-                        <span class="px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700">Đáp án đúng: <strong>${q.answer.correct}</strong></span>
+                    const optImgs = q.optionImages || {};
+                    const correctAns = q.answer?.correct || '';
+                    answerDetail = `<div class="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                        ${['A', 'B', 'C', 'D'].map(k => {
+                            const isCorrect = k === correctAns;
+                            const isUser = k === item.userResponse;
+                            let cls = 'border-slate-200 bg-white';
+                            if (isCorrect) cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold';
+                            else if (isUser && !isCorrect) cls = 'border-rose-400 bg-rose-50 text-rose-900';
+                            return `<div class="p-2.5 rounded-xl border ${cls} space-y-1">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div><strong>${k}.</strong> ${formatLatexText(q.options?.[k] || '')}</div>
+                                    ${isCorrect ? '<span class="font-bold text-emerald-600 shrink-0">✓ Đúng</span>' : (isUser ? '<span class="font-bold text-rose-600 shrink-0">✕ HS chọn</span>' : '')}
+                                </div>
+                                ${optImgs[k] ? `<img src="${optImgs[k]}" alt="Đáp án ${k}" onerror="this.style.display='none'" class="max-h-28 w-auto rounded border border-slate-200 object-contain bg-white">` : ''}
+                            </div>`;
+                        }).join('')}
                     </div>`;
                 } else if (q.type === 'TRUE_FALSE') {
                     const uTf = item.userResponse || {};
@@ -4311,6 +4361,13 @@
                     <div class="text-sm sm:text-base text-slate-900 leading-relaxed">${formatLatexText(q.content)}</div>
                     ${renderQuestionImageBlock(q.image)}
                     ${answerDetail}
+                    ${(q.explanation || q.explanationImage) ? `
+                        <div class="mt-3 pt-2.5 border-t border-slate-100 text-xs sm:text-sm text-slate-700 bg-slate-50/80 p-3 rounded-xl">
+                            <div class="font-bold text-indigo-700 mb-1">Lời giải chi tiết:</div>
+                            ${q.explanation ? `<div>${formatLatexText(q.explanation)}</div>` : ''}
+                            ${renderQuestionImageBlock(q.explanationImage)}
+                        </div>
+                    ` : ''}
                 `;
                 qContainer.appendChild(card);
             });
