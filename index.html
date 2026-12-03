@@ -520,11 +520,19 @@
                             <option value="topic_asc">Sắp xếp: Chuyên đề (A → Z)</option>
                             <option value="type">Sắp xếp: Theo dạng câu hỏi</option>
                         </select>
+                        <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50/70 text-xs sm:text-sm font-semibold text-emerald-800 cursor-pointer select-none">
+                            <input type="checkbox" id="bank-show-answers-toggle" checked onchange="renderBankList()" class="rounded text-emerald-600 focus:ring-emerald-500">
+                            <span>Hiện đáp án & lời giải</span>
+                        </label>
                     </div>
                     <div class="flex flex-wrap items-center gap-2.5">
                         <button onclick="toggleAddQuestionForm()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition flex items-center gap-1.5 shadow-sm">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                             Thêm câu hỏi mới
+                        </button>
+                        <button onclick="manualRefreshQuestionsFromServer()" class="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-sm font-semibold transition flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                            Tải lại từ Server
                         </button>
                         <button onclick="prepareAndPrintAllBank()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold transition flex items-center gap-1.5 shadow-sm">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
@@ -1044,7 +1052,7 @@
                 const timeoutMs = attempt === 1 ? 25000 : 45000;
                 const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
                 try {
-                    const res = await fetch(url, { ...options, signal: controller.signal });
+                    const res = await fetch(url, { cache: 'no-store', ...options, signal: controller.signal });
                     clearTimeout(timeoutId);
                     return res;
                 } catch (err) {
@@ -1089,45 +1097,41 @@
             const resBox = document.getElementById('api-test-result');
             const btn = document.getElementById('btn-test-render');
             if (!inputUrl) {
-                resBox.className = 'rounded-xl p-3 text-xs font-semibold bg-slate-100 text-slate-700';
-                resBox.textContent = 'URL đang để trống -> Hệ thống sẽ chạy ở chế độ Offline.';
+                resBox.className = 'rounded-xl p-3 text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200';
+                resBox.textContent = 'Bạn đang để trống URL (Chế độ Offline LocalStorage).';
                 resBox.classList.remove('hidden');
                 return;
             }
             btn.disabled = true;
-            btn.textContent = 'Đang kết nối...';
-            resBox.className = 'rounded-xl p-3 text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200';
-            resBox.textContent = 'Đang gửi tín hiệu tới Render (có thể mất 15-40s nếu server đang ngủ)...';
+            resBox.className = 'rounded-xl p-3 text-xs font-medium bg-indigo-50 text-indigo-800 border border-indigo-200';
+            resBox.textContent = 'Đang gửi tín hiệu đánh thức Render Backend (có thể mất 15-40s nếu server đang ngủ)...';
             resBox.classList.remove('hidden');
 
             try {
-                const res = await fetchWithWakeupRetry(`${inputUrl}/api/questions`, { method: 'GET' }, (msg) => {
-                    resBox.textContent = msg;
-                });
+                const res = await fetchWithWakeupRetry(`${inputUrl}/api/questions?_t=${Date.now()}`, { method: 'GET' });
+                btn.disabled = false;
                 if (res.ok) {
                     const data = await res.json().catch(() => []);
-                    resBox.className = 'rounded-xl p-3 text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
-                    resBox.textContent = `✓ Kết nối thành công tới Render! Hiện có ${Array.isArray(data) ? data.length : 0} câu hỏi trên Supabase.`;
+                    resBox.className = 'rounded-xl p-3 text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200';
+                    resBox.textContent = `✓ Kết nối thành công tới Render! Tìm thấy ${Array.isArray(data) ? data.length : 0} câu hỏi trên Supabase.`;
                 } else {
-                    resBox.className = 'rounded-xl p-3 text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200';
-                    resBox.textContent = `Server phản hồi mã lỗi HTTP ${res.status}. Hãy kiểm tra lại log trên Render Dashboard.`;
+                    resBox.className = 'rounded-xl p-3 text-xs font-bold bg-rose-50 text-rose-800 border border-rose-200';
+                    resBox.textContent = `✕ Server phản hồi lỗi HTTP ${res.status}. Kiểm tra lại endpoint /api/questions trên Render.`;
                 }
             } catch (err) {
-                resBox.className = 'rounded-xl p-3 text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200';
-                resBox.innerHTML = `✕ Không thể kết nối tới <code>${inputUrl}</code>.<br>• Kiểm tra lại xem tên miền Render đã chính xác chưa.<br>• Đảm bảo Backend đã bật CORS (<code>allow_origins=["*"]</code>) và đang ở trạng thái <strong>Live</strong> trên Render.`;
-            } finally {
                 btn.disabled = false;
-                btn.textContent = 'Kiểm tra & Đánh thức Server';
+                resBox.className = 'rounded-xl p-3 text-xs font-bold bg-rose-50 text-rose-800 border border-rose-200';
+                resBox.textContent = '✕ Không thể kết nối tới URL này (Lỗi mạng, CORS hoặc sai đường dẫn Render).';
             }
         }
 
         function saveApiConfigUrl() {
-            const newUrl = document.getElementById('api-url-input').value.trim().replace(/\/+$/, '');
-            localStorage.setItem(API_URL_STORAGE_KEY, newUrl);
-            API_BASE_URL = newUrl;
+            const inputUrl = document.getElementById('api-url-input').value.trim().replace(/\/+$/, '');
+            localStorage.setItem(API_URL_STORAGE_KEY, inputUrl);
+            API_BASE_URL = inputUrl;
             updateServerIndicatorUI();
             closeApiConfigModal();
-            showToast(newUrl ? `Đã lưu URL Server: ${newUrl}` : 'Đã chuyển sang chế độ Offline.', 'success');
+            showToast(API_BASE_URL ? `Đã lưu URL Server: ${API_BASE_URL}` : 'Đã chuyển sang chế độ Offline (LocalStorage).', 'success');
         }
 
         async function initApp() {
@@ -1136,359 +1140,229 @@
             await syncQuestionsFromServer();
             await syncPresetsFromServer(false);
             renderBankList();
-            renderPresetExamsRadioList();
             renderPresetManageList();
-            renderDynamicAnswerFields();
+            renderPresetExamsRadioList();
 
-            const savedUserRaw = localStorage.getItem(STORAGE_KEYS.CURRENT_USER);
-            if (savedUserRaw) {
-                try {
-                    currentUser = JSON.parse(savedUserRaw);
-                    if (currentUser && currentUser.id) {
-                        onUserAuthenticated();
-                    }
-                } catch (e) {
-                    localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
+            try {
+                const savedUser = JSON.parse(localStorage.getItem(STORAGE_KEYS.CURRENT_USER));
+                if (savedUser && savedUser.id) {
+                    currentUser = savedUser;
+                    onUserAuthenticated();
                 }
+            } catch (e) {
+                localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
             }
         }
 
-        function normalizeServerQuestion(raw) {
-            let parsedOptions = raw.options ?? raw.options_json ?? null;
-            let parsedAnswer = raw.answer ?? raw.answer_json ?? {};
-            if (typeof parsedOptions === 'string') {
-                try { parsedOptions = JSON.parse(parsedOptions); } catch (e) { parsedOptions = null; }
+        function parseFlexibleJson(val, fallback) {
+            if (val === null || val === undefined || val === '') return fallback;
+            let cur = val;
+            for (let i = 0; i < 3; i++) {
+                if (typeof cur === 'string') {
+                    const trimmed = cur.trim();
+                    if ((trimmed.startsWith('{') && trimmed.endsWith('}')) ||
+                        (trimmed.startsWith('[') && trimmed.endsWith(']')) ||
+                        (trimmed.startsWith('"') && trimmed.endsWith('"'))) {
+                        try {
+                            cur = JSON.parse(trimmed);
+                            continue;
+                        } catch (e) {
+                            break;
+                        }
+                    }
+                }
+                break;
             }
-            if (typeof parsedAnswer === 'string') {
-                try { parsedAnswer = JSON.parse(parsedAnswer); } catch (e) { parsedAnswer = {}; }
+            return (cur === null || cur === undefined) ? fallback : cur;
+        }
+
+        function normalizeServerQuestion(raw, existingLocalQ = null) {
+            const normalizedType = String(raw.type || existingLocalQ?.type || 'MCQ').trim().toUpperCase();
+            let parsedOptions = parseFlexibleJson(raw.options ?? raw.options_json ?? null, null);
+            let parsedAnswer = parseFlexibleJson(
+                raw.answer ?? raw.answer_json ?? raw.correct_answer ?? raw.dap_an ?? raw.correct ?? null,
+                {}
+            );
+
+            // Hỗ trợ trường hợp bảng SQL lưu tách cột option_a, option_b, option_c, option_d
+            if (!parsedOptions && (raw.option_a !== undefined || raw.optionA !== undefined)) {
+                parsedOptions = {
+                    A: raw.option_a ?? raw.optionA ?? '',
+                    B: raw.option_b ?? raw.optionB ?? '',
+                    C: raw.option_c ?? raw.optionC ?? '',
+                    D: raw.option_d ?? raw.optionD ?? ''
+                };
             }
-            if (!parsedAnswer || typeof parsedAnswer !== 'object') {
-                parsedAnswer = {};
+            if (!parsedOptions && existingLocalQ?.options) {
+                parsedOptions = existingLocalQ.options;
             }
+
+            // Chuẩn hóa cấu trúc answer theo từng dạng câu hỏi
+            if (normalizedType === 'MCQ') {
+                let correctVal = '';
+                if (typeof parsedAnswer === 'string') {
+                    correctVal = parsedAnswer;
+                } else if (parsedAnswer && typeof parsedAnswer === 'object') {
+                    correctVal = parsedAnswer.correct
+                        ?? parsedAnswer.answer
+                        ?? parsedAnswer.value
+                        ?? parsedAnswer.correctOption
+                        ?? parsedAnswer.correct_option
+                        ?? parsedAnswer.key
+                        ?? parsedAnswer.option
+                        ?? parsedAnswer.right
+                        ?? parsedAnswer.dapAn
+                        ?? parsedAnswer.dap_an
+                        ?? parsedAnswer.ans
+                        ?? parsedAnswer.result
+                        ?? '';
+                }
+                if (!correctVal && parsedOptions && typeof parsedOptions === 'object') {
+                    correctVal = parsedOptions.correct ?? parsedOptions.correctOption ?? '';
+                }
+                if (!correctVal && raw.correct_option) {
+                    correctVal = raw.correct_option;
+                }
+                // Khôi phục từ bản lưu cục bộ nếu Server trả về answer_json rỗng
+                if (!correctVal && existingLocalQ?.answer?.correct) {
+                    correctVal = existingLocalQ.answer.correct;
+                }
+                // Tự động nhận diện từ lời giải (VD: \textbf{Chọn B}, Chọn \textbf{B}, Đáp án B, Chọn đáp án B...)
+                const expText = String(raw.explanation || existingLocalQ?.explanation || '');
+                if (!correctVal && expText) {
+                    const cleanedExp = expText.replace(/\\textbf\{([^}]*)\}/g, '$1').replace(/\\text\{([^}]*)\}/g, '$1');
+                    const matchChoice = cleanedExp.match(/(?:Chọn|Đáp án(?:\s+(?:đúng|là))?)\s*(?:đáp án|phương án|câu|ý)?\s*[:\-]?\s*([A-D])(?:[\.\)\s,]|$)/i);
+                    if (matchChoice) {
+                        correctVal = matchChoice[1];
+                    }
+                }
+                const cleanLetter = String(correctVal).trim().toUpperCase().replace(/[^A-D]/g, '').slice(0, 1);
+                parsedAnswer = {
+                    ...(typeof parsedAnswer === 'object' && parsedAnswer ? parsedAnswer : {}),
+                    correct: cleanLetter
+                };
+            } else if (normalizedType === 'SHORT_ANSWER') {
+                if (typeof parsedAnswer === 'number' || typeof parsedAnswer === 'string') {
+                    const num = parseFloat(String(parsedAnswer).replace(',', '.'));
+                    parsedAnswer = { value: isNaN(num) ? parsedAnswer : num, tolerance: 0.02 };
+                } else if (parsedAnswer && typeof parsedAnswer === 'object') {
+                    let rawVal = parsedAnswer.value ?? parsedAnswer.answer ?? parsedAnswer.correct ?? parsedAnswer.result ?? '';
+                    if ((rawVal === '' || rawVal === null || rawVal === undefined) && existingLocalQ?.answer?.value !== undefined) {
+                        rawVal = existingLocalQ.answer.value;
+                    }
+                    const num = parseFloat(String(rawVal).replace(',', '.'));
+                    parsedAnswer = {
+                        ...parsedAnswer,
+                        value: (rawVal !== '' && rawVal !== null && !isNaN(num)) ? num : rawVal,
+                        tolerance: parsedAnswer.tolerance ?? existingLocalQ?.answer?.tolerance ?? 0.02
+                    };
+                } else {
+                    parsedAnswer = existingLocalQ?.answer || { value: '', tolerance: 0.02 };
+                }
+            } else if (normalizedType === 'TRUE_FALSE') {
+                const hasKeys = parsedAnswer && typeof parsedAnswer === 'object' && ['a', 'b', 'c', 'd'].some(k => k in parsedAnswer);
+                if (!hasKeys && existingLocalQ?.answer) {
+                    parsedAnswer = { ...existingLocalQ.answer };
+                } else if (!parsedAnswer || typeof parsedAnswer !== 'object') {
+                    parsedAnswer = { a: false, b: false, c: false, d: false };
+                } else {
+                    ['a', 'b', 'c', 'd'].forEach(k => {
+                        const v = parsedAnswer[k];
+                        const strV = String(v).trim().toLowerCase();
+                        parsedAnswer[k] = (v === true || strV === 'true' || strV === 'đúng' || strV === 'đ' || v === 1 || strV === '1');
+                    });
+                }
+            } else if (normalizedType === 'ESSAY') {
+                if (!parsedAnswer || typeof parsedAnswer !== 'object' || !Array.isArray(parsedAnswer.rubric) || parsedAnswer.rubric.length === 0) {
+                    parsedAnswer = Array.isArray(parsedAnswer) && parsedAnswer.length > 0
+                        ? { rubric: parsedAnswer }
+                        : (existingLocalQ?.answer || { rubric: [] });
+                }
+            }
+
+            // Khôi phục optionImages & explanationImage nếu được gói trong JSON hoặc từ bản lưu cục bộ
+            const extractedOptionImages = raw.optionImages
+                || (parsedOptions && typeof parsedOptions === 'object' ? parsedOptions._optionImages : null)
+                || existingLocalQ?.optionImages
+                || null;
+            const extractedExplanationImage = raw.explanationImage
+                || raw.explanation_image
+                || (parsedAnswer && typeof parsedAnswer === 'object' ? parsedAnswer._explanationImage : null)
+                || existingLocalQ?.explanationImage
+                || null;
+
             return {
-                id: String(raw.id ?? ('q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))),
-                type: raw.type || 'MCQ',
-                topic: raw.topic || 'Toán tổng hợp',
-                content: raw.content || '',
-                image: raw.image ?? raw.image_url ?? null,
+                id: String(raw.id ?? existingLocalQ?.id ?? ('q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))),
+                type: normalizedType,
+                topic: raw.topic || existingLocalQ?.topic || 'Toán tổng hợp',
+                content: raw.content || existingLocalQ?.content || '',
+                image: raw.image ?? raw.image_url ?? existingLocalQ?.image ?? null,
                 options: parsedOptions,
-                optionImages: raw.optionImages || null,
+                optionImages: extractedOptionImages,
                 answer: parsedAnswer,
-                explanation: raw.explanation || '',
-                explanationImage: raw.explanationImage || null
+                explanation: raw.explanation || existingLocalQ?.explanation || '',
+                explanationImage: extractedExplanationImage
             };
         }
 
-        async function syncQuestionsFromServer() {
-            API_BASE_URL = getApiBaseUrl();
-            if (!API_BASE_URL) return;
-            try {
-                const res = await fetchWithWakeupRetry(`${API_BASE_URL}/api/questions`);
-                if (res.ok) {
-                    const serverQuestions = await res.json();
-                    if (Array.isArray(serverQuestions) && serverQuestions.length > 0) {
-                        questionsBank = serverQuestions.map(normalizeServerQuestion);
-                        saveQuestionsToStorage();
-                    }
-                }
-            } catch (err) {
-                console.warn('Không thể tải câu hỏi từ Server, tạm dùng dữ liệu local:', err);
-            }
-        }
-
-        function normalizeServerPreset(raw) {
-            let qIds = raw.questionIds ?? raw.question_ids_json ?? raw.question_ids ?? [];
-            let scoringCfg = raw.scoringConfig ?? raw.scoring_config_json ?? raw.scoring_config ?? { mode: 'equal' };
-            if (typeof qIds === 'string') {
-                try { qIds = JSON.parse(qIds); } catch (e) { qIds = []; }
-            }
-            if (typeof scoringCfg === 'string') {
-                try { scoringCfg = JSON.parse(scoringCfg); } catch (e) { scoringCfg = { mode: 'equal' }; }
-            }
-            return {
-                id: String(raw.id ?? ('preset_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))),
-                title: raw.title || 'Đề thiết kế sẵn',
-                duration: Number(raw.duration || 45),
-                description: raw.description || '',
-                questionIds: Array.isArray(qIds) ? qIds.map(String) : [],
-                scoringConfig: (scoringCfg && typeof scoringCfg === 'object') ? scoringCfg : { mode: 'equal' },
-                isDefault: Boolean(raw.isDefault ?? raw.is_default ?? false)
-            };
-        }
-
-        async function syncPresetsFromServer(notifyUser = false) {
-            API_BASE_URL = getApiBaseUrl();
-            if (!API_BASE_URL) {
-                if (notifyUser) showToast('Đang ở chế độ Offline (chưa cấu hình URL Render).', 'warning');
-                return;
-            }
-            try {
-                if (notifyUser) showToast('Đang tải danh sách đề thiết kế sẵn từ Server...', 'info');
-                const res = await fetchWithWakeupRetry(`${API_BASE_URL}/api/presets`);
-                if (res.ok) {
-                    const serverPresets = await res.json();
-                    if (Array.isArray(serverPresets) && serverPresets.length > 0) {
-                        presetExams = serverPresets.map(normalizeServerPreset);
-                        savePresetsToStorage();
-                        renderPresetManageList();
-                        renderPresetExamsRadioList();
-                    }
-                    if (notifyUser) {
-                        showToast(`Đã tải ${Array.isArray(serverPresets) ? serverPresets.length : 0} đề thiết kế sẵn từ hệ thống!`, 'success');
-                    }
-                } else if (notifyUser) {
-                    showToast(`Server chưa hỗ trợ GET /api/presets (HTTP ${res.status}).`, 'warning');
-                }
-            } catch (err) {
-                console.warn('Không thể tải đề thiết kế sẵn từ Server:', err);
-                if (notifyUser) {
-                    showToast('Không thể kết nối tới Render để tải đề thiết kế sẵn!', 'error');
-                }
-            }
-        }
-
-        async function pushSinglePresetToServer(preset, isUpdate = false) {
-            API_BASE_URL = getApiBaseUrl();
-            if (!API_BASE_URL) return null;
-            const payload = {
-                id: preset.id,
-                title: preset.title,
-                duration: preset.duration,
-                description: preset.description,
-                question_ids_json: preset.questionIds,
-                scoring_config_json: preset.scoringConfig || { mode: 'equal' },
-                is_default: Boolean(preset.isDefault)
-            };
-            try {
-                const url = isUpdate
-                    ? `${API_BASE_URL}/api/presets/${encodeURIComponent(preset.id)}`
-                    : `${API_BASE_URL}/api/presets`;
-                const res = await fetchWithWakeupRetry(url, {
-                    method: isUpdate ? 'PUT' : 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-                if (res.ok) {
-                    return await res.json().catch(() => ({ id: preset.id }));
-                }
-                return null;
-            } catch (err) {
-                console.warn('Lỗi đồng bộ đề thiết kế sẵn lên Server:', err);
-                return null;
-            }
-        }
-
-        function normalizeServerSubmission(raw) {
-            let parsedItems = raw.items ?? raw.items_json ?? [];
-            if (typeof parsedItems === 'string') {
-                try { parsedItems = JSON.parse(parsedItems); } catch (e) { parsedItems = []; }
-            }
-            return {
-                id: String(raw.id),
-                studentId: String(raw.studentId ?? raw.student_id ?? ''),
-                studentName: raw.studentName ?? raw.student_name ?? 'Học sinh',
-                examTitle: raw.examTitle ?? raw.exam_title ?? 'Đề luyện thi',
-                mode: raw.mode || 'PRESET',
-                submittedAt: raw.submittedAt ?? raw.submitted_at ?? '',
-                timeTakenSeconds: Number(raw.timeTakenSeconds ?? raw.time_taken_seconds ?? 0),
-                totalScore: Number(raw.totalScore ?? raw.total_score ?? 0),
-                items: Array.isArray(parsedItems) ? parsedItems : [],
-                syncedToServer: true
-            };
-        }
-
-        function buildSubmissionServerPayload(submission) {
-            const safeStudentId = String(submission.studentId || '');
-            const safeStudentName = submission.studentName || 'Học sinh';
-            const safeExamTitle = submission.examTitle || 'Đề luyện thi';
-            const safeMode = submission.mode || 'PRESET';
-            const safeSubmittedAt = submission.submittedAt || new Date().toLocaleString('vi-VN');
-            const safeTimeTaken = Number(submission.timeTakenSeconds || 0);
-            const safeTotalScore = Number(submission.totalScore || 0);
-            const safeItems = Array.isArray(submission.items) ? submission.items : [];
-
-            // Gửi đồng thời cả snake_case (chuẩn FastAPI/PostgreSQL) và camelCase để tương thích mọi cấu hình Backend
-            return {
-                id: String(submission.id),
-                student_id: safeStudentId,
-                student_name: safeStudentName,
-                exam_title: safeExamTitle,
-                mode: safeMode,
-                submitted_at: safeSubmittedAt,
-                time_taken_seconds: safeTimeTaken,
-                total_score: safeTotalScore,
-                items_json: safeItems,
-                studentId: safeStudentId,
-                studentName: safeStudentName,
-                examTitle: safeExamTitle,
-                submittedAt: safeSubmittedAt,
-                timeTakenSeconds: safeTimeTaken,
-                totalScore: safeTotalScore,
-                items: safeItems
-            };
-        }
-
-        async function syncSubmissionsFromServer(notifyUser = false) {
-            API_BASE_URL = getApiBaseUrl();
-            if (!API_BASE_URL) {
-                if (notifyUser) showToast('Đang ở chế độ Offline (chưa cấu hình URL Render).', 'warning');
-                return;
-            }
-            try {
-                if (notifyUser) showToast('Đang tải danh sách bài làm từ Server...', 'info');
-                const res = await fetchWithWakeupRetry(`${API_BASE_URL}/api/submissions`);
-                if (res.ok) {
-                    const serverSubs = await res.json();
-                    if (Array.isArray(serverSubs)) {
-                        const mergedMap = new Map();
-                        allSubmissions.forEach(s => mergedMap.set(String(s.id), s));
-                        serverSubs.forEach(raw => {
-                            const normalized = normalizeServerSubmission(raw);
-                            mergedMap.set(normalized.id, normalized);
-                        });
-                        allSubmissions = Array.from(mergedMap.values());
-                        saveSubmissionsToStorage();
-                        if (currentUser && currentUser.role === 'admin') {
-                            renderAdminSubmissions();
-                        } else if (currentUser && currentUser.role === 'student') {
-                            renderStudentResults();
-                        }
-                        if (notifyUser) {
-                            showToast(`Đã đồng bộ ${serverSubs.length} bài làm từ hệ thống!`, 'success');
-                        }
-                    }
-                } else if (notifyUser) {
-                    showToast(`Server phản hồi lỗi HTTP ${res.status} khi tải GET /api/submissions.`, 'warning');
-                }
-            } catch (err) {
-                console.warn('Không thể tải bài làm từ Server:', err);
-                if (notifyUser) {
-                    showToast('Không thể kết nối tới Render để tải bài làm!', 'error');
-                }
-            }
-        }
-
-        async function pushSingleSubmissionToServer(submission) {
-            API_BASE_URL = getApiBaseUrl();
-            if (!API_BASE_URL) {
-                return { ok: false, reason: 'Chưa cấu hình URL Render' };
-            }
-            const payload = buildSubmissionServerPayload(submission);
-            try {
-                const res = await fetchWithWakeupRetry(`${API_BASE_URL}/api/submissions`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-                if (res.ok) {
-                    submission.syncedToServer = true;
-                    saveSubmissionsToStorage();
-                    return { ok: true };
-                }
-                const errData = await res.json().catch(() => ({}));
-                const detail = typeof errData.detail === 'string'
-                    ? errData.detail
-                    : (errData.detail ? JSON.stringify(errData.detail) : `HTTP ${res.status}`);
-                console.warn('Server từ chối lưu bài làm:', res.status, detail);
-                return { ok: false, status: res.status, reason: detail };
-            } catch (err) {
-                console.warn('Lỗi gửi bài làm lên Server:', err);
-                return { ok: false, reason: 'Không kết nối được tới Render Server' };
-            }
-        }
-
-        async function pushAllSubmissionsToServer() {
-            API_BASE_URL = getApiBaseUrl();
-            if (!API_BASE_URL) {
-                showToast('Chưa cấu hình URL Render! Hãy bấm "Link Render" trong tab Ngân hàng câu hỏi.', 'error');
-                return;
-            }
-            if (allSubmissions.length === 0) {
-                showToast('Hiện chưa có bài làm nào để đẩy lên Supabase.', 'info');
-                return;
-            }
-            showToast(`Đang đẩy ${allSubmissions.length} bài làm học sinh lên Supabase...`, 'info');
-            await fetchWithWakeupRetry(`${API_BASE_URL}/api/questions`, { method: 'GET' }).catch(() => {});
-
-            let successCount = 0;
-            let lastFailReason = '';
-            for (const sub of allSubmissions) {
-                const res = await pushSingleSubmissionToServer(sub);
-                if (res.ok) successCount++;
-                else lastFailReason = res.reason || 'Lỗi không xác định';
-            }
-
-            if (currentUser && currentUser.role === 'admin') {
-                renderAdminSubmissions();
-            } else if (currentUser && currentUser.role === 'student') {
-                renderStudentResults();
-            }
-
-            if (successCount === allSubmissions.length) {
-                showToast(`Đã đẩy thành công toàn bộ ${successCount}/${allSubmissions.length} bài làm lên Supabase!`, 'success');
-            } else {
-                showToast(`Đã đẩy ${successCount}/${allSubmissions.length} bài làm. Lỗi: ${lastFailReason}`, 'error');
-            }
-        }
-
-        async function retrySyncCurrentStudentSubmission() {
-            const sub = allSubmissions.find(s => s.id === selectedStudentSubmissionId && s.studentId === currentUser.id);
-            if (!sub) return;
-            showToast('Đang đồng bộ lại bài làm lên hệ thống...', 'info');
-            const res = await pushSingleSubmissionToServer(sub);
-            renderStudentResults();
-            if (res.ok) {
-                showToast('Đã đồng bộ bài làm lên hệ thống giáo viên thành công!', 'success');
-            } else {
-                showToast(`Không thể đẩy bài làm: ${res.reason}`, 'error');
-            }
-        }
-
+        // =========================================================================
+        // 3. LƯU TRỮ LOCALSTORAGE & ĐỒNG BỘ HAI CHIỀU VỚI RENDER / SUPABASE
+        // =========================================================================
         function loadAppData() {
             try {
-                const savedUsers = localStorage.getItem(STORAGE_KEYS.USERS);
-                usersList = savedUsers ? JSON.parse(savedUsers) : [...DEFAULT_USERS];
-                if (!savedUsers) localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(usersList));
-
-                const savedQ = localStorage.getItem(STORAGE_KEYS.QUESTIONS);
-                questionsBank = savedQ ? JSON.parse(savedQ) : JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
-                if (!savedQ) saveQuestionsToStorage();
-
-                const savedPresets = localStorage.getItem(STORAGE_KEYS.PRESETS);
-                presetExams = savedPresets ? JSON.parse(savedPresets) : JSON.parse(JSON.stringify(DEFAULT_PRESET_EXAMS));
-                if (!savedPresets) savePresetsToStorage();
-
-                const savedMistakesMap = localStorage.getItem(STORAGE_KEYS.MISTAKES_BY_USER);
-                mistakeBankByUser = savedMistakesMap ? JSON.parse(savedMistakesMap) : {};
-
-                const savedSubs = localStorage.getItem(STORAGE_KEYS.SUBMISSIONS);
-                allSubmissions = savedSubs ? JSON.parse(savedSubs) : JSON.parse(JSON.stringify(DEFAULT_SUBMISSIONS));
-                if (!savedSubs) saveSubmissionsToStorage();
-            } catch (err) {
-                console.error('Lỗi đọc dữ liệu localStorage:', err);
-                usersList = [...DEFAULT_USERS];
-                questionsBank = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
-                presetExams = JSON.parse(JSON.stringify(DEFAULT_PRESET_EXAMS));
-                mistakeBankByUser = {};
-                allSubmissions = JSON.parse(JSON.stringify(DEFAULT_SUBMISSIONS));
+                const u = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS));
+                usersList = Array.isArray(u) && u.length > 0 ? u : JSON.parse(JSON.stringify(DEFAULT_USERS));
+            } catch (e) {
+                usersList = JSON.parse(JSON.stringify(DEFAULT_USERS));
             }
+
+            try {
+                const q = JSON.parse(localStorage.getItem(STORAGE_KEYS.QUESTIONS));
+                questionsBank = Array.isArray(q) && q.length > 0
+                    ? q.map(normalizeServerQuestion)
+                    : JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+            } catch (e) {
+                questionsBank = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+            }
+
+            try {
+                const p = JSON.parse(localStorage.getItem(STORAGE_KEYS.PRESETS));
+                presetExams = Array.isArray(p) && p.length > 0 ? p : JSON.parse(JSON.stringify(DEFAULT_PRESET_EXAMS));
+            } catch (e) {
+                presetExams = JSON.parse(JSON.stringify(DEFAULT_PRESET_EXAMS));
+            }
+
+            try {
+                const m = JSON.parse(localStorage.getItem(STORAGE_KEYS.MISTAKES_BY_USER));
+                mistakeBankByUser = (m && typeof m === 'object') ? m : {};
+            } catch (e) {
+                mistakeBankByUser = {};
+            }
+
+            try {
+                const s = JSON.parse(localStorage.getItem(STORAGE_KEYS.SUBMISSIONS));
+                allSubmissions = Array.isArray(s) ? s : JSON.parse(JSON.stringify(DEFAULT_SUBMISSIONS));
+            } catch (e) {
+                allSubmissions = [];
+            }
+        }
+
+        function saveUsersToStorage() {
+            localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(usersList));
         }
 
         function saveQuestionsToStorage() {
             localStorage.setItem(STORAGE_KEYS.QUESTIONS, JSON.stringify(questionsBank));
-            const countEl = document.getElementById('bank-q-count');
-            if (countEl) countEl.textContent = questionsBank.length;
         }
 
         function savePresetsToStorage() {
             localStorage.setItem(STORAGE_KEYS.PRESETS, JSON.stringify(presetExams));
-            const countEl = document.getElementById('bank-preset-count');
-            if (countEl) countEl.textContent = presetExams.length;
         }
 
         function saveMistakesToStorage() {
-            if (!currentUser) return;
-            mistakeBankByUser[currentUser.id] = mistakeBank;
+            if (currentUser && currentUser.id) {
+                mistakeBankByUser[currentUser.id] = mistakeBank;
+            }
             localStorage.setItem(STORAGE_KEYS.MISTAKES_BY_USER, JSON.stringify(mistakeBankByUser));
             updateMistakeBadge();
         }
@@ -1498,204 +1372,256 @@
             updateAdminSubBadge();
         }
 
-        function updateMistakeBadge() {
-            const unmasteredCount = mistakeBank.filter(m => !m.isMastered).length;
-            const navBadge = document.getElementById('mistake-badge');
-            const headerBadge = document.getElementById('mistake-header-count');
-            if (navBadge) navBadge.textContent = unmasteredCount;
-            if (headerBadge) headerBadge.textContent = `${mistakeBank.length} câu`;
-        }
-
-        function updateAdminSubBadge() {
-            const badge = document.getElementById('admin-sub-badge');
-            if (badge) badge.textContent = allSubmissions.length;
-        }
-
-        // =========================================================================
-        // 3. TIỀN XỬ LÝ LATEX & RENDER KATEX (HỖ TRỢ BẢNG TABULAR & ALIGN*)
-        // =========================================================================
-        function formatLatexText(rawText) {
-            if (!rawText) return '';
-            let text = String(rawText);
-
-            const mathBlocks = [];
-            const mathRegex = /(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\\begin\{(?:align\*?|aligned|gather\*?|gathered|equation\*?|eqnarray\*?|multline\*?)\}[\s\S]*?\\end\{(?:align\*?|aligned|gather\*?|gathered|equation\*?|eqnarray\*?|multline\*?)\}|\$(?:\\.|[^$\\])+\$)/g;
-
-            text = text.replace(mathRegex, (match) => {
-                let normalizedMatch = match;
-                const alignEnvMatch = normalizedMatch.match(/^\\begin\{(align\*?|gather\*?|equation\*?|eqnarray\*?|multline\*?)\}([\s\S]*?)\\end\{\1\}$/);
-                if (alignEnvMatch) {
-                    const innerMath = alignEnvMatch[2].trim();
-                    normalizedMatch = `$$\\begin{aligned}\n${innerMath}\n\\end{aligned}$$`;
-                }
-                const idx = mathBlocks.push(normalizedMatch) - 1;
-                return `__MATH_BLOCK_${idx}__`;
-            });
-
-            text = text.replace(/\\begin\{tabular\}\{([^}]*)\}([\s\S]*?)\\end\{tabular\}/g, (_, colSpec, body) => {
-                const aligns = [];
-                const bordersLeft = [];
-                const bordersRight = [];
-                let pendingLeftBorder = false;
-
-                for (let i = 0; i < colSpec.length; i++) {
-                    const ch = colSpec[i];
-                    if (ch === '|') {
-                        if (aligns.length === 0) pendingLeftBorder = true;
-                        else bordersRight[aligns.length - 1] = true;
-                    } else if (ch === 'l' || ch === 'c' || ch === 'r') {
-                        aligns.push(ch === 'c' ? 'text-center' : (ch === 'r' ? 'text-right' : 'text-left'));
-                        bordersLeft.push(pendingLeftBorder);
-                        bordersRight.push(false);
-                        pendingLeftBorder = false;
-                    }
-                }
-
-                const rawRows = body.split(/\\\\/);
-                let htmlRows = '';
-                let topBorderNext = false;
-
-                rawRows.forEach(rawRow => {
-                    let rowStr = rawRow.trim();
-                    if (!rowStr) return;
-
-                    while (rowStr.startsWith('\\hline')) {
-                        topBorderNext = true;
-                        rowStr = rowStr.replace(/^\\hline\s*/, '').trim();
-                    }
-
-                    let bottomBorder = false;
-                    while (rowStr.endsWith('\\hline')) {
-                        bottomBorder = true;
-                        rowStr = rowStr.replace(/\s*\\hline$/, '').trim();
-                    }
-
-                    if (!rowStr) {
-                        if (bottomBorder) topBorderNext = true;
-                        return;
-                    }
-
-                    const cells = rowStr.split('&');
-                    let cellsHtml = '';
-                    const colCount = Math.max(cells.length, aligns.length);
-
-                    for (let c = 0; c < colCount; c++) {
-                        const cellVal = (cells[c] || '').trim();
-                        const alignCls = aligns[c] || 'text-center';
-                        const bLeft = bordersLeft[c] ? 'border-l border-slate-400' : '';
-                        const bRight = bordersRight[c] ? 'border-r border-slate-400' : '';
-                        const bTop = topBorderNext ? 'border-t border-slate-400' : '';
-                        const bBottom = bottomBorder ? 'border-b border-slate-400' : '';
-
-                        cellsHtml += `<td class="px-3 py-1.5 ${alignCls} ${bLeft} ${bRight} ${bTop} ${bBottom}">${cellVal}</td>`;
-                    }
-
-                    htmlRows += `<tr>${cellsHtml}</tr>`;
-                    topBorderNext = false;
-                });
-
-                return `<div class="overflow-x-auto my-2"><table class="border-collapse mx-auto text-xs sm:text-sm bg-white">${htmlRows}</table></div>`;
-            });
-
-            for (let pass = 0; pass < 3; pass++) {
-                text = text
-                    .replace(/\\textbf\{([^{}]*)\}/g, '<strong>$1</strong>')
-                    .replace(/\\textit\{([^{}]*)\}/g, '<em>$1</em>')
-                    .replace(/\\emph\{([^{}]*)\}/g, '<em>$1</em>')
-                    .replace(/\\underline\{([^{}]*)\}/g, '<span class="underline">$1</span>');
-            }
-
-            text = text
-                .replace(/\\begin\{center\}([\s\S]*?)\\end\{center\}/g, '<div class="text-center my-2">$1</div>')
-                .replace(/\\begin\{itemize\}([\s\S]*?)\\end\{itemize\}/g, (_, inner) => {
-                    const items = inner.split('\\item').map(s => s.trim()).filter(Boolean);
-                    return `<ul class="list-disc pl-5 my-1 space-y-1">${items.map(it => `<li>${it}</li>`).join('')}</ul>`;
-                })
-                .replace(/\\begin\{enumerate\}([\s\S]*?)\\end\{enumerate\}/g, (_, inner) => {
-                    const items = inner.split('\\item').map(s => s.trim()).filter(Boolean);
-                    return `<ol class="list-decimal pl-5 my-1 space-y-1">${items.map(it => `<li>${it}</li>`).join('')}</ol>`;
-                });
-
-            text = text
-                .replace(/\\\\\s*(\[[^\]]*\])?\s*\n?/g, '<br>')
-                .replace(/\\newline\b/g, '<br>')
-                .replace(/\\par\b/g, '<br><br>')
-                .replace(/\n/g, '<br>');
-
-            text = text.replace(/__MATH_BLOCK_(\d+)__/g, (_, idx) => mathBlocks[Number(idx)]);
-
-            return text;
-        }
-
-        function renderMath(element) {
-            if (!element || typeof renderMathInElement !== 'function') return;
+        async function syncQuestionsFromServer(notify = false) {
+            API_BASE_URL = getApiBaseUrl();
+            if (!API_BASE_URL) return false;
             try {
-                renderMathInElement(element, {
-                    delimiters: [
-                        { left: '$$', right: '$$', display: true },
-                        { left: '$', right: '$', display: false },
-                        { left: '\\(', right: '\\)', display: false },
-                        { left: '\\[', right: '\\]', display: true }
-                    ],
-                    throwOnError: false
+                const res = await fetchWithWakeupRetry(`${API_BASE_URL}/api/questions?_t=${Date.now()}`, {
+                    method: 'GET',
+                    headers: { 'Cache-Control': 'no-cache' }
                 });
+                if (!res.ok) {
+                    if (notify) showToast(`Lỗi tải câu hỏi từ Server (HTTP ${res.status}).`, 'error');
+                    return false;
+                }
+                const rows = await res.json();
+                if (Array.isArray(rows) && rows.length > 0) {
+                    const normalized = rows.map(row => {
+                        const rowId = String(row.id ?? '');
+                        const rowContent = String(row.content || '').trim();
+                        const localMatch = questionsBank.find(
+                            lq => String(lq.id) === rowId || (rowContent && String(lq.content || '').trim() === rowContent)
+                        ) || null;
+                        return normalizeServerQuestion(row, localMatch);
+                    });
+                    const serverIds = new Set(normalized.map(q => q.id));
+                    const localOnly = questionsBank.filter(q => !serverIds.has(q.id) && String(q.id).startsWith('q_default_'));
+                    questionsBank = [...normalized, ...localOnly];
+                    saveQuestionsToStorage();
+                    if (notify) showToast(`✓ Đã tải ${normalized.length} câu hỏi mới nhất từ Database!`, 'success');
+                    return true;
+                }
+                if (notify) showToast('Database trên Server hiện chưa có câu hỏi nào.', 'info');
+                return true;
             } catch (e) {
-                console.warn('KaTeX render warning:', e);
+                console.warn('Không thể tải câu hỏi từ Server:', e);
+                if (notify) showToast('Không thể kết nối tới Server để tải câu hỏi.', 'error');
+                return false;
             }
         }
 
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toast-container');
-            const colors = {
-                info: 'bg-slate-900 text-white',
-                success: 'bg-emerald-600 text-white',
-                warning: 'bg-amber-500 text-white',
-                error: 'bg-rose-600 text-white'
-            };
-            const toast = document.createElement('div');
-            toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 transform transition-all duration-300 translate-x-0 pointer-events-auto max-w-md`;
-            toast.innerHTML = `<span>${message}</span>`;
-            container.appendChild(toast);
-
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transform = 'translateX(20px)';
-                setTimeout(() => toast.remove(), 300);
-            }, 3800);
+        async function manualRefreshQuestionsFromServer() {
+            showToast('Đang tải dữ liệu mới nhất từ Supabase...', 'info');
+            await syncQuestionsFromServer(true);
+            renderBankList();
         }
 
-        function showConfirmModal(title, message, onConfirm) {
-            const modal = document.getElementById('custom-modal');
-            document.getElementById('modal-title').textContent = title;
-            document.getElementById('modal-message').textContent = message;
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+        async function pushQuestionUpdateToServer(q) {
+            API_BASE_URL = getApiBaseUrl();
+            if (!API_BASE_URL) return { ok: false, reason: 'Offline' };
 
-            const confirmBtn = document.getElementById('modal-confirm-btn');
-            const cancelBtn = document.getElementById('modal-cancel-btn');
-
-            const closeModal = () => {
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
+            const optionsForServer = q.options
+                ? { ...q.options, ...(q.optionImages ? { _optionImages: q.optionImages } : {}) }
+                : null;
+            const answerForServer = {
+                ...(q.answer || {}),
+                ...(q.explanationImage ? { _explanationImage: q.explanationImage } : {})
             };
 
-            cancelBtn.onclick = closeModal;
-            confirmBtn.onclick = () => {
-                closeModal();
-                if (onConfirm) onConfirm();
+            const payload = {
+                type: q.type,
+                topic: q.topic,
+                content: q.content,
+                image_url: q.image,
+                options_json: optionsForServer,
+                answer_json: answerForServer,
+                explanation: q.explanation
             };
+
+            try {
+                const res = await fetchWithWakeupRetry(`${API_BASE_URL}/api/questions/${encodeURIComponent(q.id)}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) {
+                    return { ok: true };
+                }
+                const errDetail = await res.json().catch(() => ({}));
+                return { ok: false, status: res.status, reason: errDetail.detail || `HTTP ${res.status}` };
+            } catch (e) {
+                return { ok: false, reason: 'Mất kết nối tới Render' };
+            }
+        }
+
+        async function syncPresetsFromServer(notify = false) {
+            API_BASE_URL = getApiBaseUrl();
+            if (!API_BASE_URL) return;
+            try {
+                const res = await fetchWithWakeupRetry(`${API_BASE_URL}/api/presets?_t=${Date.now()}`, { method: 'GET' });
+                if (!res.ok) return;
+                const rows = await res.json();
+                if (Array.isArray(rows)) {
+                    const normalized = rows.map(r => ({
+                        id: String(r.id),
+                        title: r.title || 'Đề thiết kế sẵn',
+                        duration: Number(r.duration) || 45,
+                        description: r.description || '',
+                        questionIds: parseFlexibleJson(r.questionIds ?? r.question_ids_json, []),
+                        scoringConfig: parseFlexibleJson(r.scoringConfig ?? r.scoring_config_json, { mode: 'equal' }),
+                        isDefault: Boolean(r.isDefault ?? r.is_default)
+                    }));
+                    const serverIds = new Set(normalized.map(p => p.id));
+                    const localOnly = presetExams.filter(p => !serverIds.has(p.id));
+                    presetExams = [...normalized, ...localOnly];
+                    savePresetsToStorage();
+                    renderPresetManageList();
+                    renderPresetExamsRadioList();
+                    if (notify) showToast(`Đã tải ${normalized.length} đề thiết kế sẵn từ Server!`, 'success');
+                }
+            } catch (e) {
+                if (notify) showToast('Không thể tải danh sách đề mẫu từ Server.', 'warning');
+            }
+        }
+
+        async function pushSinglePresetToServer(presetPayload, isUpdate = false) {
+            API_BASE_URL = getApiBaseUrl();
+            if (!API_BASE_URL) return null;
+            try {
+                const endpoint = isUpdate
+                    ? `${API_BASE_URL}/api/presets/${encodeURIComponent(presetPayload.id)}`
+                    : `${API_BASE_URL}/api/presets`;
+                const res = await fetchWithWakeupRetry(endpoint, {
+                    method: isUpdate ? 'PUT' : 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        id: presetPayload.id,
+                        title: presetPayload.title,
+                        duration: presetPayload.duration,
+                        description: presetPayload.description,
+                        question_ids_json: presetPayload.questionIds,
+                        scoring_config_json: presetPayload.scoringConfig,
+                        is_default: Boolean(presetPayload.isDefault)
+                    })
+                });
+                if (!res.ok) return null;
+                return await res.json().catch(() => ({ id: presetPayload.id }));
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function buildSubmissionServerPayload(sub) {
+            return {
+                id: String(sub.id),
+                student_id: String(sub.studentId),
+                student_name: sub.studentName || 'Học sinh',
+                exam_title: sub.examTitle || 'Đề luyện tập',
+                mode: sub.mode || 'PRESET',
+                submitted_at: sub.submittedAt || new Date().toLocaleString('vi-VN'),
+                time_taken_seconds: Number(sub.timeTakenSeconds) || 0,
+                total_score: Number(sub.totalScore) || 0,
+                items_json: Array.isArray(sub.items) ? sub.items : []
+            };
+        }
+
+        async function pushSingleSubmissionToServer(sub) {
+            API_BASE_URL = getApiBaseUrl();
+            if (!API_BASE_URL) return { ok: false, reason: 'Chưa cấu hình URL Server' };
+            try {
+                const res = await fetchWithWakeupRetry(`${API_BASE_URL}/api/submissions`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(buildSubmissionServerPayload(sub))
+                });
+                if (!res.ok) {
+                    const errData = await res.json().catch(() => ({}));
+                    return { ok: false, reason: `HTTP ${res.status} ${errData.detail || ''}`.trim() };
+                }
+                sub.syncedToServer = true;
+                saveSubmissionsToStorage();
+                return { ok: true };
+            } catch (e) {
+                return { ok: false, reason: 'Mất kết nối tới Server' };
+            }
+        }
+
+        async function pushAllSubmissionsToServer() {
+            API_BASE_URL = getApiBaseUrl();
+            if (!API_BASE_URL) {
+                showToast('Chưa cấu hình URL Render! Hãy bấm "Link Render" ở tab Ngân hàng câu hỏi.', 'warning');
+                return;
+            }
+            if (allSubmissions.length === 0) {
+                showToast('Hiện chưa có bài làm nào để đẩy lên Server.', 'info');
+                return;
+            }
+            showToast(`Đang đồng bộ ${allSubmissions.length} bài làm lên Supabase...`, 'info');
+            let successCount = 0;
+            let lastReason = '';
+            for (const sub of allSubmissions) {
+                const r = await pushSingleSubmissionToServer(sub);
+                if (r.ok) successCount++;
+                else lastReason = r.reason;
+            }
+            renderAdminSubmissions();
+            if (successCount === allSubmissions.length) {
+                showToast(`✓ Đã đẩy thành công toàn bộ ${successCount} bài làm lên Supabase!`, 'success');
+            } else {
+                showToast(`Đã đẩy ${successCount}/${allSubmissions.length} bài làm. Lỗi: ${lastReason}`, 'warning');
+            }
+        }
+
+        async function syncSubmissionsFromServer(notify = false) {
+            API_BASE_URL = getApiBaseUrl();
+            if (!API_BASE_URL) return;
+            try {
+                const res = await fetchWithWakeupRetry(`${API_BASE_URL}/api/submissions?_t=${Date.now()}`, { method: 'GET' });
+                if (!res.ok) return;
+                const rows = await res.json();
+                if (Array.isArray(rows)) {
+                    const normalized = rows.map(r => ({
+                        id: String(r.id),
+                        studentId: String(r.studentId ?? r.student_id ?? ''),
+                        studentName: r.studentName ?? r.student_name ?? 'Học sinh',
+                        examTitle: r.examTitle ?? r.exam_title ?? 'Đề luyện tập',
+                        mode: r.mode || 'PRESET',
+                        submittedAt: r.submittedAt ?? r.submitted_at ?? '',
+                        timeTakenSeconds: Number(r.timeTakenSeconds ?? r.time_taken_seconds ?? 0),
+                        totalScore: Number(r.totalScore ?? r.total_score ?? 0),
+                        items: parseFlexibleJson(r.items ?? r.items_json, []),
+                        syncedToServer: true
+                    }));
+                    const serverIds = new Set(normalized.map(s => s.id));
+                    const localUnsynced = allSubmissions.filter(s => !serverIds.has(s.id));
+                    allSubmissions = [...normalized, ...localUnsynced];
+                    saveSubmissionsToStorage();
+                    renderAdminSubmissions();
+                    if (notify) showToast(`Đã tải ${normalized.length} bài làm từ Server!`, 'success');
+                }
+            } catch (e) {
+                if (notify) showToast('Không thể tải danh sách bài làm từ Server.', 'warning');
+            }
+        }
+
+        async function retrySyncCurrentStudentSubmission() {
+            const sub = allSubmissions.find(s => s.id === selectedStudentSubmissionId);
+            if (!sub) return;
+            showToast('Đang đẩy bài làm lên Database...', 'info');
+            const res = await pushSingleSubmissionToServer(sub);
+            renderStudentResults();
+            if (res.ok) showToast('✓ Đã đồng bộ bài làm lên Database Supabase!', 'success');
+            else showToast(`Không thể đồng bộ: ${res.reason}`, 'error');
         }
 
         // =========================================================================
-        // 4. XÁC THỰC ĐĂNG NHẬP, ĐĂNG KÝ & PHÂN QUYỀN NGƯỜI DÙNG
+        // 4. ĐĂNG NHẬP, ĐĂNG KÝ & PHÂN QUYỀN NGƯỜI DÙNG
         // =========================================================================
         function switchAuthForm(mode) {
             const loginForm = document.getElementById('login-form');
             const regForm = document.getElementById('register-form');
             const tabLogin = document.getElementById('auth-tab-login');
             const tabReg = document.getElementById('auth-tab-register');
-            const banner = document.getElementById('login-status-banner');
-            if (banner) banner.classList.add('hidden');
 
             if (mode === 'login') {
                 loginForm.classList.remove('hidden');
@@ -1703,196 +1629,126 @@
                 tabLogin.className = 'flex-1 py-2 rounded-lg text-sm font-bold bg-white text-indigo-700 shadow-sm transition';
                 tabReg.className = 'flex-1 py-2 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 transition';
             } else {
-                regForm.classList.remove('hidden');
                 loginForm.classList.add('hidden');
+                regForm.classList.remove('hidden');
                 tabReg.className = 'flex-1 py-2 rounded-lg text-sm font-bold bg-white text-emerald-700 shadow-sm transition';
                 tabLogin.className = 'flex-1 py-2 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 transition';
-            }
-        }
-
-        function setLoginLoadingState(isLoading) {
-            const btn = document.getElementById('login-submit-btn');
-            const banner = document.getElementById('login-status-banner');
-            if (!btn) return;
-
-            if (isLoading) {
-                btn.disabled = true;
-                btn.innerHTML = `<svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg><span>Đang kết nối & đăng nhập...</span>`;
-                if (banner) {
-                    banner.className = 'rounded-xl p-3 text-xs font-semibold flex items-center gap-2 bg-indigo-50 text-indigo-700 border border-indigo-200';
-                    banner.innerHTML = `<span>Đang xác thực tài khoản với máy chủ, vui lòng đợi trong giây lát...</span>`;
-                    banner.classList.remove('hidden');
-                }
-            } else {
-                btn.disabled = false;
-                btn.innerHTML = `<span>Đăng nhập vào hệ thống</span>`;
-            }
-        }
-
-        function onUserAuthenticated() {
-            document.getElementById('auth-screen').classList.add('hidden');
-            document.getElementById('header-user-name').textContent = currentUser.fullName;
-            document.getElementById('header-user-role').textContent = currentUser.role === 'admin' ? 'Quản trị viên' : 'Học sinh';
-            document.getElementById('mobile-user-badge').textContent = currentUser.fullName;
-
-            const studentNavs = document.querySelectorAll('.student-nav');
-            const adminNavs = document.querySelectorAll('.admin-nav');
-
-            if (currentUser.role === 'admin') {
-                studentNavs.forEach(el => el.classList.add('hidden'));
-                adminNavs.forEach(el => el.classList.remove('hidden'));
-                syncSubmissionsFromServer(false);
-                switchTab('admin-submissions');
-            } else {
-                adminNavs.forEach(el => el.classList.add('hidden'));
-                studentNavs.forEach(el => el.classList.remove('hidden'));
-                mistakeBank = mistakeBankByUser[currentUser.id] || [];
-                updateMistakeBadge();
-                syncSubmissionsFromServer(false);
-                const savedActive = localStorage.getItem(STORAGE_KEYS.ACTIVE_EXAM);
-                if (savedActive) {
-                    try {
-                        const parsed = JSON.parse(savedActive);
-                        if (parsed && parsed.studentId === currentUser.id && parsed.deadline > Date.now()) {
-                            activeExam = parsed;
-                            switchTab('exam');
-                            beginExamSession(true);
-                            return;
-                        }
-                    } catch (e) {
-                        localStorage.removeItem(STORAGE_KEYS.ACTIVE_EXAM);
-                    }
-                }
-                switchTab('exam');
             }
         }
 
         async function handleLoginSubmit(e) {
             e.preventDefault();
             const username = document.getElementById('login-username').value.trim();
-            const password = document.getElementById('login-password').value.trim();
+            const password = document.getElementById('login-password').value;
+            const btn = document.getElementById('login-submit-btn');
             const banner = document.getElementById('login-status-banner');
 
-            setLoginLoadingState(true);
+            btn.disabled = true;
+            banner.className = 'rounded-xl p-3 text-xs font-medium bg-indigo-50 text-indigo-800 flex items-center gap-2.5';
+            banner.textContent = 'Đang xác thực tài khoản...';
+            banner.classList.remove('hidden');
 
+            API_BASE_URL = getApiBaseUrl();
             if (API_BASE_URL) {
                 try {
-                    const response = await fetch(`${API_BASE_URL}/api/login`, {
+                    const res = await fetchWithWakeupRetry(`${API_BASE_URL}/api/login`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ username, password })
+                    }, (retryMsg) => {
+                        banner.textContent = retryMsg;
                     });
-
-                    setLoginLoadingState(false);
-
-                    if (!response.ok) {
-                        const errData = await response.json().catch(() => ({}));
-                        const errMsg = errData.detail || 'Tên đăng nhập hoặc mật khẩu không chính xác!';
-                        if (banner) {
-                            banner.className = 'rounded-xl p-3 text-xs font-bold flex items-center gap-2 bg-rose-50 text-rose-700 border border-rose-200';
-                            banner.innerHTML = `<span>${errMsg}</span>`;
-                            banner.classList.remove('hidden');
-                        }
-                        showToast(errMsg, 'error');
+                    if (res.ok) {
+                        const userObj = await res.json();
+                        btn.disabled = false;
+                        banner.classList.add('hidden');
+                        currentUser = {
+                            id: String(userObj.id),
+                            username: userObj.username,
+                            fullName: userObj.fullName || userObj.full_name || userObj.username,
+                            role: userObj.role || 'student'
+                        };
+                        localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(currentUser));
+                        onUserAuthenticated();
+                        return;
+                    } else if (res.status === 401) {
+                        btn.disabled = false;
+                        banner.className = 'rounded-xl p-3 text-xs font-bold bg-rose-50 text-rose-700';
+                        banner.textContent = 'Sai tên đăng nhập hoặc mật khẩu!';
                         return;
                     }
-
-                    const user = await response.json();
-                    if (banner) banner.classList.add('hidden');
-                    currentUser = {
-                        id: String(user.id),
-                        username: user.username,
-                        fullName: user.fullName || user.full_name || user.username,
-                        role: user.role || 'student'
-                    };
-                    localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(currentUser));
-                    await syncQuestionsFromServer();
-                    await syncPresetsFromServer(false);
-                    renderBankList();
-                    renderPresetManageList();
-                    renderPresetExamsRadioList();
-                    onUserAuthenticated();
-                    showToast(`Xin chào ${currentUser.fullName}!`, 'success');
-                } catch (networkErr) {
-                    setLoginLoadingState(false);
-                    const msg = 'Không kết nối được máy chủ Render (Server có thể đang khởi động, thử lại sau 15s)!';
-                    if (banner) {
-                        banner.className = 'rounded-xl p-3 text-xs font-bold flex items-center gap-2 bg-rose-50 text-rose-700 border border-rose-200';
-                        banner.innerHTML = `<span>${msg}</span>`;
-                        banner.classList.remove('hidden');
-                    }
-                    showToast(msg, 'error');
+                } catch (err) {
+                    console.warn('Fallback đăng nhập LocalStorage:', err);
                 }
+            }
+
+            btn.disabled = false;
+            const localUser = usersList.find(u => u.username === username && u.password === password);
+            if (!localUser) {
+                banner.className = 'rounded-xl p-3 text-xs font-bold bg-rose-50 text-rose-700';
+                banner.textContent = 'Sai tên đăng nhập hoặc mật khẩu! (Mặc định: admin / 123 hoặc hocsinh1 / 123)';
                 return;
             }
 
-            setTimeout(() => {
-                const user = usersList.find(u => u.username === username && u.password === password);
-                setLoginLoadingState(false);
-
-                if (!user) {
-                    if (banner) {
-                        banner.className = 'rounded-xl p-3 text-xs font-bold flex items-center gap-2 bg-rose-50 text-rose-700 border border-rose-200';
-                        banner.innerHTML = `<span>Tên đăng nhập hoặc mật khẩu không chính xác!</span>`;
-                        banner.classList.remove('hidden');
-                    }
-                    showToast('Tên đăng nhập hoặc mật khẩu không chính xác!', 'error');
-                    return;
-                }
-
-                if (banner) banner.classList.add('hidden');
-                currentUser = user;
-                localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(user));
-                onUserAuthenticated();
-                showToast(`Xin chào ${user.fullName}!`, 'success');
-            }, 350);
+            banner.classList.add('hidden');
+            currentUser = {
+                id: localUser.id,
+                username: localUser.username,
+                fullName: localUser.fullName,
+                role: localUser.role
+            };
+            localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(currentUser));
+            onUserAuthenticated();
         }
 
-        function handleRegisterSubmit(e) {
+        async function handleRegisterSubmit(e) {
             e.preventDefault();
             const fullName = document.getElementById('reg-fullname').value.trim();
             const username = document.getElementById('reg-username').value.trim();
-            const password = document.getElementById('reg-password').value.trim();
+            const password = document.getElementById('reg-password').value;
+            const btn = document.getElementById('register-submit-btn');
 
-            if (password.length < 4) {
-                showToast('Mật khẩu cần tối thiểu 4 ký tự!', 'warning');
+            if (password.length < 3) {
+                showToast('Mật khẩu cần tối thiểu 3 ký tự!', 'warning');
                 return;
             }
+
+            btn.disabled = true;
+            API_BASE_URL = getApiBaseUrl();
 
             if (API_BASE_URL) {
-                const btn = document.getElementById('register-submit-btn');
-                if (btn) btn.disabled = true;
-                fetch(`${API_BASE_URL}/api/register`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ fullName, username, password })
-                })
-                .then(async res => {
-                    if (btn) btn.disabled = false;
-                    const data = await res.json();
-                    if (!res.ok) {
-                        showToast(data.detail || 'Đăng ký thất bại!', 'error');
+                try {
+                    const res = await fetchWithWakeupRetry(`${API_BASE_URL}/api/register`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ fullName, username, password })
+                    });
+                    btn.disabled = false;
+                    if (res.ok) {
+                        const created = await res.json();
+                        currentUser = {
+                            id: String(created.id),
+                            username: created.username,
+                            fullName: created.fullName || fullName,
+                            role: 'student'
+                        };
+                        localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(currentUser));
+                        showToast('Đăng ký tài khoản thành công!', 'success');
+                        onUserAuthenticated();
+                        return;
+                    } else {
+                        const err = await res.json().catch(() => ({}));
+                        showToast(err.detail || 'Tên đăng nhập đã tồn tại!', 'error');
                         return;
                     }
-                    currentUser = {
-                        id: String(data.id),
-                        username: data.username,
-                        fullName: data.fullName || fullName,
-                        role: data.role || 'student'
-                    };
-                    localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(currentUser));
-                    onUserAuthenticated();
-                    showToast(`Đã tạo tài khoản trên Supabase! Chào ${currentUser.fullName}!`, 'success');
-                })
-                .catch(() => {
-                    if (btn) btn.disabled = false;
-                    showToast('Không kết nối được máy chủ Render!', 'error');
-                });
-                return;
+                } catch (err) {
+                    console.warn('Fallback đăng ký LocalStorage:', err);
+                }
             }
 
+            btn.disabled = false;
             if (usersList.some(u => u.username === username)) {
-                showToast('Tên đăng nhập này đã có người sử dụng!', 'error');
+                showToast('Tên đăng nhập đã tồn tại!', 'error');
                 return;
             }
 
@@ -1904,36 +1760,56 @@
                 role: 'student'
             };
             usersList.push(newUser);
-            localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(usersList));
-            currentUser = newUser;
-            localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(newUser));
+            saveUsersToStorage();
+
+            currentUser = { id: newUser.id, username: newUser.username, fullName: newUser.fullName, role: 'student' };
+            localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(currentUser));
+            showToast('Tạo tài khoản thành công!', 'success');
             onUserAuthenticated();
-            showToast(`Tạo tài khoản thành công! Chào ${fullName}!`, 'success');
+        }
+
+        async function onUserAuthenticated() {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('header-user-name').textContent = currentUser.fullName;
+            document.getElementById('header-user-role').textContent = currentUser.role === 'admin' ? 'Quản trị viên' : 'Học sinh';
+            document.getElementById('mobile-user-badge').textContent = currentUser.fullName;
+
+            mistakeBank = Array.isArray(mistakeBankByUser[currentUser.id]) ? mistakeBankByUser[currentUser.id] : [];
+            updateMistakeBadge();
+
+            const studentNavs = document.querySelectorAll('.student-nav');
+            const adminNavs = document.querySelectorAll('.admin-nav');
+
+            if (currentUser.role === 'admin') {
+                studentNavs.forEach(el => el.classList.add('hidden'));
+                adminNavs.forEach(el => el.classList.remove('hidden'));
+                await syncSubmissionsFromServer(false);
+                switchTab('admin-submissions');
+            } else {
+                adminNavs.forEach(el => el.classList.add('hidden'));
+                studentNavs.forEach(el => el.classList.remove('hidden'));
+                switchTab('exam');
+
+                const savedActive = localStorage.getItem(STORAGE_KEYS.ACTIVE_EXAM);
+                if (savedActive) {
+                    try {
+                        const parsed = JSON.parse(savedActive);
+                        if (parsed && parsed.studentId === currentUser.id) {
+                            activeExam = parsed;
+                            beginExamSession(activeExam, true);
+                        }
+                    } catch (e) {
+                        localStorage.removeItem(STORAGE_KEYS.ACTIVE_EXAM);
+                    }
+                }
+            }
         }
 
         function logoutUser() {
-            if (activeExam) {
-                showConfirmModal(
-                    'Đăng xuất khi đang thi?',
-                    'Bạn đang trong thời gian làm bài. Nếu đổi tài khoản ngay bây giờ, phiên thi hiện tại sẽ bị hủy. Bạn chắc chắn muốn đăng xuất?',
-                    () => {
-                        clearInterval(timerInterval);
-                        activeExam = null;
-                        localStorage.removeItem(STORAGE_KEYS.ACTIVE_EXAM);
-                        performLogoutCleanup();
-                    }
-                );
-                return;
-            }
-            performLogoutCleanup();
-        }
-
-        function performLogoutCleanup() {
+            clearInterval(timerInterval);
+            activeExam = null;
             currentUser = null;
-            selectedStudentSubmissionId = null;
             localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
-            document.getElementById('exam-active-screen').classList.add('hidden');
-            document.getElementById('exam-setup-screen').classList.remove('hidden');
             document.getElementById('auth-screen').classList.remove('hidden');
         }
 
@@ -1942,37 +1818,38 @@
             switchTab(currentUser.role === 'admin' ? 'admin-submissions' : 'exam');
         }
 
-        // =========================================================================
-        // 5. ĐIỀU HƯỚNG TAB
-        // =========================================================================
+        function updateMistakeBadge() {
+            const unmastered = mistakeBank.filter(m => !m.isMastered).length;
+            const badge = document.getElementById('mistake-badge');
+            const headerCount = document.getElementById('mistake-header-count');
+            if (badge) badge.textContent = unmastered;
+            if (headerCount) headerCount.textContent = `${mistakeBank.length} câu`;
+        }
+
+        function updateAdminSubBadge() {
+            const badge = document.getElementById('admin-sub-badge');
+            if (badge) badge.textContent = allSubmissions.length;
+        }
+
         function switchTab(tabName) {
-            if (!currentUser) return;
-            if (currentUser.role === 'student' && (tabName === 'admin-submissions' || tabName === 'bank')) {
-                showToast('Tài khoản học sinh không có quyền truy cập khu vực Quản trị!', 'error');
-                return;
-            }
-
             document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-            const targetTab = document.getElementById(`tab-${tabName}`);
-            if (targetTab) targetTab.classList.remove('hidden');
-
             document.querySelectorAll('.nav-btn').forEach(btn => {
                 btn.classList.remove('bg-indigo-50', 'text-indigo-700');
                 btn.classList.add('text-slate-600');
             });
-            const activeBtn = document.getElementById(`nav-${tabName}`);
-            if (activeBtn) {
-                activeBtn.classList.add('bg-indigo-50', 'text-indigo-700');
-                activeBtn.classList.remove('text-slate-600');
+
+            const targetTab = document.getElementById(`tab-${tabName}`);
+            const targetNav = document.getElementById(`nav-${tabName}`);
+            if (targetTab) targetTab.classList.remove('hidden');
+            if (targetNav) {
+                targetNav.classList.add('bg-indigo-50', 'text-indigo-700');
+                targetNav.classList.remove('text-slate-600');
             }
 
-            if (tabName === 'exam') {
-                renderPresetExamsRadioList();
-            } else if (tabName === 'results') {
-                renderStudentResults();
-            } else if (tabName === 'mistakes') {
-                renderMistakeBank();
-            } else if (tabName === 'bank') {
+            if (tabName === 'exam') renderPresetExamsRadioList();
+            else if (tabName === 'results') renderStudentResults();
+            else if (tabName === 'mistakes') renderMistakeBank();
+            else if (tabName === 'bank') {
                 renderBankList();
                 renderPresetManageList();
             } else if (tabName === 'admin-submissions') {
@@ -1981,7 +1858,164 @@
         }
 
         // =========================================================================
-        // 6. LOGIC PHÒNG LUYỆN THI & ĐỒNG HỒ ĐẾM NGƯỢC
+        // 5. TIỆN ÍCH THÔNG BÁO, ĐỊNH DẠNG LATEX & KATEX
+        // =========================================================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                warning: 'bg-amber-500 text-slate-950',
+                info: 'bg-slate-900 text-white'
+            };
+            const toast = document.createElement('div');
+            toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-semibold max-w-sm pointer-events-auto transition-all`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3800);
+        }
+
+        function showConfirmModal(title, message, onConfirm) {
+            const modal = document.getElementById('custom-modal');
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            const cancelBtn = document.getElementById('modal-cancel-btn');
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+
+            const cleanup = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                cancelBtn.onclick = null;
+                confirmBtn.onclick = null;
+            };
+
+            cancelBtn.onclick = cleanup;
+            confirmBtn.onclick = () => {
+                cleanup();
+                if (onConfirm) onConfirm();
+            };
+        }
+
+        function formatLatexText(rawText) {
+            if (!rawText) return '';
+            let text = String(rawText);
+
+            // Chuyển môi trường align* / equation* / gather* sang chuẩn aligned / gathered của KaTeX
+            text = text
+                .replace(/\\begin\{align\*?\}([\s\S]*?)\\end\{align\*?\}/g, '$$$$\\begin{aligned}$1\\end{aligned}$$$$')
+                .replace(/\\begin\{gather\*?\}([\s\S]*?)\\end\{gather\*?\}/g, '$$$$\\begin{gathered}$1\\end{gathered}$$$$')
+                .replace(/\\begin\{equation\*?\}([\s\S]*?)\\end\{equation\*?\}/g, '$$$$$1$$$$')
+                .replace(/\\begin\{eqnarray\*?\}([\s\S]*?)\\end\{eqnarray\*?\}/g, '$$$$\\begin{aligned}$1\\end{aligned}$$$$');
+
+            // Bảo vệ toàn bộ các khối công thức Toán khỏi việc thay thế định dạng văn bản
+            const mathBlocks = [];
+            const mathRegex = /(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$[^$\n]+?\$)/g;
+            text = text.replace(mathRegex, (match) => {
+                const token = `@@MATH_${mathBlocks.length}@@`;
+                mathBlocks.push(match);
+                return token;
+            });
+
+            // Hỗ trợ môi trường danh sách LaTeX \begin{itemize} & \begin{enumerate} (bao gồm \item[label])
+            text = text.replace(/\\begin\{(itemize|enumerate)\}([\s\S]*?)\\end\{\1\}/g, (_, envType, listBody) => {
+                const isEnum = envType === 'enumerate';
+                const parts = listBody.split(/\\item(?:\s*\[([^\]]*)\])?/);
+                let itemsHtml = '';
+                let hasCustomLabel = false;
+                let autoIndex = 1;
+
+                for (let i = 1; i < parts.length; i += 2) {
+                    const label = parts[i];
+                    const itemContent = (parts[i + 1] || '').trim();
+                    if (label !== undefined) {
+                        hasCustomLabel = true;
+                        itemsHtml += `<li class="flex items-start gap-2"><span class="font-bold text-slate-900 shrink-0">${label}</span><div class="flex-1 min-w-0">${itemContent}</div></li>`;
+                    } else if (isEnum) {
+                        itemsHtml += `<li class="flex items-start gap-2"><span class="font-bold text-slate-900 shrink-0">${autoIndex++}.</span><div class="flex-1 min-w-0">${itemContent}</div></li>`;
+                    } else {
+                        itemsHtml += `<li class="leading-relaxed">${itemContent}</li>`;
+                    }
+                }
+
+                if (!itemsHtml) return listBody;
+                const listCls = hasCustomLabel || isEnum
+                    ? 'list-none pl-1 my-2 space-y-2'
+                    : 'list-disc pl-5 my-2 space-y-1.5';
+                return `<ul class="${listCls}">${itemsHtml}</ul>`;
+            });
+
+            // Xử lý \item đứng lẻ nếu không có \begin{itemize} bao ngoài
+            text = text.replace(/\\item\s*\[([^\]]*)\]\s*/g, '<div class="flex items-start gap-2 my-1"><span class="font-bold text-slate-900 shrink-0">$1</span><div>');
+
+            // Hỗ trợ bảng LaTeX \begin{tabular}{...}...\end{tabular}
+            text = text.replace(/\\begin\{center\}([\s\S]*?)\\end\{center\}/g, '<div class="my-3 overflow-x-auto flex justify-center">$1</div>');
+            text = text.replace(/\\begin\{tabular\}\{([^}]*)\}([\s\S]*?)\\end\{tabular\}/g, (_, colSpec, body) => {
+                const aligns = colSpec.replace(/[^lcr]/g, '').split('').map(c =>
+                    c === 'c' ? 'text-center' : (c === 'r' ? 'text-right' : 'text-left')
+                );
+                const rows = body.replace(/\\hline/g, '').trim().split('\\\\').map(r => r.trim()).filter(Boolean);
+                const rowsHtml = rows.map((row, rIdx) => {
+                    const cells = row.split('&').map((cell, cIdx) => {
+                        const alignCls = aligns[cIdx] || 'text-center';
+                        const tag = rIdx === 0 ? 'th' : 'td';
+                        return `<${tag} class="border border-slate-300 px-3 py-1.5 ${alignCls}">${cell.trim()}</${tag}>`;
+                    }).join('');
+                    return `<tr class="${rIdx === 0 ? 'bg-slate-100 font-bold' : ''}">${cells}</tr>`;
+                }).join('');
+                return `<table class="border-collapse border border-slate-300 text-xs sm:text-sm my-2 bg-white">${rowsHtml}</table>`;
+            });
+
+            // Định dạng văn bản & dấu ngoặc kép LaTeX cơ bản
+            text = text
+                .replace(/``/g, '“')
+                .replace(/''/g, '”')
+                .replace(/\\textbf\{([^}]*)\}/g, '<strong>$1</strong>')
+                .replace(/\\textit\{([^}]*)\}/g, '<em>$1</em>')
+                .replace(/\\emph\{([^}]*)\}/g, '<em>$1</em>')
+                .replace(/\\underline\{([^}]*)\}/g, '<u>$1</u>')
+                .replace(/\\\\\s*\n?/g, '<br>')
+                .replace(/\n\s*(<ul\b|<div\b|<table\b|@@MATH_\d+@@)/g, '$1')
+                .replace(/(<\/ul>|<\/div>|<\/table>|@@MATH_\d+@@)\s*\n/g, '$1')
+                .replace(/\n/g, '<br>');
+
+            // Khôi phục công thức Toán
+            text = text.replace(/@@MATH_(\d+)@@/g, (_, idx) => mathBlocks[Number(idx)] || '');
+            return text;
+        }
+
+        function renderMath(element) {
+            if (!element || typeof renderMathInElement !== 'function') return;
+            try {
+                renderMathInElement(element, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '\\[', right: '\\]', display: true },
+                        { left: '$', right: '$', display: false },
+                        { left: '\\(', right: '\\)', display: false }
+                    ],
+                    throwOnError: false
+                });
+            } catch (e) {
+                console.warn('KaTeX render warning:', e);
+            }
+        }
+
+        function formatDuration(totalSeconds) {
+            const sec = Math.max(0, Math.floor(Number(totalSeconds) || 0));
+            const mins = Math.floor(sec / 60);
+            const remSec = sec % 60;
+            return `${String(mins).padStart(2, '0')}:${String(remSec).padStart(2, '0')}`;
+        }
+
+        // =========================================================================
+        // 6. THIẾT LẬP & VẬN HÀNH PHÒNG LUYỆN THI (EXAM ROOM)
         // =========================================================================
         function switchExamSetupMode(mode) {
             const btnPreset = document.getElementById('mode-btn-preset');
@@ -2008,60 +2042,56 @@
             if (!container) return;
 
             if (presetExams.length === 0) {
-                container.innerHTML = `<div class="p-4 rounded-xl border border-slate-200 text-center text-sm text-slate-500">Chưa có đề thiết kế sẵn nào. Quản trị viên có thể tạo mới trong mục Ngân hàng đề.</div>`;
+                container.innerHTML = `<div class="p-6 rounded-xl border border-slate-200 bg-slate-50 text-center text-xs text-slate-500">Hiện chưa có đề thiết kế sẵn nào. Bạn có thể chuyển sang chế độ <strong>Sinh đề ngẫu nhiên</strong>.</div>`;
                 return;
             }
 
-            container.innerHTML = presetExams.map((p, index) => `
-                <label class="cursor-pointer block">
-                    <input type="radio" name="selected-preset-exam" value="${p.id}" ${index === 0 ? 'checked' : ''} class="peer sr-only">
-                    <div class="p-4 rounded-2xl border-2 border-slate-200 peer-checked:border-indigo-600 peer-checked:bg-indigo-50/40 hover:border-slate-300 transition">
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-                            <span class="font-bold text-slate-900 text-base">${p.title}</span>
-                            <div class="flex items-center gap-1.5">
-                                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">${p.duration} phút</span>
-                                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700">${p.questionIds.length} câu cố định</span>
+            container.innerHTML = presetExams.map((p, idx) => `
+                <label class="block cursor-pointer">
+                    <input type="radio" name="selected-preset-exam" value="${p.id}" ${idx === 0 ? 'checked' : ''} class="peer sr-only">
+                    <div class="p-4 rounded-2xl border-2 border-slate-200 peer-checked:border-indigo-600 peer-checked:bg-indigo-50/40 hover:border-indigo-300 transition flex items-start justify-between gap-3">
+                        <div class="space-y-1">
+                            <div class="font-bold text-slate-900 text-sm sm:text-base">${p.title}</div>
+                            <p class="text-xs text-slate-500">${p.description || ''}</p>
+                            <div class="flex flex-wrap items-center gap-2 pt-1">
+                                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-100 text-indigo-700">${p.duration} phút</span>
+                                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-700">${p.questionIds.length} câu hỏi</span>
+                                ${formatPresetScoringBadge(p)}
                             </div>
                         </div>
-                        <p class="text-xs text-slate-500 leading-relaxed">${p.description || ''}</p>
                     </div>
                 </label>
             `).join('');
         }
 
         function startPresetExam() {
-            const selectedRadio = document.querySelector('input[name="selected-preset-exam"]:checked');
-            if (!selectedRadio) {
+            const selectedId = document.querySelector('input[name="selected-preset-exam"]:checked')?.value;
+            const preset = presetExams.find(p => p.id === selectedId);
+            if (!preset) {
                 showToast('Vui lòng chọn một đề thi thiết kế sẵn!', 'warning');
                 return;
             }
-            const preset = presetExams.find(p => p.id === selectedRadio.value);
-            if (!preset) return;
-
             const examQuestions = preset.questionIds
                 .map(id => questionsBank.find(q => q.id === id))
                 .filter(Boolean);
 
             if (examQuestions.length === 0) {
-                showToast('Các câu hỏi trong đề này không còn tồn tại trong ngân hàng!', 'error');
+                showToast('Đề thi này hiện chưa có câu hỏi hợp lệ!', 'error');
                 return;
             }
 
-            const now = Date.now();
-            activeExam = {
+            beginExamSession({
                 studentId: currentUser.id,
                 title: preset.title,
                 mode: 'PRESET',
                 durationMinutes: preset.duration,
-                scoringConfig: preset.scoringConfig || { mode: 'equal' },
-                startTime: now,
-                deadline: now + preset.duration * 60 * 1000,
                 questions: examQuestions,
+                scoringConfig: preset.scoringConfig || { mode: 'equal' },
                 responses: {},
-                flagged: {}
-            };
-            localStorage.setItem(STORAGE_KEYS.ACTIVE_EXAM, JSON.stringify(activeExam));
-            beginExamSession(false);
+                flagged: {},
+                startTime: Date.now(),
+                endTime: Date.now() + preset.duration * 60 * 1000
+            }, false);
         }
 
         function startRandomExam() {
@@ -2069,30 +2099,30 @@
                 showToast('Ngân hàng câu hỏi đang trống!', 'error');
                 return;
             }
-            const durationMinutes = parseInt(document.querySelector('input[name="exam-duration"]:checked').value, 10);
-            const countSelect = parseInt(document.getElementById('exam-question-count').value, 10);
+            const duration = parseInt(document.querySelector('input[name="exam-duration"]:checked')?.value || '45', 10);
+            const countVal = parseInt(document.getElementById('exam-question-count').value, 10);
 
             const shuffled = [...questionsBank].sort(() => Math.random() - 0.5);
-            const selected = shuffled.slice(0, Math.min(countSelect, shuffled.length));
+            const selectedQuestions = shuffled.slice(0, Math.min(countVal, shuffled.length));
 
-            const now = Date.now();
-            activeExam = {
+            beginExamSession({
                 studentId: currentUser.id,
-                title: `Đề luyện tập ngẫu nhiên (${selected.length} câu - ${durationMinutes} phút)`,
+                title: `Đề luyện tập ngẫu nhiên (${selectedQuestions.length} câu - ${duration} phút)`,
                 mode: 'RANDOM',
-                durationMinutes,
+                durationMinutes: duration,
+                questions: selectedQuestions,
                 scoringConfig: { mode: 'equal' },
-                startTime: now,
-                deadline: now + durationMinutes * 60 * 1000,
-                questions: selected,
                 responses: {},
-                flagged: {}
-            };
-            localStorage.setItem(STORAGE_KEYS.ACTIVE_EXAM, JSON.stringify(activeExam));
-            beginExamSession(false);
+                flagged: {},
+                startTime: Date.now(),
+                endTime: Date.now() + duration * 60 * 1000
+            }, false);
         }
 
-        function beginExamSession(isResume) {
+        function beginExamSession(examObj, isResume) {
+            activeExam = examObj;
+            localStorage.setItem(STORAGE_KEYS.ACTIVE_EXAM, JSON.stringify(activeExam));
+
             document.getElementById('exam-setup-screen').classList.add('hidden');
             document.getElementById('exam-active-screen').classList.remove('hidden');
             document.getElementById('active-exam-title').textContent = activeExam.title;
@@ -2102,51 +2132,28 @@
             updateExamProgress();
             startExamTimer();
 
-            if (!isResume) {
-                showToast('Bắt đầu tính giờ làm bài! Chúc bạn thi tốt.', 'info');
+            if (isResume) {
+                showToast('Đã khôi phục phiên làm bài đang dang dở của bạn!', 'info');
             }
         }
 
         function startExamTimer() {
             clearInterval(timerInterval);
-            updateTimerDisplay();
-            timerInterval = setInterval(() => {
-                updateTimerDisplay();
-            }, 1000);
-        }
-
-        function updateTimerDisplay() {
-            if (!activeExam) return;
-            const remainingMs = activeExam.deadline - Date.now();
             const timerEl = document.getElementById('exam-timer');
-            const timerBox = document.getElementById('timer-box');
-
-            if (remainingMs <= 0) {
-                timerEl.textContent = '00:00';
-                clearInterval(timerInterval);
-                showToast('Hết thời gian làm bài! Hệ thống tự động nộp bài...', 'warning');
-                submitExam(true);
-                return;
-            }
-
-            const totalSeconds = Math.ceil(remainingMs / 1000);
-            const mins = Math.floor(totalSeconds / 60);
-            const secs = totalSeconds % 60;
-            timerEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-
-            if (totalSeconds <= 60) {
-                timerBox.classList.remove('bg-slate-900');
-                timerBox.classList.add('bg-rose-600');
-            } else {
-                timerBox.classList.add('bg-slate-900');
-                timerBox.classList.remove('bg-rose-600');
-            }
-        }
-
-        function formatDuration(seconds) {
-            const m = Math.floor(seconds / 60);
-            const s = seconds % 60;
-            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            const tick = () => {
+                if (!activeExam) return;
+                const remainingMs = activeExam.endTime - Date.now();
+                if (remainingMs <= 0) {
+                    timerEl.textContent = '00:00';
+                    clearInterval(timerInterval);
+                    showToast('Đã hết thời gian làm bài! Hệ thống tự động nộp bài...', 'warning');
+                    submitExam(true);
+                    return;
+                }
+                timerEl.textContent = formatDuration(Math.ceil(remainingMs / 1000));
+            };
+            tick();
+            timerInterval = setInterval(tick, 1000);
         }
 
         function renderExamQuestions() {
@@ -2154,86 +2161,254 @@
             container.innerHTML = '';
 
             activeExam.questions.forEach((q, idx) => {
-                const qNum = idx + 1;
-                const savedResp = activeExam.responses[q.id];
+                const card = document.createElement('div');
+                card.id = `exam-q-card-${idx}`;
+                card.className = 'bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4 scroll-mt-36';
+
                 const isFlagged = !!activeExam.flagged?.[q.id];
-                let inputHtml = '';
+                const savedResp = activeExam.responses[q.id];
+                let inputAreaHtml = '';
 
                 if (q.type === 'MCQ') {
                     const optImgs = q.optionImages || {};
-                    inputHtml = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
-                        ${['A', 'B', 'C', 'D'].map(optKey => {
-                            const checked = savedResp === optKey ? 'checked' : '';
-                            const optText = q.options?.[optKey] || '';
-                            const optImg = optImgs[optKey] || '';
-                            return `
-                            <label class="cursor-pointer block">
-                                <input type="radio" name="ans_${q.id}" value="${optKey}" ${checked} onchange="selectMcqOption('${q.id}', '${optKey}')" class="peer sr-only">
-                                <div class="p-3.5 rounded-xl border-2 border-slate-200 peer-checked:border-indigo-600 peer-checked:bg-indigo-50/60 hover:border-slate-300 transition flex items-start gap-3 h-full">
-                                    <span class="w-7 h-7 rounded-lg bg-slate-100 peer-checked:bg-indigo-600 text-slate-700 font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">${optKey}</span>
-                                    <div class="text-sm text-slate-800 space-y-2 flex-1">
-                                        ${optText ? `<div>${formatLatexText(optText)}</div>` : ''}
-                                        ${optImg ? `<img src="${optImg}" alt="Đáp án ${optKey}" onerror="this.style.display='none'" class="max-h-36 w-auto rounded-lg border border-slate-200 object-contain bg-white">` : ''}
+                    inputAreaHtml = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        ${['A', 'B', 'C', 'D'].map(k => {
+                            const checked = savedResp === k ? 'checked' : '';
+                            return `<label class="cursor-pointer block">
+                                <input type="radio" name="q_mcq_${q.id}" value="${k}" ${checked} onchange="selectMcqOption('${q.id}', '${k}')" class="peer sr-only">
+                                <div class="p-3.5 rounded-xl border-2 border-slate-200 peer-checked:border-indigo-600 peer-checked:bg-indigo-50/60 hover:border-indigo-300 transition space-y-2 h-full">
+                                    <div class="flex items-start gap-2.5 text-sm">
+                                        <span class="w-6 h-6 rounded-lg bg-slate-100 font-bold text-xs flex items-center justify-center shrink-0">${k}</span>
+                                        <div class="text-slate-800 leading-relaxed">${formatLatexText(q.options?.[k] || '')}</div>
                                     </div>
+                                    ${optImgs[k] ? `<img src="${optImgs[k]}" alt="Đáp án ${k}" onerror="this.style.display='none'" class="max-h-36 w-auto rounded-lg border border-slate-200 object-contain bg-white ml-8">` : ''}
                                 </div>
                             </label>`;
                         }).join('')}
                     </div>`;
                 } else if (q.type === 'TRUE_FALSE') {
-                    const tfSaved = savedResp || {};
-                    inputHtml = `<div class="mt-4 overflow-hidden rounded-xl border border-slate-200">
-                        <table class="w-full text-sm text-left">
-                            <thead class="bg-slate-50 text-xs uppercase text-slate-500 border-b border-slate-200">
-                                <tr>
-                                    <th class="py-2.5 px-4">Mệnh đề</th>
-                                    <th class="py-2.5 px-3 text-center w-20">Đúng</th>
-                                    <th class="py-2.5 px-3 text-center w-20">Sai</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-100">
-                                ${['a', 'b', 'c', 'd'].map(subKey => `
-                                <tr class="hover:bg-slate-50/70">
-                                    <td class="py-3 px-4 text-slate-800"><strong class="text-indigo-600 mr-1.5">${subKey})</strong> ${formatLatexText(q.options[subKey])}</td>
-                                    <td class="py-3 px-3 text-center">
-                                        <input type="radio" name="tf_${q.id}_${subKey}" ${tfSaved[subKey] === true ? 'checked' : ''} onchange="selectTrueFalseOption('${q.id}', '${subKey}', true)" class="w-4 h-4 text-indigo-600 cursor-pointer">
-                                    </td>
-                                    <td class="py-3 px-3 text-center">
-                                        <input type="radio" name="tf_${q.id}_${subKey}" ${tfSaved[subKey] === false ? 'checked' : ''} onchange="selectTrueFalseOption('${q.id}', '${subKey}', false)" class="w-4 h-4 text-rose-600 cursor-pointer">
-                                    </td>
-                                </tr>`).join('')}
-                            </tbody>
-                        </table>
+                    const uObj = savedResp || {};
+                    inputAreaHtml = `<div class="space-y-2.5 pt-1">
+                        ${['a', 'b', 'c', 'd'].map(s => `
+                            <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div class="text-sm text-slate-800"><strong>${s})</strong> ${formatLatexText(q.options?.[s] || '')}</div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="q_tf_${q.id}_${s}" ${uObj[s] === true ? 'checked' : ''} onchange="selectTrueFalseOption('${q.id}', '${s}', true)" class="peer sr-only">
+                                        <span class="px-3.5 py-1.5 rounded-lg border border-slate-300 bg-white peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:border-emerald-600 text-xs font-bold transition inline-block">Đúng</span>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="q_tf_${q.id}_${s}" ${uObj[s] === false ? 'checked' : ''} onchange="selectTrueFalseOption('${q.id}', '${s}', false)" class="peer sr-only">
+                                        <span class="px-3.5 py-1.5 rounded-lg border border-slate-300 bg-white peer-checked:bg-rose-600 peer-checked:text-white peer-checked:border-rose-600 text-xs font-bold transition inline-block">Sai</span>
+                                    </label>
+                                </div>
+                            </div>
+                        `).join('')}
                     </div>`;
                 } else if (q.type === 'SHORT_ANSWER') {
-                    inputHtml = `<div class="mt-4">
-                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1.5">Nhập đáp số của bạn (Số thập phân hoặc phân số a/b):</label>
-                        <input type="text" value="${savedResp !== undefined ? savedResp : ''}" oninput="updateShortAnswer('${q.id}', this.value)" placeholder="Ví dụ: 3.33 hoặc 10/3" class="w-full sm:w-72 rounded-xl border-2 border-slate-300 focus:border-indigo-600 px-4 py-2.5 text-base font-bold text-slate-900 outline-none transition">
+                    inputAreaHtml = `<div class="pt-1 max-w-xs">
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Nhập đáp số của bạn:</label>
+                        <input type="text" value="${savedResp || ''}" oninput="updateShortAnswer('${q.id}', this.value)" placeholder="Ví dụ: 6 hoặc 4/3..." class="w-full rounded-xl border-2 border-slate-300 focus:border-indigo-600 px-4 py-2.5 text-base font-bold text-slate-900 outline-none">
                     </div>`;
                 } else if (q.type === 'ESSAY') {
-                    inputHtml = `<div class="mt-4">
-                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1.5">Trình bày lời giải tự luận:</label>
-                        <textarea rows="4" oninput="updateEssayAnswer('${q.id}', this.value)" placeholder="Nhập các bước biến đổi và kết luận của bạn..." class="w-full rounded-xl border-2 border-slate-300 focus:border-indigo-600 p-3.5 text-sm text-slate-800 outline-none transition">${savedResp !== undefined ? savedResp : ''}</textarea>
+                    inputAreaHtml = `<div class="pt-1">
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Trình bày lời giải tự luận:</label>
+                        <textarea rows="4" oninput="updateEssayAnswer('${q.id}', this.value)" placeholder="Nhập các bước giải của bạn tại đây..." class="w-full rounded-xl border-2 border-slate-300 focus:border-indigo-600 p-3.5 text-sm text-slate-900 outline-none">${savedResp || ''}</textarea>
                     </div>`;
                 }
 
-                const card = document.createElement('div');
-                card.id = `exam-q-card-${idx}`;
-                card.className = 'bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs scroll-mt-36';
                 card.innerHTML = `
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
-                            <span class="px-3 py-1 rounded-lg bg-indigo-600 text-white font-bold text-xs">Câu ${qNum}</span>
+                            <span class="px-3 py-1 rounded-xl bg-indigo-600 text-white font-extrabold text-xs">Câu ${idx + 1}</span>
                             ${getQuestionTypeBadge(q.type)}
-                            <span class="text-xs text-slate-400 font-medium">• ${q.topic}</span>
+                            <span class="text-xs text-slate-400">• ${q.topic}</span>
                         </div>
                         <button type="button" id="flag-btn-${q.id}" onclick="toggleFlagQuestion('${q.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition flex items-center gap-1 ${isFlagged ? 'bg-amber-100 border-amber-300 text-amber-800' : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100'}">
-                            <span>🚩</span>
-                            <span>${isFlagged ? 'Đang đánh dấu' : 'Xem lại'}</span>
+                            <span>🚩</span><span>${isFlagged ? 'Đang đánh dấu' : 'Xem lại'}</span>
                         </button>
                     </div>
-                    <div class="text-slate-900 text-base leading-relaxed font-medium">${formatLatexText(q.content)}</div>
+                    <div class="text-slate-900 text-base leading-relaxed">${formatLatexText(q.content)}</div>
                     ${renderQuestionImageBlock(q.image)}
-                    ${inputHtml}
+                    ${inputAreaHtml}
+                `;
+                container.appendChild(card);
+            });
+
+            renderMath(container);
+        }
+
+        async function quickSetMcqAnswer(qId, letter) {
+            const q = questionsBank.find(item => item.id === qId);
+            if (!q) return;
+            q.answer = { ...(q.answer || {}), correct: letter };
+            saveQuestionsToStorage();
+            renderBankList();
+
+            const syncRes = await pushQuestionUpdateToServer(q);
+            if (syncRes.ok) {
+                showToast(`✓ Đã lưu đáp án ${letter} lên Database Supabase!`, 'success');
+            } else if (getApiBaseUrl()) {
+                showToast(`Đã lưu trên máy, nhưng Server từ chối cập nhật (${syncRes.reason}). Kiểm tra API PUT /api/questions/${q.id}.`, 'warning');
+            } else {
+                showToast(`Đã chọn đáp án đúng là ${letter}!`, 'success');
+            }
+        }
+
+        async function quickSetShortAnswer(qId) {
+            const inputEl = document.getElementById(`quick-short-input-${qId}`);
+            if (!inputEl) return;
+            const rawVal = inputEl.value.trim().replace(',', '.');
+            const num = parseFloat(rawVal);
+            if (rawVal === '' || isNaN(num)) {
+                showToast('Vui lòng nhập đáp số hợp lệ!', 'warning');
+                return;
+            }
+            const q = questionsBank.find(item => item.id === qId);
+            if (!q) return;
+            q.answer = { value: num, tolerance: q.answer?.tolerance ?? 0.02 };
+            saveQuestionsToStorage();
+            renderBankList();
+
+            const syncRes = await pushQuestionUpdateToServer(q);
+            if (syncRes.ok) {
+                showToast(`✓ Đã lưu đáp số ${num} lên Database Supabase!`, 'success');
+            } else if (getApiBaseUrl()) {
+                showToast(`Đã lưu trên máy, nhưng Server từ chối cập nhật (${syncRes.reason}).`, 'warning');
+            } else {
+                showToast(`Đã lưu đáp số ${num}!`, 'success');
+            }
+        }
+
+        function renderBankList(customQuestionsList = null) {
+            const container = document.getElementById('bank-questions-list');
+            document.getElementById('bank-q-count').textContent = questionsBank.length;
+
+            const topicFilterEl = document.getElementById('bank-topic-filter');
+            if (topicFilterEl) {
+                const prevTopic = topicFilterEl.value;
+                const uniqueTopics = [...new Set(questionsBank.map(q => q.topic).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi'));
+                topicFilterEl.innerHTML = `<option value="all">Tất cả chuyên đề (${questionsBank.length})</option>` +
+                    uniqueTopics.map(t => `<option value="${t}">${t}</option>`).join('');
+                if (uniqueTopics.includes(prevTopic)) {
+                    topicFilterEl.value = prevTopic;
+                }
+            }
+
+            let listToRender = customQuestionsList ? [...customQuestionsList] : [...questionsBank];
+
+            if (!customQuestionsList) {
+                const selectedTopic = topicFilterEl ? topicFilterEl.value : 'all';
+                const sortOrder = document.getElementById('bank-sort-order')?.value || 'newest';
+
+                if (selectedTopic !== 'all') {
+                    listToRender = listToRender.filter(q => q.topic === selectedTopic);
+                }
+
+                if (sortOrder === 'topic_asc') {
+                    listToRender.sort((a, b) => (a.topic || '').localeCompare(b.topic || '', 'vi'));
+                } else if (sortOrder === 'type') {
+                    listToRender.sort((a, b) => (a.type || '').localeCompare(b.type || ''));
+                }
+            }
+
+            const showAnswersToggle = document.getElementById('bank-show-answers-toggle');
+            const showAnswers = showAnswersToggle ? showAnswersToggle.checked : true;
+
+            container.innerHTML = '';
+
+            if (listToRender.length === 0) {
+                container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500">Không có câu hỏi nào thuộc chuyên đề này.</div>`;
+                return;
+            }
+
+            listToRender.forEach((q, idx) => {
+                const card = document.createElement('div');
+                card.className = 'question-block bg-white rounded-2xl border border-slate-200 p-5 shadow-xs';
+
+                let optionsPreview = '';
+                let answerSummaryHtml = '';
+
+                if (q.type === 'MCQ') {
+                    const optImgs = q.optionImages || {};
+                    const correctKey = (q.answer?.correct || '').toUpperCase();
+                    optionsPreview = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2 text-sm text-slate-700">
+                        ${['A', 'B', 'C', 'D'].map(k => {
+                            const isCorrect = showAnswers && k === correctKey;
+                            return `<div class="p-2 rounded-lg border ${isCorrect ? 'border-emerald-300 bg-emerald-50/70' : 'border-slate-100'} space-y-1">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div><strong class="${isCorrect ? 'text-emerald-700 font-bold' : ''}">${k}.</strong> ${formatLatexText(q.options?.[k] || '')}</div>
+                                    ${isCorrect ? '<span class="no-print text-[11px] font-bold text-emerald-700 shrink-0">✓ Đúng</span>' : ''}
+                                </div>
+                                ${optImgs[k] ? `<img src="${optImgs[k]}" alt="Đáp án ${k}" onerror="this.style.display='none'" class="max-h-28 w-auto rounded border border-slate-200 object-contain bg-white">` : ''}
+                            </div>`;
+                        }).join('')}
+                    </div>`;
+                    answerSummaryHtml = correctKey
+                        ? `<div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>Đáp án đúng: <span class="px-2 py-0.5 rounded bg-emerald-600 text-white font-bold">${correctKey}</span></div>
+                            <div class="flex items-center gap-1 text-[11px] text-slate-500">
+                                <span>Đổi nhanh:</span>
+                                ${['A', 'B', 'C', 'D'].map(k => `<button type="button" onclick="quickSetMcqAnswer('${q.id}', '${k}')" class="px-1.5 py-0.5 rounded ${k === correctKey ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200 hover:bg-emerald-50 text-slate-700'} font-bold transition">${k}</button>`).join('')}
+                            </div>
+                        </div>`
+                        : `<div class="flex flex-wrap items-center gap-2">
+                            <span class="text-amber-700 font-bold">Chưa thiết lập đáp án đúng — Chọn nhanh:</span>
+                            ${['A', 'B', 'C', 'D'].map(k => `<button type="button" onclick="quickSetMcqAnswer('${q.id}', '${k}')" class="px-2.5 py-0.5 rounded bg-white hover:bg-emerald-600 hover:text-white border border-amber-300 text-slate-800 font-bold text-xs transition shadow-2xs">${k}</button>`).join('')}
+                        </div>`;
+                } else if (q.type === 'TRUE_FALSE') {
+                    const ansObj = q.answer || {};
+                    optionsPreview = `<div class="mt-2 space-y-1 text-sm text-slate-700">
+                        ${['a', 'b', 'c', 'd'].map(s => `<div><strong>${s})</strong> ${formatLatexText(q.options?.[s] || '')} ${showAnswers ? `<span class="no-print text-xs font-bold ${ansObj[s] ? 'text-emerald-600' : 'text-rose-500'}">[${ansObj[s] ? 'Đúng' : 'Sai'}]</span>` : ''}</div>`).join('')}
+                    </div>`;
+                    answerSummaryHtml = `Đáp án chuẩn: ` + ['a', 'b', 'c', 'd'].map(s =>
+                        `<span class="inline-block mr-2 px-1.5 py-0.5 rounded text-xs font-bold ${ansObj[s] ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">${s}) ${ansObj[s] ? 'Đúng' : 'Sai'}</span>`
+                    ).join('');
+                } else if (q.type === 'SHORT_ANSWER') {
+                    const ansVal = q.answer?.value;
+                    answerSummaryHtml = (ansVal !== undefined && ansVal !== '')
+                        ? `Đáp số chuẩn: <span class="px-2 py-0.5 rounded bg-emerald-600 text-white font-bold">${ansVal}</span>`
+                        : `<div class="flex flex-wrap items-center gap-2">
+                            <span class="text-amber-700 font-bold">Chưa có đáp số chuẩn:</span>
+                            <input type="number" step="any" id="quick-short-input-${q.id}" placeholder="Nhập số..." class="w-28 rounded border border-amber-300 bg-white px-2 py-0.5 text-xs font-bold text-slate-900 outline-none">
+                            <button type="button" onclick="quickSetShortAnswer('${q.id}')" class="px-2.5 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">Lưu</button>
+                        </div>`;
+                } else if (q.type === 'ESSAY') {
+                    const rubric = q.answer?.rubric || [];
+                    answerSummaryHtml = rubric.length > 0
+                        ? `<div class="space-y-1">
+                            <div class="font-bold text-emerald-800">Biểu điểm tự luận:</div>
+                            <ul class="list-disc pl-5 text-xs text-slate-700 space-y-0.5">
+                                ${rubric.map(r => `<li>${formatLatexText(r.step)} <strong>(${Math.round((r.ratio || 0) * 100)}%)</strong></li>`).join('')}
+                            </ul>
+                        </div>`
+                        : `Câu hỏi tự luận (Xem lời giải chi tiết bên dưới)`;
+                }
+
+                const answerAndSolutionBox = showAnswers ? `
+                    <div class="no-print mt-3 p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-200 text-xs sm:text-sm space-y-2">
+                        <div class="font-bold text-emerald-900">${answerSummaryHtml}</div>
+                        ${q.explanation ? `<div class="pt-2 border-t border-emerald-200/70 text-slate-700"><strong class="text-indigo-700">Lời giải chi tiết:</strong> ${formatLatexText(q.explanation)}</div>` : ''}
+                        ${q.explanationImage ? `<div>${renderQuestionImageBlock(q.explanationImage)}</div>` : ''}
+                    </div>
+                ` : '';
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-sm text-slate-900">Câu ${idx + 1}.</span>
+                            <span class="no-print">${getQuestionTypeBadge(q.type)}</span>
+                            <span class="no-print text-xs text-slate-400">• ${q.topic}</span>
+                        </div>
+                        <div class="flex items-center gap-2 no-print">
+                            <button onclick="editBankQuestion('${q.id}')" class="text-xs text-indigo-600 hover:underline font-semibold">Sửa</button>
+                            <button onclick="deleteBankQuestion('${q.id}')" class="text-xs text-rose-500 hover:underline font-semibold">Xóa</button>
+                        </div>
+                    </div>
+                    <div class="text-slate-900 text-sm sm:text-base leading-relaxed">${formatLatexText(q.content)}</div>
+                    ${renderQuestionImageBlock(q.image)}
+                    ${optionsPreview}
+                    ${answerAndSolutionBox}
                 `;
                 container.appendChild(card);
             });
@@ -3574,25 +3749,7 @@
             }
 
             if (editingQuestionId) {
-                if (API_BASE_URL) {
-                    try {
-                        await fetch(`${API_BASE_URL}/api/questions/${editingQuestionId}`, {
-                            method: 'PUT',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({
-                                type: questionPayload.type,
-                                topic: questionPayload.topic,
-                                content: questionPayload.content,
-                                image_url: questionPayload.image,
-                                options_json: questionPayload.options,
-                                answer_json: questionPayload.answer,
-                                explanation: questionPayload.explanation
-                            })
-                        });
-                    } catch (e) {
-                        console.warn('Lỗi cập nhật câu hỏi lên Server:', e);
-                    }
-                }
+                const syncRes = await pushQuestionUpdateToServer(questionPayload);
                 const existingIndex = questionsBank.findIndex(q => q.id === editingQuestionId);
                 if (existingIndex !== -1) {
                     questionsBank[existingIndex] = questionPayload;
@@ -3604,11 +3761,25 @@
                 renderPresetManageList();
                 resetQuestionFormState();
                 document.getElementById('add-question-panel').classList.add('hidden');
-                showToast('Đã cập nhật câu hỏi thành công!', 'success');
+                if (syncRes.ok) {
+                    showToast('✓ Đã cập nhật câu hỏi và đáp án lên Database Supabase!', 'success');
+                } else if (getApiBaseUrl()) {
+                    showToast(`Đã cập nhật trên máy, nhưng Server báo lỗi (${syncRes.reason}).`, 'warning');
+                } else {
+                    showToast('Đã cập nhật câu hỏi thành công!', 'success');
+                }
             } else {
+                API_BASE_URL = getApiBaseUrl();
                 if (API_BASE_URL) {
+                    const optionsForServer = questionPayload.options
+                        ? { ...questionPayload.options, ...(questionPayload.optionImages ? { _optionImages: questionPayload.optionImages } : {}) }
+                        : null;
+                    const answerForServer = {
+                        ...questionPayload.answer,
+                        ...(questionPayload.explanationImage ? { _explanationImage: questionPayload.explanationImage } : {})
+                    };
                     try {
-                        const res = await fetch(`${API_BASE_URL}/api/questions`, {
+                        const res = await fetchWithWakeupRetry(`${API_BASE_URL}/api/questions`, {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({
@@ -3616,17 +3787,17 @@
                                 topic: questionPayload.topic,
                                 content: questionPayload.content,
                                 image_url: questionPayload.image,
-                                options_json: questionPayload.options,
-                                answer_json: questionPayload.answer,
+                                options_json: optionsForServer,
+                                answer_json: answerForServer,
                                 explanation: questionPayload.explanation
                             })
                         });
                         if (res.ok) {
                             const saved = await res.json();
                             if (saved.id) questionPayload.id = String(saved.id);
-                            showToast('Đã lưu câu hỏi lên Database Supabase!', 'success');
+                            showToast('✓ Đã lưu câu hỏi lên Database Supabase!', 'success');
                         } else {
-                            showToast('Lỗi lưu lên Server, đã lưu tạm trên trình duyệt.', 'warning');
+                            showToast(`Lỗi lưu lên Server (HTTP ${res.status}), đã lưu tạm trên trình duyệt.`, 'warning');
                         }
                     } catch (e) {
                         showToast('Mất kết nối Server, đã lưu tạm trên trình duyệt.', 'warning');
@@ -3641,91 +3812,6 @@
                 resetQuestionFormState();
                 document.getElementById('add-question-panel').classList.add('hidden');
             }
-        }
-
-        function renderBankList(customQuestionsList = null) {
-            const container = document.getElementById('bank-questions-list');
-            document.getElementById('bank-q-count').textContent = questionsBank.length;
-
-            const topicFilterEl = document.getElementById('bank-topic-filter');
-            if (topicFilterEl) {
-                const prevTopic = topicFilterEl.value;
-                const uniqueTopics = [...new Set(questionsBank.map(q => q.topic).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi'));
-                topicFilterEl.innerHTML = `<option value="all">Tất cả chuyên đề (${questionsBank.length})</option>` +
-                    uniqueTopics.map(t => `<option value="${t}">${t}</option>`).join('');
-                if (uniqueTopics.includes(prevTopic)) {
-                    topicFilterEl.value = prevTopic;
-                }
-            }
-
-            let listToRender = customQuestionsList ? [...customQuestionsList] : [...questionsBank];
-
-            if (!customQuestionsList) {
-                const selectedTopic = topicFilterEl ? topicFilterEl.value : 'all';
-                const sortOrder = document.getElementById('bank-sort-order')?.value || 'newest';
-
-                if (selectedTopic !== 'all') {
-                    listToRender = listToRender.filter(q => q.topic === selectedTopic);
-                }
-
-                if (sortOrder === 'topic_asc') {
-                    listToRender.sort((a, b) => (a.topic || '').localeCompare(b.topic || '', 'vi'));
-                } else if (sortOrder === 'type') {
-                    listToRender.sort((a, b) => (a.type || '').localeCompare(b.type || ''));
-                }
-            }
-
-            container.innerHTML = '';
-
-            if (listToRender.length === 0) {
-                container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500">Không có câu hỏi nào thuộc chuyên đề này.</div>`;
-                return;
-            }
-
-            listToRender.forEach((q, idx) => {
-                const card = document.createElement('div');
-                card.className = 'question-block bg-white rounded-2xl border border-slate-200 p-5 shadow-xs';
-
-                let optionsPreview = '';
-                if (q.type === 'MCQ') {
-                    const optImgs = q.optionImages || {};
-                    const correctKey = q.answer?.correct || '';
-                    optionsPreview = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2 text-sm text-slate-700">
-                        ${['A', 'B', 'C', 'D'].map(k => `<div class="p-2 rounded-lg border ${k === correctKey ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-100'} space-y-1">
-                            <div><strong class="${k === correctKey ? 'text-emerald-700 font-bold' : ''}">${k}.</strong> ${formatLatexText(q.options?.[k] || '')}</div>
-                            ${optImgs[k] ? `<img src="${optImgs[k]}" alt="Đáp án ${k}" onerror="this.style.display='none'" class="max-h-28 w-auto rounded border border-slate-200 object-contain bg-white">` : ''}
-                        </div>`).join('')}
-                    </div>`;
-                } else if (q.type === 'TRUE_FALSE') {
-                    const ansObj = q.answer || {};
-                    optionsPreview = `<div class="mt-2 space-y-1 text-sm text-slate-700">
-                        ${['a', 'b', 'c', 'd'].map(s => `<div><strong>${s})</strong> ${formatLatexText(q.options?.[s] || '')} <span class="no-print text-xs font-bold ${ansObj[s] ? 'text-emerald-600' : 'text-rose-500'}">[${ansObj[s] ? 'Đ' : 'S'}]</span></div>`).join('')}
-                    </div>`;
-                } else if (q.type === 'SHORT_ANSWER') {
-                    optionsPreview = `<div class="mt-2 text-xs font-bold text-emerald-700 no-print">Đáp số: ${q.answer?.value ?? ''}</div>`;
-                }
-
-                card.innerHTML = `
-                    <div class="flex items-center justify-between gap-2 mb-2">
-                        <div class="flex items-center gap-2">
-                            <span class="font-bold text-sm text-slate-900">Câu ${idx + 1}.</span>
-                            <span class="no-print">${getQuestionTypeBadge(q.type)}</span>
-                            <span class="no-print text-xs text-slate-400">• ${q.topic}</span>
-                        </div>
-                        <div class="flex items-center gap-2 no-print">
-                            <button onclick="editBankQuestion('${q.id}')" class="text-xs text-indigo-600 hover:underline font-semibold">Sửa</button>
-                            <button onclick="deleteBankQuestion('${q.id}')" class="text-xs text-rose-500 hover:underline font-semibold">Xóa</button>
-                        </div>
-                    </div>
-                    <div class="text-slate-900 text-sm sm:text-base leading-relaxed">${formatLatexText(q.content)}</div>
-                    ${renderQuestionImageBlock(q.image)}
-                    ${optionsPreview}
-                    ${q.explanationImage ? `<div class="mt-2 no-print text-xs text-slate-500"><span class="font-semibold text-emerald-700">Ảnh lời giải:</span>${renderQuestionImageBlock(q.explanationImage)}</div>` : ''}
-                `;
-                container.appendChild(card);
-            });
-
-            renderMath(container);
         }
 
         function deleteBankQuestion(qId) {
@@ -3770,18 +3856,35 @@
                         showToast('Đang kết nối & đánh thức Render Backend (vui lòng đợi 10-40s nếu server đang ngủ)...', 'info');
 
                         // Bước 1: Đánh thức Render Server trước khi gửi gói dữ liệu lớn
-                        await fetchWithWakeupRetry(`${API_BASE_URL}/api/questions`, { method: 'GET' }, (retryMsg) => {
+                        await fetchWithWakeupRetry(`${API_BASE_URL}/api/questions?_t=${Date.now()}`, { method: 'GET' }, (retryMsg) => {
                             showToast(retryMsg, 'warning');
                         });
 
                         // Bước 2: Đẩy toàn bộ users, questions, preset_exams và submissions lên /api/sync-bulk
+                        const formattedQuestionsForBulk = questionsBank.map(q => {
+                            const optionsForServer = q.options
+                                ? { ...q.options, ...(q.optionImages ? { _optionImages: q.optionImages } : {}) }
+                                : null;
+                            const answerForServer = {
+                                ...(q.answer || {}),
+                                ...(q.explanationImage ? { _explanationImage: q.explanationImage } : {})
+                            };
+                            return {
+                                ...q,
+                                image_url: q.image,
+                                options: optionsForServer,
+                                options_json: optionsForServer,
+                                answer: answerForServer,
+                                answer_json: answerForServer
+                            };
+                        });
                         const formattedSubmissionsForBulk = allSubmissions.map(buildSubmissionServerPayload);
                         const res = await fetchWithWakeupRetry(`${API_BASE_URL}/api/sync-bulk`, {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({
                                 users: usersList,
-                                questions: questionsBank,
+                                questions: formattedQuestionsForBulk,
                                 preset_exams: presetExams,
                                 submissions: formattedSubmissionsForBulk
                             })
@@ -3794,6 +3897,15 @@
                         }
 
                         const result = await res.json().catch(() => ({}));
+
+                        // Bước 2.5: Cập nhật đè đáp án mới nhất cho các câu hỏi đã tồn tại trên Supabase
+                        let updatedQuestionsCount = 0;
+                        for (const q of questionsBank) {
+                            if (!String(q.id).startsWith('q_default_')) {
+                                const upRes = await pushQuestionUpdateToServer(q);
+                                if (upRes.ok) updatedQuestionsCount++;
+                            }
+                        }
 
                         // Bước 3: Dự phòng nếu backend chưa xử lý preset_exams trong /api/sync-bulk
                         let syncedPresetsCount = result.added_presets ?? 0;
@@ -3818,7 +3930,7 @@
                             saveSubmissionsToStorage();
                         }
 
-                        await syncQuestionsFromServer();
+                        await syncQuestionsFromServer(false);
                         await syncPresetsFromServer(false);
                         await syncSubmissionsFromServer(false);
                         renderBankList();
@@ -3826,7 +3938,7 @@
                         renderPresetExamsRadioList();
                         renderAdminSubmissions();
 
-                        const summaryMsg = `Đồng bộ hoàn tất! (+${result.added_questions || 0} câu hỏi, +${syncedPresetsCount} đề mẫu, +${result.added_users || 0} tài khoản, +${syncedSubsCount}/${allSubmissions.length} bài làm)`;
+                        const summaryMsg = `Đồng bộ hoàn tất! (+${result.added_questions || 0} thêm mới, ${updatedQuestionsCount} cập nhật câu hỏi, +${syncedPresetsCount} đề mẫu, +${syncedSubsCount}/${allSubmissions.length} bài làm)`;
                         if (allSubmissions.length > 0 && syncedSubsCount === 0 && subErrorMsg) {
                             showToast(`${summaryMsg}. Lỗi đẩy bài làm: ${subErrorMsg}`, 'warning');
                         } else {
