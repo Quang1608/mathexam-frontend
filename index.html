@@ -74,12 +74,13 @@
                         <div class="w-10 h-10 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center font-extrabold text-xl">∑</div>
                         <div>
                             <div class="font-extrabold text-lg tracking-tight">mèo luyện thi</div>
-                            <div class="text-xs text-indigo-200">Hệ thống Luyện thi Đa môn Trực tuyến</div>
+                            <div class="text-xs text-indigo-200">meow meow</div>
                         </div>
                     </div>
                     <h2 class="text-xl font-bold leading-snug mb-3">App luyện thi trực tuyến</h2>
                     <p class="text-xs text-indigo-100 leading-relaxed mb-6">
                         Luyện đề nhanh chóng và dễ dàng với hệ thống đề thi đa dạng, phòng thi mô phỏng giống như thi thật. Nhận kết quả thi ngay sau khi thí sinh làm bài xong.
+                    </p>
                 </div>
 
                 <div class="space-y-2.5 pt-4 border-t border-white/15 text-xs text-indigo-100">
@@ -358,7 +359,8 @@
                         <ul class="list-disc pl-5 space-y-1">
                             <li>Hệ thống tự động lưu nháp liên tục. Khi đồng hồ về <strong>00:00</strong>, bài sẽ tự động nộp.</li>
                             <li><strong>Trắc nghiệm Đúng/Sai (4 ý):</strong> Đúng 1 ý được 10%, 2 ý được 25%, 3 ý được 50%, 4 ý được 100% điểm câu.</li>
-                            <li><strong>Trả lời ngắn:</strong> Hỗ trợ số thập phân (dấu chấm/phẩy) hoặc phân số (ví dụ: <code>1.33</code> hoặc <code>4/3</code>).</li>
+                            <li><strong>Trả lời ngắn (Điền số):</strong> Tự động chấm số thập phân (dấu chấm/phẩy) hoặc phân số (VD: <code>1.33</code> hoặc <code>4/3</code>).</li>
+                            <li><strong>Trả lời ngắn mở / Tự luận:</strong> Hệ thống hiển thị đáp án tham khảo sau khi nộp và Giáo viên trực tiếp chấm điểm.</li>
                         </ul>
                     </div>
 
@@ -464,7 +466,7 @@
                                 <span id="res-sync-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full"></span>
                             </div>
                             <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3">Bảng Điểm & Đáp Án Chi Tiết</h2>
-                            <p class="text-slate-500 text-sm mt-1">Các câu làm sai đã được tự động lưu vào <strong>Kho câu sai</strong> cá nhân của bạn trên đám mây.</p>
+                            <p class="text-slate-500 text-sm mt-1">Các câu trắc nghiệm làm sai đã tự động lưu vào <strong>Kho câu sai</strong>. Các câu tự luận/trả lời ngắn mở sẽ được Giáo viên chấm bổ sung.</p>
                         </div>
 
                         <div class="flex items-center gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
@@ -729,7 +731,7 @@
                         </div>
                     </div>
 
-                    <div id="preset-custom-scoring-grid" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+                    <div id="preset-custom-scoring-grid" class="hidden grid grid-cols-2 sm:grid-cols-5 gap-3 pt-1">
                         <div class="bg-white p-2.5 rounded-xl border border-amber-200">
                             <label class="block text-[11px] font-bold text-sky-700 mb-1">Trắc nghiệm 4 PA (đ/câu)</label>
                             <input type="number" step="0.05" min="0" id="score-per-MCQ" value="0.25" oninput="updatePresetScoreSummary()" class="w-full rounded-lg border border-slate-300 px-2.5 py-1 text-sm font-bold text-slate-900">
@@ -739,8 +741,12 @@
                             <input type="number" step="0.05" min="0" id="score-per-TRUE_FALSE" value="1.0" oninput="updatePresetScoreSummary()" class="w-full rounded-lg border border-slate-300 px-2.5 py-1 text-sm font-bold text-slate-900">
                         </div>
                         <div class="bg-white p-2.5 rounded-xl border border-amber-200">
-                            <label class="block text-[11px] font-bold text-amber-700 mb-1">Trả lời ngắn (đ/câu)</label>
+                            <label class="block text-[11px] font-bold text-amber-700 mb-1">TL ngắn số (đ/câu)</label>
                             <input type="number" step="0.05" min="0" id="score-per-SHORT_ANSWER" value="0.5" oninput="updatePresetScoreSummary()" class="w-full rounded-lg border border-slate-300 px-2.5 py-1 text-sm font-bold text-slate-900">
+                        </div>
+                        <div class="bg-white p-2.5 rounded-xl border border-amber-200">
+                            <label class="block text-[11px] font-bold text-orange-700 mb-1">TL ngắn mở (đ/câu)</label>
+                            <input type="number" step="0.05" min="0" id="score-per-SHORT_ANSWER_OPEN" value="0.5" oninput="updatePresetScoreSummary()" class="w-full rounded-lg border border-slate-300 px-2.5 py-1 text-sm font-bold text-slate-900">
                         </div>
                         <div class="bg-white p-2.5 rounded-xl border border-amber-200">
                             <label class="block text-[11px] font-bold text-emerald-700 mb-1">Tự luận (đ/câu)</label>
@@ -801,7 +807,8 @@
                                 <select id="new-q-type" onchange="renderDynamicAnswerFields()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium outline-none focus:border-indigo-500">
                                     <option value="MCQ">Trắc nghiệm 4 phương án</option>
                                     <option value="TRUE_FALSE">Trắc nghiệm Đúng / Sai (4 ý)</option>
-                                    <option value="SHORT_ANSWER">Trả lời ngắn (Điền số)</option>
+                                    <option value="SHORT_ANSWER">Trả lời ngắn (Điền số - Tự chấm)</option>
+                                    <option value="SHORT_ANSWER_OPEN">Trả lời ngắn mở (GV chấm điểm)</option>
                                     <option value="ESSAY">Tự luận (Có biểu điểm)</option>
                                 </select>
                             </div>
@@ -921,7 +928,7 @@
                     <div>
                         <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md">Bảng điều khiển Quản trị viên</span>
                         <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">Quản Lý Bài Làm Của Học Sinh</h2>
-                        <p class="text-sm text-slate-500 mt-1">Theo dõi thời điểm nộp bài, thời gian làm bài, điểm số và xem chi tiết từng câu đúng/sai của tất cả học sinh.</p>
+                        <p class="text-sm text-slate-500 mt-1">Theo dõi thời điểm nộp bài, thời gian làm bài, điểm số và trực tiếp chấm điểm các câu Trả lời ngắn mở / Tự luận.</p>
                         <div class="mt-2.5 flex flex-wrap items-center gap-2">
                             <button onclick="syncSubmissionsFromServer(true)" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition flex items-center gap-1.5">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
@@ -1408,6 +1415,23 @@
                 } else {
                     parsedAnswer = existingLocalQ?.answer || { value: '', tolerance: 0.02 };
                 }
+            } else if (normalizedType === 'SHORT_ANSWER_OPEN') {
+                if (typeof parsedAnswer === 'string' || typeof parsedAnswer === 'number') {
+                    parsedAnswer = { sampleAnswer: String(parsedAnswer) };
+                } else if (parsedAnswer && typeof parsedAnswer === 'object') {
+                    const sample = parsedAnswer.sampleAnswer
+                        ?? parsedAnswer.sample_answer
+                        ?? parsedAnswer.value
+                        ?? parsedAnswer.answer
+                        ?? existingLocalQ?.answer?.sampleAnswer
+                        ?? '';
+                    parsedAnswer = {
+                        ...parsedAnswer,
+                        sampleAnswer: String(sample)
+                    };
+                } else {
+                    parsedAnswer = existingLocalQ?.answer || { sampleAnswer: '' };
+                }
             } else if (normalizedType === 'TRUE_FALSE') {
                 const hasKeys = parsedAnswer && typeof parsedAnswer === 'object' && ['a', 'b', 'c', 'd'].some(k => k in parsedAnswer);
                 if (!hasKeys && existingLocalQ?.answer) {
@@ -1688,7 +1712,7 @@
             let added = 0;
             mySubs.forEach(sub => {
                 (sub.items || []).forEach(it => {
-                    if (it.question && it.question.type !== 'ESSAY' && Number(it.earnedRatio) < 0.99) {
+                    if (it.question && it.question.type !== 'ESSAY' && it.question.type !== 'SHORT_ANSWER_OPEN' && Number(it.earnedRatio) < 0.99) {
                         const qId = String(it.question.id);
                         if (!mistakeBank.some(m => String(m.question.id) === qId)) {
                             const itemObj = {
@@ -2288,7 +2312,6 @@
             while (idx < str.length && /\s/.test(str[idx])) idx++;
             if (idx >= str.length) return { content: '', nextIndex: idx };
             if (str[idx] !== '{') {
-                // Hỗ trợ đối số đơn không ngoặc như \multirow{2}*{...}
                 return { content: str[idx], nextIndex: idx + 1 };
             }
             let depth = 0;
@@ -2333,7 +2356,6 @@
                 c === 'c' ? 'text-center' : (c === 'r' ? 'text-right' : 'text-left')
             );
 
-            // Tách các dòng theo \\ ngoài cặp ngoặc nhọn
             const rawLines = [];
             let curLine = '';
             let depth = 0;
@@ -2346,7 +2368,6 @@
                     rawLines.push(curLine);
                     curLine = '';
                     i++;
-                    // Bỏ qua khoảng cách tùy chọn như \\[4pt]
                     if (body[i + 1] === '[') {
                         const closeBracket = body.indexOf(']', i + 2);
                         if (closeBracket !== -1) i = closeBracket;
@@ -2357,7 +2378,6 @@
             }
             if (curLine.trim()) rawLines.push(curLine);
 
-            // Phân tích từng dòng kèm lệnh kẻ ngang (\hline, \cline{a-b})
             const parsedRows = [];
             let pendingTopFull = false;
             let pendingTopClines = [];
@@ -2383,7 +2403,6 @@
                     }
                 }
 
-                // Kiểm tra các lệnh \hline hoặc \cline nằm ở cuối bảng sau dòng cuối
                 let trailingFull = false;
                 let trailingClines = [];
                 s = s.replace(/\\hline/g, () => {
@@ -2416,7 +2435,6 @@
                 pendingTopClines = [];
             });
 
-            // Theo dõi các ô đã bị chiếm bởi \multirow từ hàng trên
             const occupied = [];
             const isOccupied = (r, c) => !!(occupied[r] && occupied[r][c]);
             const markOccupied = (r, c, rowspan, colspan) => {
@@ -2433,7 +2451,6 @@
                 const tdHtmlList = [];
 
                 rowObj.rawCells.forEach(rawCell => {
-                    // Nếu cột hiện tại đang bị \multirow từ hàng trên chiếm chỗ và ô LaTeX hiện tại chỉ là ô rỗng giữ chỗ (trước dấu &) thì bỏ qua để không đẩy lệch cột
                     if (isOccupied(rIdx, colCursor)) {
                         let placeholderCheck = rawCell.trim();
                         if (placeholderCheck.startsWith('\\multicolumn')) {
@@ -2457,7 +2474,6 @@
                     let rowspan = 1;
                     let customAlign = null;
 
-                    // Giải nén lặp để hỗ trợ cả \multicolumn{2}{|c|}{\multirow{2}{*}{...}} lẫn \multirow{2}{*}{\multicolumn{2}{|c|}{...}}
                     let unwrapped = true;
                     while (unwrapped) {
                         unwrapped = false;
@@ -2493,7 +2509,6 @@
                     const endCol = colCursor + colspan - 1;
                     markOccupied(rIdx, startCol, rowspan, colspan);
 
-                    // Xử lý kiểu đường viền trên (cline / hline)
                     const hasTopCline = rowObj.topClines.some(([cStart, cEnd]) => startCol >= cStart && endCol <= cEnd);
                     const hasBottomCline = rowObj.bottomClines.some(([cStart, cEnd]) => startCol >= cStart && endCol <= cEnd);
 
@@ -2521,14 +2536,12 @@
             if (!rawText) return '';
             let text = String(rawText);
 
-            // Chuyển môi trường align* / equation* / gather* sang chuẩn aligned / gathered của KaTeX
             text = text
                 .replace(/\\begin\{align\*?\}([\s\S]*?)\\end\{align\*?\}/g, '$$$$\\begin{aligned}$1\\end{aligned}$$$$')
                 .replace(/\\begin\{gather\*?\}([\s\S]*?)\\end\{gather\*?\}/g, '$$$$\\begin{gathered}$1\\end{gathered}$$$$')
                 .replace(/\\begin\{equation\*?\}([\s\S]*?)\\end\{equation\*?\}/g, '$$$$$1$$$$')
                 .replace(/\\begin\{eqnarray\*?\}([\s\S]*?)\\end\{eqnarray\*?\}/g, '$$$$\\begin{aligned}$1\\end{aligned}$$$$');
 
-            // Bảo vệ toàn bộ các khối công thức Toán khỏi việc thay thế định dạng văn bản
             const mathBlocks = [];
             const mathRegex = /(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$[^$\n]+?\$)/g;
             text = text.replace(mathRegex, (match) => {
@@ -2537,7 +2550,6 @@
                 return token;
             });
 
-            // Hỗ trợ môi trường danh sách LaTeX \begin{itemize} & \begin{enumerate} (bao gồm \item[label])
             text = text.replace(/\\begin\{(itemize|enumerate)\}([\s\S]*?)\\end\{\1\}/g, (_, envType, listBody) => {
                 const isEnum = envType === 'enumerate';
                 const parts = listBody.split(/\\item(?:\s*\[([^\]]*)\])?/);
@@ -2565,16 +2577,13 @@
                 return `<ul class="${listCls}">${itemsHtml}</ul>`;
             });
 
-            // Xử lý \item đứng lẻ nếu không có \begin{itemize} bao ngoài
             text = text.replace(/\\item\s*\[([^\]]*)\]\s*/g, '<div class="flex items-start gap-2 my-1"><span class="font-bold text-slate-900 shrink-0">$1</span><div>');
 
-            // Hỗ trợ bảng LaTeX nâng cao (\multicolumn, \multirow, \cline, \hline)
             text = text.replace(/\\begin\{center\}([\s\S]*?)\\end\{center\}/g, '<div class="my-3 overflow-x-auto flex justify-center">$1</div>');
             text = text.replace(/\\begin\{tabular\}\{([^}]*)\}([\s\S]*?)\\end\{tabular\}/g, (_, colSpec, body) => {
                 return parseLatexTabular(colSpec, body);
             });
 
-            // Định dạng văn bản & dấu ngoặc kép LaTeX cơ bản
             text = text
                 .replace(/``/g, '“')
                 .replace(/''/g, '”')
@@ -2587,7 +2596,6 @@
                 .replace(/(<\/ul>|<\/div>|<\/table>|@@MATH_\d+@@)\s*\n/g, '$1')
                 .replace(/\n/g, '<br>');
 
-            // Khôi phục công thức Toán
             text = text.replace(/@@MATH_(\d+)@@/g, (_, idx) => mathBlocks[Number(idx)] || '');
             return text;
         }
@@ -2648,7 +2656,6 @@
                 return { ...cat, validPresets };
             });
 
-            // Gom các đề chưa được gán vào mục lớn nào vào mục "Đề tổng hợp khác" để không bị sót đề
             const assignedIds = new Set();
             categoriesWithValidPresets.forEach(c => c.validPresets.forEach(p => assignedIds.add(String(p.id))));
             const unassignedPresets = presetExams.filter(p => !assignedIds.has(String(p.id)));
@@ -2928,6 +2935,11 @@
                         <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Nhập đáp số của bạn:</label>
                         <input type="text" value="${savedResp || ''}" oninput="updateShortAnswer('${q.id}', this.value)" placeholder="Ví dụ: 6 hoặc 4/3..." class="w-full rounded-xl border-2 border-slate-300 focus:border-indigo-600 px-4 py-2.5 text-base font-bold text-slate-900 outline-none">
                     </div>`;
+                } else if (q.type === 'SHORT_ANSWER_OPEN') {
+                    inputAreaHtml = `<div class="pt-1">
+                        <label class="block text-xs font-bold text-orange-700 uppercase mb-1.5">Nhập câu trả lời ngắn của bạn (Từ, cụm từ, công thức hoặc nhận định):</label>
+                        <textarea rows="2" oninput="updateShortAnswer('${q.id}', this.value)" placeholder="Nhập câu trả lời ngắn gọn của bạn tại đây..." class="w-full rounded-xl border-2 border-orange-200 focus:border-orange-500 p-3 text-sm font-medium text-slate-900 outline-none">${savedResp || ''}</textarea>
+                    </div>`;
                 } else if (q.type === 'ESSAY') {
                     inputAreaHtml = `<div class="pt-1">
                         <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Trình bày lời giải tự luận:</label>
@@ -3091,6 +3103,12 @@
                             <input type="number" step="any" id="quick-short-input-${q.id}" placeholder="Nhập số..." class="w-28 rounded border border-amber-300 bg-white px-2 py-0.5 text-xs font-bold text-slate-900 outline-none">
                             <button type="button" onclick="quickSetShortAnswer('${q.id}')" class="px-2.5 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">Lưu</button>
                         </div>`;
+                } else if (q.type === 'SHORT_ANSWER_OPEN') {
+                    const sampleAns = q.answer?.sampleAnswer || '';
+                    answerSummaryHtml = `<div class="space-y-1">
+                        <div class="text-orange-800 font-bold">Câu hỏi Trả lời ngắn mở (Giáo viên trực tiếp chấm điểm)</div>
+                        <div class="text-slate-800 font-normal"><strong>Đáp án tham khảo:</strong> ${sampleAns ? formatLatexText(sampleAns) : '<span class="italic text-slate-400">Chưa nhập đáp án tham khảo</span>'}</div>
+                    </div>`;
                 } else if (q.type === 'ESSAY') {
                     const rubric = q.answer?.rubric || [];
                     answerSummaryHtml = rubric.length > 0
@@ -3179,7 +3197,7 @@
             if (resp === undefined || resp === null) return false;
             if (q.type === 'MCQ') return resp !== '';
             if (q.type === 'TRUE_FALSE') return Object.keys(resp).length > 0;
-            if (q.type === 'SHORT_ANSWER' || q.type === 'ESSAY') return String(resp).trim() !== '';
+            if (q.type === 'SHORT_ANSWER' || q.type === 'SHORT_ANSWER_OPEN' || q.type === 'ESSAY') return String(resp).trim() !== '';
             return false;
         }
 
@@ -3292,22 +3310,27 @@
                     if (!isNaN(parsed) && q.answer?.value !== undefined && Math.abs(parsed - q.answer.value) <= tol) {
                         earnedRatio = 1;
                     }
-                } else if (q.type === 'ESSAY') {
+                } else if (q.type === 'SHORT_ANSWER_OPEN' || q.type === 'ESSAY') {
                     earnedRatio = 0;
                 }
 
                 totalScore += earnedRatio * maxScoreForQ;
 
-                if (earnedRatio < 0.99 && q.type !== 'ESSAY') {
+                if (earnedRatio < 0.99 && q.type !== 'ESSAY' && q.type !== 'SHORT_ANSWER_OPEN') {
                     addOrUpdateMistake(q);
                 }
+
+                const statusVal = (q.type === 'SHORT_ANSWER_OPEN' || q.type === 'ESSAY')
+                    ? 'PENDING_GRADE'
+                    : (earnedRatio >= 0.99 ? 'CORRECT' : (earnedRatio > 0 ? 'PARTIAL' : 'WRONG'));
 
                 return {
                     question: q,
                     userResponse: userResp ?? null,
                     earnedRatio,
                     maxScore: maxScoreForQ,
-                    status: earnedRatio >= 0.99 ? 'CORRECT' : (earnedRatio > 0 ? 'PARTIAL' : 'WRONG'),
+                    status: statusVal,
+                    isTeacherGraded: false,
                     checkedRubricIndices: []
                 };
             });
@@ -3345,7 +3368,7 @@
                 renderStudentResults();
             }
             if (syncResult.ok) {
-                showToast('✓ Bài làm & danh sách câu sai đã được lưu lên Database Supabase!', 'success');
+                showToast('✓ Bài làm đã được lưu lên Database Supabase!', 'success');
             } else if (getApiBaseUrl()) {
                 showToast(`Bài đã lưu trên máy nhưng chưa đẩy được lên Server (${syncResult.reason}).`, 'warning');
             }
@@ -3463,6 +3486,18 @@
                         <span class="px-3 py-1.5 rounded-xl bg-slate-100">Bạn nhập: <strong>${item.userResponse || '(Bỏ trống)'}</strong></span>
                         <span class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 font-semibold">Đáp số đúng: <strong>${q.answer?.value ?? ''}</strong></span>
                     </div>`;
+                } else if (q.type === 'SHORT_ANSWER_OPEN') {
+                    const sampleAns = q.answer?.sampleAnswer || '';
+                    detailHtml = `<div class="mt-3 space-y-2 text-sm">
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <div class="text-xs font-bold text-slate-500 uppercase mb-1">Câu trả lời của bạn:</div>
+                            <div class="whitespace-pre-line text-slate-900 font-medium">${item.userResponse ? formatLatexText(item.userResponse) : '<span class="italic text-slate-400">(Bỏ trống)</span>'}</div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-orange-50/80 border border-orange-200">
+                            <div class="text-xs font-bold text-orange-800 uppercase mb-1">Đáp án tham khảo:</div>
+                            <div class="text-slate-900">${sampleAns ? formatLatexText(sampleAns) : '<span class="italic text-slate-500">Giáo viên sẽ chấm trực tiếp câu này.</span>'}</div>
+                        </div>
+                    </div>`;
                 } else if (q.type === 'ESSAY') {
                     const rubric = q.answer?.rubric || [];
                     detailHtml = `<div class="mt-3 space-y-2.5 text-sm">
@@ -3483,11 +3518,16 @@
                     </div>`;
                 }
 
-                const badge = item.earnedRatio >= 0.99
-                    ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">Đúng hoàn toàn</span>'
-                    : (item.earnedRatio > 0
-                        ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-700">Đúng một phần</span>'
-                        : '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700">Chưa chính xác</span>');
+                let badge = '';
+                if (q.type === 'SHORT_ANSWER_OPEN' && !item.isTeacherGraded && item.earnedRatio === 0) {
+                    badge = '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-orange-100 text-orange-800">⏳ Chờ giáo viên chấm</span>';
+                } else if (item.earnedRatio >= 0.99) {
+                    badge = '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">Đúng hoàn toàn</span>';
+                } else if (item.earnedRatio > 0) {
+                    badge = '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-700">Đạt một phần điểm</span>';
+                } else {
+                    badge = '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700">Chưa chính xác</span>';
+                }
 
                 const card = document.createElement('div');
                 card.className = 'bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs';
@@ -3561,6 +3601,7 @@
                 if (rubric[idx]) newRatio += rubric[idx].ratio;
             });
             item.earnedRatio = Math.min(1, newRatio);
+            item.isTeacherGraded = true;
             item.status = item.earnedRatio >= 0.99 ? 'CORRECT' : (item.earnedRatio > 0 ? 'PARTIAL' : 'WRONG');
 
             const newTotal = sub.items.reduce((sum, it) => sum + (it.earnedRatio * it.maxScore), 0);
@@ -3570,6 +3611,45 @@
             pushSingleSubmissionToServer(sub);
             openAdminSubmissionDetail(subId);
             showToast('Đã cập nhật điểm tự luận cho học sinh!', 'success');
+        }
+
+        async function gradeOpenShortAnswerItem(subId, itemIdx, directRatio = null) {
+            const sub = allSubmissions.find(s => s.id === subId);
+            if (!sub) return;
+            const item = sub.items[itemIdx];
+            if (!item) return;
+
+            const maxPts = Number(item.maxScore) || 0;
+            let awardedPts = 0;
+
+            if (directRatio !== null) {
+                awardedPts = Number((directRatio * maxPts).toFixed(2));
+            } else {
+                const inputEl = document.getElementById(`admin-grade-open-${subId}-${itemIdx}`);
+                if (!inputEl) return;
+                const raw = parseFloat(String(inputEl.value).replace(',', '.'));
+                if (isNaN(raw) || raw < 0 || raw > maxPts + 0.001) {
+                    showToast(`Vui lòng nhập điểm hợp lệ từ 0 đến ${maxPts.toFixed(2)}!`, 'warning');
+                    return;
+                }
+                awardedPts = raw;
+            }
+
+            item.earnedRatio = maxPts > 0 ? Math.min(1, Math.max(0, awardedPts / maxPts)) : 0;
+            item.isTeacherGraded = true;
+            item.status = item.earnedRatio >= 0.99 ? 'CORRECT' : (item.earnedRatio > 0 ? 'PARTIAL' : 'WRONG');
+
+            const newTotal = sub.items.reduce((sum, it) => sum + (it.earnedRatio * it.maxScore), 0);
+            sub.totalScore = Number(newTotal.toFixed(2));
+
+            saveSubmissionsToStorage();
+            openAdminSubmissionDetail(subId);
+            const syncRes = await pushSingleSubmissionToServer(sub);
+            if (syncRes.ok) {
+                showToast(`✓ Đã chấm ${awardedPts.toFixed(2)}/${maxPts.toFixed(2)}đ và đồng bộ lên Database!`, 'success');
+            } else {
+                showToast(`Đã lưu điểm ${awardedPts.toFixed(2)}/${maxPts.toFixed(2)}đ trên máy.`, 'success');
+            }
         }
 
         // =========================================================================
@@ -3623,6 +3703,7 @@
                 if (q.type === 'MCQ') answerText = `Đáp án đúng: ${q.answer.correct} (${q.options?.[q.answer.correct] || ''})`;
                 else if (q.type === 'TRUE_FALSE') answerText = ['a', 'b', 'c', 'd'].map(s => `${s}) ${q.answer[s] ? 'Đúng' : 'Sai'}`).join(' • ');
                 else if (q.type === 'SHORT_ANSWER') answerText = `Đáp số chuẩn: ${q.answer.value}`;
+                else if (q.type === 'SHORT_ANSWER_OPEN') answerText = `Đáp án tham khảo: ${q.answer?.sampleAnswer || ''}`;
 
                 const card = document.createElement('div');
                 card.className = `bg-white rounded-2xl border ${m.isMastered ? 'border-emerald-200 bg-emerald-50/20' : 'border-rose-200'} p-5 sm:p-6 shadow-xs space-y-3`;
@@ -3998,6 +4079,7 @@
             document.getElementById('score-per-MCQ').value = '0.25';
             document.getElementById('score-per-TRUE_FALSE').value = '1.0';
             document.getElementById('score-per-SHORT_ANSWER').value = '0.5';
+            document.getElementById('score-per-SHORT_ANSWER_OPEN').value = '0.5';
             document.getElementById('score-per-ESSAY').value = '1.5';
             togglePresetScoringInputs();
         }
@@ -4031,11 +4113,12 @@
                 MCQ: parseFloat(document.getElementById('score-per-MCQ')?.value) || 0,
                 TRUE_FALSE: parseFloat(document.getElementById('score-per-TRUE_FALSE')?.value) || 0,
                 SHORT_ANSWER: parseFloat(document.getElementById('score-per-SHORT_ANSWER')?.value) || 0,
+                SHORT_ANSWER_OPEN: parseFloat(document.getElementById('score-per-SHORT_ANSWER_OPEN')?.value) || 0,
                 ESSAY: parseFloat(document.getElementById('score-per-ESSAY')?.value) || 0
             };
 
             let totalPts = 0;
-            const counts = { MCQ: 0, TRUE_FALSE: 0, SHORT_ANSWER: 0, ESSAY: 0 };
+            const counts = { MCQ: 0, TRUE_FALSE: 0, SHORT_ANSWER: 0, SHORT_ANSWER_OPEN: 0, ESSAY: 0 };
             builderSelectedQuestionIds.forEach(qId => {
                 const q = questionsBank.find(item => item.id === qId);
                 if (q) {
@@ -4045,7 +4128,7 @@
             });
 
             summaryEl.innerHTML = `Tổng điểm dự kiến của đề: <strong class="text-indigo-700 text-sm">${totalPts.toFixed(2)} điểm</strong> ` +
-                `(TN: ${counts.MCQ}×${pts.MCQ}đ | Đ/S: ${counts.TRUE_FALSE}×${pts.TRUE_FALSE}đ | TL ngắn: ${counts.SHORT_ANSWER}×${pts.SHORT_ANSWER}đ | Tự luận: ${counts.ESSAY}×${pts.ESSAY}đ)`;
+                `(TN: ${counts.MCQ}×${pts.MCQ}đ | Đ/S: ${counts.TRUE_FALSE}×${pts.TRUE_FALSE}đ | TL số: ${counts.SHORT_ANSWER}×${pts.SHORT_ANSWER}đ | TL mở: ${counts.SHORT_ANSWER_OPEN}×${pts.SHORT_ANSWER_OPEN}đ | Tự luận: ${counts.ESSAY}×${pts.ESSAY}đ)`;
         }
 
         function editPresetExam(presetId) {
@@ -4072,6 +4155,7 @@
                 document.getElementById('score-per-MCQ').value = cfg.pointsByType.MCQ ?? 0.25;
                 document.getElementById('score-per-TRUE_FALSE').value = cfg.pointsByType.TRUE_FALSE ?? 1.0;
                 document.getElementById('score-per-SHORT_ANSWER').value = cfg.pointsByType.SHORT_ANSWER ?? 0.5;
+                document.getElementById('score-per-SHORT_ANSWER_OPEN').value = cfg.pointsByType.SHORT_ANSWER_OPEN ?? 0.5;
                 document.getElementById('score-per-ESSAY').value = cfg.pointsByType.ESSAY ?? 1.5;
             }
 
@@ -4182,6 +4266,7 @@
                         MCQ: parseFloat(document.getElementById('score-per-MCQ').value) || 0,
                         TRUE_FALSE: parseFloat(document.getElementById('score-per-TRUE_FALSE').value) || 0,
                         SHORT_ANSWER: parseFloat(document.getElementById('score-per-SHORT_ANSWER').value) || 0,
+                        SHORT_ANSWER_OPEN: parseFloat(document.getElementById('score-per-SHORT_ANSWER_OPEN').value) || 0,
                         ESSAY: parseFloat(document.getElementById('score-per-ESSAY').value) || 0
                     }
                 }
@@ -4540,6 +4625,16 @@
                         </div>
                     </div>
                 `;
+            } else if (type === 'SHORT_ANSWER_OPEN') {
+                container.innerHTML = `
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <label class="block text-xs font-bold text-orange-800 uppercase">Đáp án tham khảo (Hỗ trợ chữ & LaTeX):</label>
+                            <span class="text-[11px] font-semibold text-orange-700 bg-orange-100 px-2 py-0.5 rounded">GV trực tiếp chấm</span>
+                        </div>
+                        <textarea id="short-open-sample" rows="2" oninput="updateLivePreview()" placeholder="Nhập đáp án mẫu/gợi ý để học sinh tham khảo sau khi nộp bài và giáo viên đối chiếu chấm điểm..." class="w-full rounded-lg border border-orange-200 bg-white px-3 py-2 text-xs font-mono outline-none focus:border-orange-500"></textarea>
+                    </div>
+                `;
             } else if (type === 'ESSAY') {
                 container.innerHTML = `
                     <div class="text-xs font-bold text-slate-700 uppercase mb-1">Biểu điểm tự luận (Rubric tự động chia 100%):</div>
@@ -4588,6 +4683,9 @@
             } else if (type === 'SHORT_ANSWER') {
                 const val = document.getElementById('short-val')?.value || '...';
                 previewHtml += `<div class="pt-2 text-xs font-bold text-emerald-700">Đáp số chuẩn: ${val}</div>`;
+            } else if (type === 'SHORT_ANSWER_OPEN') {
+                const sample = document.getElementById('short-open-sample')?.value.trim() || '';
+                previewHtml += `<div class="pt-2 text-xs text-orange-800 bg-orange-50/70 p-2.5 rounded-lg border border-orange-200"><strong>Đáp án tham khảo (GV chấm):</strong> ${sample ? formatLatexText(sample) : '...'}</div>`;
             }
 
             if (explanation || currentExplanationImage) {
@@ -4668,6 +4766,9 @@
                 const tolInput = document.getElementById('short-tol');
                 if (valInput) valInput.value = q.answer?.value ?? '';
                 if (tolInput) tolInput.value = q.answer?.tolerance ?? 0.02;
+            } else if (q.type === 'SHORT_ANSWER_OPEN') {
+                const sampleInput = document.getElementById('short-open-sample');
+                if (sampleInput) sampleInput.value = q.answer?.sampleAnswer || '';
             } else if (q.type === 'ESSAY') {
                 const rubric = q.answer?.rubric || [];
                 [0, 1, 2].forEach(idx => {
@@ -4738,6 +4839,9 @@
                     return;
                 }
                 questionPayload.answer = { value: val, tolerance: tol };
+            } else if (type === 'SHORT_ANSWER_OPEN') {
+                const sampleAns = document.getElementById('short-open-sample')?.value.trim() || '';
+                questionPayload.answer = { sampleAnswer: sampleAns };
             } else if (type === 'ESSAY') {
                 const s1 = document.getElementById('essay-step-1').value.trim() || 'Lập luận đúng hướng';
                 const s2 = document.getElementById('essay-step-2').value.trim() || 'Tính toán chính xác';
@@ -5064,32 +5168,36 @@
                 return;
             }
 
-            listContainer.innerHTML = filtered.map(sub => `
-                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-indigo-300 transition">
-                    <div class="space-y-1">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span class="font-extrabold text-slate-900 text-base">${sub.studentName}</span>
-                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">${sub.examTitle}</span>
-                            ${sub.syncedToServer
-                                ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700">✓ Supabase</span>'
-                                : '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700">Local</span>'}
+            listContainer.innerHTML = filtered.map(sub => {
+                const pendingCount = (sub.items || []).filter(it => (it.question?.type === 'SHORT_ANSWER_OPEN' || it.question?.type === 'ESSAY') && !it.isTeacherGraded).length;
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-indigo-300 transition">
+                        <div class="space-y-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="font-extrabold text-slate-900 text-base">${sub.studentName}</span>
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">${sub.examTitle}</span>
+                                ${pendingCount > 0 ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-100 text-orange-800">⏳ Cần chấm ${pendingCount} câu</span>` : ''}
+                                ${sub.syncedToServer
+                                    ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700">✓ Supabase</span>'
+                                    : '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700">Local</span>'}
+                            </div>
+                            <div class="text-xs text-slate-500 flex flex-wrap items-center gap-4">
+                                <span>Thời điểm nộp: <strong>${sub.submittedAt}</strong></span>
+                                <span>Thời gian làm bài: <strong>${formatDuration(sub.timeTakenSeconds)}</strong></span>
+                            </div>
                         </div>
-                        <div class="text-xs text-slate-500 flex flex-wrap items-center gap-4">
-                            <span>Thời điểm nộp: <strong>${sub.submittedAt}</strong></span>
-                            <span>Thời gian làm bài: <strong>${formatDuration(sub.timeTakenSeconds)}</strong></span>
+                        <div class="flex items-center gap-4 shrink-0">
+                            <div class="text-right">
+                                <div class="text-[11px] uppercase font-bold text-slate-400">Điểm số</div>
+                                <div class="text-2xl font-black text-indigo-600">${Number(sub.totalScore).toFixed(2)}</div>
+                            </div>
+                            <button onclick="openAdminSubmissionDetail('${sub.id}')" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+                                Xem chi tiết & Chấm bài
+                            </button>
                         </div>
                     </div>
-                    <div class="flex items-center gap-4 shrink-0">
-                        <div class="text-right">
-                            <div class="text-[11px] uppercase font-bold text-slate-400">Điểm số</div>
-                            <div class="text-2xl font-black text-indigo-600">${Number(sub.totalScore).toFixed(2)}</div>
-                        </div>
-                        <button onclick="openAdminSubmissionDetail('${sub.id}')" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
-                            Xem chi tiết & Chấm bài
-                        </button>
-                    </div>
-                </div>
-            `).join('');
+                `;
+            }).join('');
         }
 
         function openAdminSubmissionDetail(subId) {
@@ -5146,6 +5254,35 @@
                         <span class="px-3 py-1 rounded-lg bg-slate-100">Học sinh nhập: <strong>${item.userResponse || '(Bỏ trống)'}</strong></span>
                         <span class="px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700">Đáp số chuẩn: <strong>${q.answer.value}</strong></span>
                     </div>`;
+                } else if (q.type === 'SHORT_ANSWER_OPEN') {
+                    const sampleAns = q.answer?.sampleAnswer || '';
+                    const currentAwarded = Number((item.earnedRatio * item.maxScore).toFixed(2));
+                    answerDetail = `<div class="mt-3 space-y-2.5 text-sm">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="text-xs font-bold text-slate-500 uppercase mb-1">Câu trả lời của học sinh:</div>
+                                <div class="whitespace-pre-line text-slate-900 font-semibold">${item.userResponse ? formatLatexText(item.userResponse) : '<span class="italic text-slate-400">(Bỏ trống)</span>'}</div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-orange-50/70 border border-orange-200">
+                                <div class="text-xs font-bold text-orange-800 uppercase mb-1">Đáp án tham khảo:</div>
+                                <div class="text-slate-900">${sampleAns ? formatLatexText(sampleAns) : '<span class="italic text-slate-400">(Không có đáp án tham khảo)</span>'}</div>
+                            </div>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-indigo-50/80 border border-indigo-200 flex flex-wrap items-center justify-between gap-3">
+                            <div class="text-xs font-bold text-indigo-900">
+                                Giáo viên cho điểm câu này (Tối đa ${Number(item.maxScore).toFixed(2)}đ):
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" onclick="gradeOpenShortAnswerItem('${sub.id}', ${idx}, 0)" class="px-2.5 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold transition">0đ (Sai)</button>
+                                <button type="button" onclick="gradeOpenShortAnswerItem('${sub.id}', ${idx}, 0.5)" class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition">50% (${(item.maxScore * 0.5).toFixed(2)}đ)</button>
+                                <button type="button" onclick="gradeOpenShortAnswerItem('${sub.id}', ${idx}, 1)" class="px-2.5 py-1.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-xs font-bold transition">100% (${Number(item.maxScore).toFixed(2)}đ)</button>
+                                <div class="flex items-center gap-1.5 pl-1">
+                                    <input type="number" step="0.05" min="0" max="${item.maxScore}" id="admin-grade-open-${sub.id}-${idx}" value="${currentAwarded}" class="w-20 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-xs font-extrabold text-slate-900 outline-none">
+                                    <button type="button" onclick="gradeOpenShortAnswerItem('${sub.id}', ${idx}, null)" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition">Lưu điểm</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
                 } else if (q.type === 'ESSAY') {
                     const rubricList = q.answer?.rubric || [];
                     answerDetail = `<div class="mt-3 space-y-2 text-sm">
@@ -5166,11 +5303,16 @@
                     </div>`;
                 }
 
-                const statusBadge = item.earnedRatio >= 0.99
-                    ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">Đúng hoàn toàn</span>'
-                    : (item.earnedRatio > 0
-                        ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-700">Đúng một phần</span>'
-                        : '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700">Sai / Chưa làm</span>');
+                let statusBadge = '';
+                if (q.type === 'SHORT_ANSWER_OPEN' && !item.isTeacherGraded && item.earnedRatio === 0) {
+                    statusBadge = '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-orange-100 text-orange-800">⏳ Chờ GV chấm</span>';
+                } else if (item.earnedRatio >= 0.99) {
+                    statusBadge = '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">Đúng hoàn toàn</span>';
+                } else if (item.earnedRatio > 0) {
+                    statusBadge = '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-700">Đúng một phần</span>';
+                } else {
+                    statusBadge = '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700">Sai / Chưa làm</span>';
+                }
 
                 const card = document.createElement('div');
                 card.className = 'bg-white rounded-2xl border border-slate-200 p-5 shadow-xs';
@@ -5211,7 +5353,8 @@
             const map = {
                 MCQ: { label: 'Trắc nghiệm 4 PA', cls: 'bg-sky-50 text-sky-700 border-sky-200' },
                 TRUE_FALSE: { label: 'Đúng / Sai', cls: 'bg-purple-50 text-purple-700 border-purple-200' },
-                SHORT_ANSWER: { label: 'Trả lời ngắn', cls: 'bg-amber-50 text-amber-700 border-amber-200' },
+                SHORT_ANSWER: { label: 'TL ngắn (Điền số)', cls: 'bg-amber-50 text-amber-700 border-amber-200' },
+                SHORT_ANSWER_OPEN: { label: 'TL ngắn (GV chấm)', cls: 'bg-orange-50 text-orange-700 border-orange-200' },
                 ESSAY: { label: 'Tự luận', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' }
             };
             const item = map[type] || { label: type, cls: 'bg-slate-100 text-slate-700 border-slate-200' };
