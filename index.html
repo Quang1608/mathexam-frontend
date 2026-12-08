@@ -6,7 +6,7 @@
     <title>mèo luyện thi</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- KaTeX CSS & JS để render công thức Toán học siêu nhanh -->
+    <!-- KaTeX CSS & JS để render công thức Toán - Lý - Hóa siêu nhanh -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
     <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
@@ -74,23 +74,22 @@
                         <div class="w-10 h-10 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center font-extrabold text-xl">∑</div>
                         <div>
                             <div class="font-extrabold text-lg tracking-tight">mèo luyện thi</div>
-                            <div class="text-xs text-indigo-200">meow meow</div>
+                            <div class="text-xs text-indigo-200">Hệ thống Luyện thi Đa môn Trực tuyến</div>
                         </div>
                     </div>
                     <h2 class="text-xl font-bold leading-snug mb-3">App luyện thi trực tuyến</h2>
                     <p class="text-xs text-indigo-100 leading-relaxed mb-6">
                         Luyện đề nhanh chóng và dễ dàng với hệ thống đề thi đa dạng, phòng thi mô phỏng giống như thi thật. Nhận kết quả thi ngay sau khi thí sinh làm bài xong.
-                    </p>
                 </div>
 
                 <div class="space-y-2.5 pt-4 border-t border-white/15 text-xs text-indigo-100">
                     <div class="flex items-center gap-2">
                         <span class="w-5 h-5 rounded-full bg-white/15 flex items-center justify-center text-[11px] font-bold">✓</span>
-                        <span>Giáo viên: Quản lý ngân hàng đề & chấm bài</span>
+                        <span>Giáo viên: Quản lý môn học, ngân hàng đề & chấm bài</span>
                     </div>
                     <div class="flex items-center gap-2">
                         <span class="w-5 h-5 rounded-full bg-white/15 flex items-center justify-center text-[11px] font-bold">✓</span>
-                        <span>Học sinh: Thi thử tính giờ & ôn tập câu sai</span>
+                        <span>Học sinh: Thi thử theo từng môn & ôn tập câu sai</span>
                     </div>
                 </div>
             </div>
@@ -193,7 +192,7 @@
                     </button>
                     <button onclick="switchTab('bank')" id="nav-bank" class="nav-btn admin-nav hidden flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold transition whitespace-nowrap text-slate-600 hover:bg-slate-100">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
-                        2. Tạo đề & Ngân hàng câu hỏi
+                        2. Môn học, Tạo đề & Ngân hàng
                     </button>
                 </nav>
 
@@ -219,18 +218,18 @@
         <!-- PHÂN HỆ 1: PHÒNG LUYỆN THI (EXAM ROOM)                                -->
         <!-- ===================================================================== -->
         <section id="tab-exam" class="tab-content block">
-            <div id="exam-setup-screen" class="max-w-3xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 mt-4">
+            <div id="exam-setup-screen" class="max-w-4xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 mt-4">
                 <div class="text-center mb-6">
-                    <span class="inline-block px-3 py-1 rounded-full bg-indigo-50 text-indigo-600 text-xs font-bold uppercase tracking-wider mb-2">Hệ thống thi thử trực tuyến</span>
-                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Phòng Luyện Thi Toán Học</h1>
-                    <p class="text-slate-500 text-sm mt-2">Lựa chọn làm đề thi được thiết kế sẵn theo cấu trúc chuẩn hoặc tự tạo đề luyện tập ngẫu nhiên.</p>
+                    <span class="inline-block px-3 py-1 rounded-full bg-indigo-50 text-indigo-600 text-xs font-bold uppercase tracking-wider mb-2">Hệ thống thi thử trực tuyến đa môn</span>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Phòng Luyện Thi Trực Tuyến</h1>
+                    <p class="text-slate-500 text-sm mt-2">Chọn môn học / mục lớn để làm đề thiết kế sẵn theo cấu trúc chuẩn hoặc tự tạo đề luyện tập ngẫu nhiên.</p>
                 </div>
 
                 <!-- Bộ chuyển đổi 2 chế độ thi -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-1.5 bg-slate-100 rounded-2xl mb-6">
                     <button type="button" id="mode-btn-preset" onclick="switchExamSetupMode('preset')" class="py-3 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 bg-white text-indigo-700 shadow-sm">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                        Chế độ 1: Đề thiết kế sẵn
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                        Chế độ 1: Đề thiết kế sẵn theo Môn
                     </button>
                     <button type="button" id="mode-btn-random" onclick="switchExamSetupMode('random')" class="py-3 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
@@ -238,24 +237,42 @@
                     </button>
                 </div>
 
-                <!-- PANEL CHẾ ĐỘ 1: ĐỀ THIẾT KẾ SẴN -->
+                <!-- PANEL CHẾ ĐỘ 1: ĐỀ THIẾT KẾ SẴN THEO MỤC LỚN / MÔN HỌC -->
                 <div id="setup-panel-preset" class="space-y-5">
-                    <div class="flex items-center justify-between">
-                        <label class="block text-sm font-bold text-slate-800">Chọn đề thi mẫu / đề đã thiết kế:</label>
-                        <span class="text-xs text-slate-400">Đề do Quản trị viên thiết lập</span>
+                    <!-- VIEW A: DANH SÁCH CÁC MỤC LỚN (MÔN HỌC) -->
+                    <div id="preset-categories-grid-view" class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <label class="block text-sm font-bold text-slate-800">Chọn Môn học / Mục lớn để xem bộ đề:</label>
+                            <span class="text-xs text-slate-400">Bấm vào thẻ môn học để mở danh sách đề</span>
+                        </div>
+                        <div id="preset-categories-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
                     </div>
 
-                    <div id="preset-exams-radio-list" class="space-y-3"></div>
+                    <!-- VIEW B: DANH SÁCH ĐỀ TRONG MỤC LỚN ĐÃ CHỌN -->
+                    <div id="preset-category-exams-view" class="hidden space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                            <button type="button" onclick="backToPresetCategories()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                                Quay lại chọn Môn / Mục lớn
+                            </button>
+                            <div class="text-right">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Mục đang chọn</span>
+                                <h3 id="selected-category-banner-title" class="text-base font-extrabold text-slate-900">Toán học</h3>
+                            </div>
+                        </div>
 
-                    <div class="bg-indigo-50/70 border border-indigo-100 rounded-xl p-4 text-xs text-indigo-900 space-y-1">
-                        <div class="font-bold">Đặc điểm chế độ Đề thiết kế sẵn:</div>
-                        <p>Danh sách câu hỏi, thứ tự sắp xếp, phổ điểm và thời gian làm bài được giữ nguyên cố định theo đúng cấu trúc đề gốc.</p>
+                        <div id="preset-exams-radio-list" class="space-y-3"></div>
+
+                        <div class="bg-indigo-50/70 border border-indigo-100 rounded-xl p-4 text-xs text-indigo-900 space-y-1">
+                            <div class="font-bold">Đặc điểm chế độ Đề thiết kế sẵn:</div>
+                            <p>Danh sách câu hỏi, thứ tự sắp xếp, phổ điểm và thời gian làm bài được giữ nguyên cố định theo đúng cấu trúc đề gốc.</p>
+                        </div>
+
+                        <button onclick="startPresetExam()" class="w-full py-3.5 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            Vào thi đề đã chọn
+                        </button>
                     </div>
-
-                    <button onclick="startPresetExam()" class="w-full py-3.5 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        Vào thi đề đã chọn
-                    </button>
                 </div>
 
                 <!-- PANEL CHẾ ĐỘ 2: SINH ĐỀ NGẪU NHIÊN -->
@@ -315,13 +332,22 @@
                         </div>
                     </div>
 
-                    <div>
-                        <label class="block text-sm font-semibold text-slate-700 mb-2">Số lượng câu hỏi bốc ngẫu nhiên:</label>
-                        <select id="exam-question-count" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
-                            <option value="6">6 câu hỏi (Đầy đủ cả 4 dạng bài)</option>
-                            <option value="8" selected>8 câu hỏi (Khuyên dùng - Cân đối 4 dạng)</option>
-                            <option value="10">Toàn bộ ngân hàng hiện có (10+ câu)</option>
-                        </select>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">Lọc theo Chuyên đề / Môn:</label>
+                            <select id="random-exam-topic-filter" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                                <option value="all">Tất cả chuyên đề trong ngân hàng</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">Số lượng câu hỏi bốc ngẫu nhiên:</label>
+                            <select id="exam-question-count" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                                <option value="6">6 câu hỏi</option>
+                                <option value="8" selected>8 câu hỏi (Khuyên dùng)</option>
+                                <option value="15">15 câu hỏi</option>
+                                <option value="30">Toàn bộ ngân hàng hiện có (tối đa 30 câu)</option>
+                            </select>
+                        </div>
                     </div>
 
                     <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-800 space-y-1.5">
@@ -503,23 +529,42 @@
         </section>
 
         <!-- ===================================================================== -->
-        <!-- PHÂN HỆ 4: NGÂN HÀNG CÂU HỎI & QUẢN LÝ ĐỀ CỐ ĐỊNH (BANK & PRESETS)    -->
+        <!-- PHÂN HỆ 4: MỤC LỚN (MÔN HỌC), ĐỀ THIẾT KẾ SẴN & NGÂN HÀNG CÂU HỎI    -->
         <!-- ===================================================================== -->
         <section id="tab-bank" class="tab-content hidden space-y-6">
             <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4 no-print">
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
-                        <h2 class="text-xl font-extrabold text-slate-900">Ngân Hàng Câu Hỏi & Thiết Kế Đề Cố Định</h2>
-                        <p class="text-sm text-slate-500 mt-1">Quản lý kho câu hỏi Toán học KaTeX, tạo/sửa các đề thi thiết kế sẵn, thiết lập phổ điểm và xuất bản in A4/PDF.</p>
+                        <h2 class="text-xl font-extrabold text-slate-900">Quản Lý Môn Học, Đề Thi & Ngân Hàng Câu Hỏi</h2>
+                        <p class="text-sm text-slate-500 mt-1">Phân chia đề thi vào các Mục lớn (Môn học) kèm ảnh bìa, thiết kế đề cố định và quản lý kho câu hỏi LaTeX.</p>
                     </div>
-                    <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-xl self-start">
-                        <button id="subtab-btn-questions" onclick="switchBankSubTab('questions')" class="px-4 py-2 rounded-lg text-sm font-bold transition bg-white text-indigo-700 shadow-sm">
-                            Ngân hàng câu hỏi (<span id="bank-q-count">0</span>)
+                    <div class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl self-start">
+                        <button id="subtab-btn-categories" onclick="switchBankSubTab('categories')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900">
+                            Mục lớn / Môn (<span id="bank-cat-count">0</span>)
                         </button>
-                        <button id="subtab-btn-presets" onclick="switchBankSubTab('presets')" class="px-4 py-2 rounded-lg text-sm font-bold transition text-slate-600 hover:text-slate-900">
+                        <button id="subtab-btn-presets" onclick="switchBankSubTab('presets')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900">
                             Đề thiết kế sẵn (<span id="bank-preset-count">0</span>)
                         </button>
+                        <button id="subtab-btn-questions" onclick="switchBankSubTab('questions')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-white text-indigo-700 shadow-sm">
+                            Ngân hàng câu hỏi (<span id="bank-q-count">0</span>)
+                        </button>
                     </div>
+                </div>
+
+                <!-- Thanh công cụ cho Sub-tab Mục lớn / Môn học -->
+                <div id="bank-toolbar-categories" class="hidden pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2.5">
+                    <button onclick="toggleCreateCategoryForm()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition flex items-center gap-1.5 shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                        Tạo Mục lớn / Môn học mới
+                    </button>
+                    <button onclick="syncCategoriesFromServer(true)" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-semibold transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                        Tải Mục lớn từ Server
+                    </button>
+                    <button onclick="pushLocalDataToSupabase()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition flex items-center gap-1.5 shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                        Đẩy toàn bộ lên Supabase
+                    </button>
                 </div>
 
                 <!-- Thanh công cụ cho Sub-tab Ngân hàng câu hỏi -->
@@ -579,6 +624,61 @@
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
                         Đẩy đề mẫu lên Supabase
                     </button>
+                </div>
+            </div>
+
+            <!-- FORM TẠO / CHỈNH SỬA MỤC LỚN / MÔN HỌC (ẨN/HIỆN) -->
+            <div id="create-category-panel" class="hidden bg-white rounded-2xl border-2 border-indigo-200 p-6 shadow-md no-print">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+                    <div>
+                        <h3 id="category-form-title" class="text-lg font-bold text-slate-900">Tạo Mục Lớn / Môn Học Mới</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Thiết lập tên môn học, ảnh đại diện và chọn các đề thiết kế sẵn thuộc mục lớn này.</p>
+                    </div>
+                    <button onclick="toggleCreateCategoryForm()" class="text-slate-400 hover:text-slate-600">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-6 space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Tên Mục lớn / Môn học *</label>
+                            <input type="text" id="new-cat-title" placeholder="Ví dụ: Toán học, Vật lý, Hóa học, Tiếng Anh..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-bold outline-none focus:border-indigo-500">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Mô tả ngắn</label>
+                            <input type="text" id="new-cat-desc" placeholder="Ví dụ: Tuyển tập đề thi thử THPT Quốc Gia & kiểm tra định kỳ..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-indigo-500">
+                        </div>
+
+                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <label class="text-xs font-bold text-slate-700 uppercase">Ảnh bìa Mục lớn / Môn học</label>
+                                <button type="button" id="clear-cat-image-btn" onclick="clearCategoryImage()" class="hidden text-xs font-semibold text-rose-600 hover:underline">Xóa ảnh</button>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <label class="cursor-pointer flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-dashed border-indigo-300 bg-white hover:bg-indigo-50/60 text-xs font-semibold text-indigo-700 transition">
+                                    <span>+ Tải ảnh từ máy</span>
+                                    <input type="file" id="new-cat-image-file" accept="image/*" onchange="handleCategoryImageUpload(event)" class="hidden">
+                                </label>
+                                <input type="url" id="new-cat-image-url" oninput="handleCategoryImageUrlInput(this.value)" placeholder="Hoặc dán URL ảnh bìa..." class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white outline-none focus:border-indigo-500">
+                            </div>
+                            <div id="cat-image-preview-box" class="pt-1"></div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-6 border border-slate-200 rounded-xl p-4 bg-slate-50 flex flex-col max-h-[380px]">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span class="text-xs font-bold text-slate-700 uppercase">Chọn các đề thiết kế sẵn đưa vào mục này:</span>
+                            <span class="text-xs font-bold text-indigo-600">Đã chọn: <span id="cat-selected-presets-count">0</span> đề</span>
+                        </div>
+                        <div id="cat-builder-presets-list" class="space-y-2 overflow-y-auto flex-1 pr-1"></div>
+                    </div>
+                </div>
+
+                <div class="mt-5 pt-4 border-t border-slate-100 flex justify-end gap-2.5">
+                    <button onclick="toggleCreateCategoryForm()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">Hủy</button>
+                    <button id="category-form-submit-btn" onclick="saveNewCategory()" class="px-5 py-2 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm">Lưu Mục lớn</button>
                 </div>
             </div>
 
@@ -686,7 +786,7 @@
             <!-- Form Thêm / Chỉnh sửa Câu Hỏi (Ẩn/Hiện) -->
             <div id="add-question-panel" class="hidden bg-white rounded-2xl border-2 border-indigo-200 p-6 shadow-md no-print">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
-                    <h3 id="question-form-title" class="text-lg font-bold text-slate-900">Soạn Thảo Câu Hỏi Toán Học Mới</h3>
+                    <h3 id="question-form-title" class="text-lg font-bold text-slate-900">Soạn Thảo Câu Hỏi Mới</h3>
                     <button onclick="toggleAddQuestionForm()" class="text-slate-400 hover:text-slate-600">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                     </button>
@@ -706,8 +806,8 @@
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Chuyên đề Toán</label>
-                                <input type="text" id="new-q-topic" placeholder="VD: Giải tích, Hình học..." value="Giải tích" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500">
+                                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Môn / Chuyên đề</label>
+                                <input type="text" id="new-q-topic" placeholder="VD: Toán - Giải tích, Vật lý, Hóa học..." value="Toán - Giải tích" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500">
                             </div>
                         </div>
 
@@ -772,13 +872,13 @@
                     <div class="bg-slate-50 rounded-xl border border-slate-200 p-5 flex flex-col">
                         <div class="text-xs font-bold text-indigo-600 uppercase tracking-wider mb-3 flex items-center gap-1.5">
                             <span class="w-2 h-2 rounded-full bg-indigo-600 animate-ping"></span>
-                            Xem trước hiển thị Toán học (Live Preview)
+                            Xem trước hiển thị (Live Preview)
                         </div>
                         <div id="live-preview-box" class="flex-1 bg-white rounded-xl border border-slate-200 p-4 text-sm text-slate-800 space-y-3 overflow-y-auto">
-                            <p class="text-slate-400 italic">Nội dung câu hỏi và công thức LaTeX sẽ hiển thị sắc nét tại đây khi bạn gõ...</p>
+                            <p class="text-slate-400 italic">Nội dung câu hỏi, bảng biểu và công thức LaTeX sẽ hiển thị sắc nét tại đây khi bạn gõ...</p>
                         </div>
                         <div class="mt-3 text-[11px] text-slate-500">
-                            <strong>Mẹo gõ LaTeX:</strong> Phân số: <code>\frac{a}{b}</code> | Căn: <code>\sqrt{x}</code> | Tích phân: <code>\int_a^b f(x)dx</code> | Bảng/Hệ: <code>\begin{align*}...\end{align*}</code>
+                            <strong>Mẹo gõ LaTeX:</strong> Phân số: <code>\frac{a}{b}</code> | Bảng gộp ô: <code>\multicolumn{2}{|c|}{...}</code>, <code>\multirow{2}{*}{...}</code>, <code>\cline{2-5}</code>
                         </div>
                     </div>
                 </div>
@@ -789,10 +889,10 @@
                 <div class="flex justify-between items-start text-sm">
                     <div>
                         <p class="font-bold uppercase">SỞ GIÁO DỤC VÀ ĐÀO TẠO</p>
-                        <p class="font-bold">TRƯỜNG THPT CHUYÊN TOÁN HỌC</p>
+                        <p class="font-bold">TRƯỜNG THPT CHUYÊN</p>
                     </div>
                     <div class="text-center">
-                        <p id="print-exam-title" class="font-bold uppercase">ĐỀ KIỂM TRA ĐỊNH KỲ MÔN TOÁN</p>
+                        <p id="print-exam-title" class="font-bold uppercase">ĐỀ KIỂM TRA ĐỊNH KỲ</p>
                         <p id="print-exam-subtitle" class="italic">Thời gian làm bài: 45 phút (Không kể thời gian phát đề)</p>
                     </div>
                 </div>
@@ -801,6 +901,9 @@
                     <span>Số báo danh: ........................</span>
                 </div>
             </div>
+
+            <!-- Danh sách các Mục lớn / Môn học (Quản trị) -->
+            <div id="categories-manage-list" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 no-print"></div>
 
             <!-- Danh sách câu hỏi trong ngân hàng -->
             <div id="bank-questions-list" class="space-y-4 print-container"></div>
@@ -927,7 +1030,7 @@
             {
                 id: 'q_default_1',
                 type: 'MCQ',
-                topic: 'Giải tích',
+                topic: 'Toán - Giải tích',
                 content: 'Cho hàm số $y = f(x)$ có đạo hàm $f\'(x) = x(x - 1)(x + 2)^2$ với mọi $x \\in \\mathbb{R}$. Số điểm cực trị của hàm số đã cho là:',
                 image: null,
                 options: { A: '$1$', B: '$2$', C: '$3$', D: '$4$' },
@@ -939,7 +1042,7 @@
             {
                 id: 'q_default_2',
                 type: 'MCQ',
-                topic: 'Nguyên hàm - Tích phân',
+                topic: 'Toán - Nguyên hàm & Tích phân',
                 content: 'Tính tích phân $I = \\int_{0}^{1} (3x^2 + 2x - 1)\\,dx$.',
                 image: null,
                 options: { A: '$I = 1$', B: '$I = 2$', C: '$I = 0$', D: '$I = 3$' },
@@ -951,7 +1054,7 @@
             {
                 id: 'q_default_3',
                 type: 'TRUE_FALSE',
-                topic: 'Hàm số & Đồ thị',
+                topic: 'Toán - Hàm số & Đồ thị',
                 content: 'Cho hàm số $y = \\frac{2x - 1}{x - 1}$ có đồ thị $(C)$. Xét tính đúng sai của các mệnh đề sau:',
                 image: null,
                 options: {
@@ -968,7 +1071,7 @@
             {
                 id: 'q_default_4',
                 type: 'SHORT_ANSWER',
-                topic: 'Hình học không gian Oxyz',
+                topic: 'Toán - Hình học Oxyz',
                 content: 'Trong không gian $Oxyz$, cho hai điểm $A(1; 2; -1)$ và $B(3; -2; 3)$. Tính độ dài đoạn thẳng $AB$ (làm tròn đến hàng phần trăm).',
                 image: null,
                 options: null,
@@ -980,7 +1083,7 @@
             {
                 id: 'q_default_5',
                 type: 'ESSAY',
-                topic: 'Phương trình mũ - Logarit',
+                topic: 'Toán - Mũ & Logarit',
                 content: 'Giải phương trình: $\\log_2(x - 1) + \\log_2(x + 1) = 3$.',
                 image: null,
                 options: null,
@@ -1009,6 +1112,33 @@
             }
         ];
 
+        function createSvgBannerDataUri(label, subLabel, color1, color2) {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300" viewBox="0 0 600 300">
+                <defs>
+                    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="${color1}"/>
+                        <stop offset="100%" stop-color="${color2}"/>
+                    </linearGradient>
+                </defs>
+                <rect width="600" height="300" fill="url(#g)"/>
+                <circle cx="520" cy="60" r="95" fill="rgba(255,255,255,0.08)"/>
+                <circle cx="90" cy="250" r="110" fill="rgba(255,255,255,0.06)"/>
+                <text x="40" y="145" fill="#ffffff" font-family="Arial, sans-serif" font-size="38" font-weight="800">${label}</text>
+                <text x="40" y="185" fill="rgba(255,255,255,0.85)" font-family="Arial, sans-serif" font-size="18" font-weight="500">${subLabel}</text>
+            </svg>`;
+            return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+        }
+
+        const DEFAULT_CATEGORIES = [
+            {
+                id: 'cat_default_math',
+                title: 'Toán học',
+                description: 'Giải tích, Hình học Oxyz, Xác suất & Đề thi thử THPT Quốc Gia môn Toán.',
+                imageUrl: createSvgBannerDataUri('TOÁN HỌC', 'Đại số • Giải tích • Hình học', '#4f46e5', '#1e1b4b'),
+                presetIds: ['preset_default_1']
+            }
+        ];
+
         const DEFAULT_SUBMISSIONS = [];
 
         // =========================================================================
@@ -1029,6 +1159,7 @@
             USERS: 'mathexam_users_v2',
             QUESTIONS: 'mathexam_questions_v2',
             PRESETS: 'mathexam_presets_v2',
+            CATEGORIES: 'mathexam_categories_v2',
             MISTAKES_BY_USER: 'mathexam_mistakes_by_user_v2',
             SUBMISSIONS: 'mathexam_submissions_v2',
             ACTIVE_EXAM: 'mathexam_active_exam_v2',
@@ -1038,6 +1169,7 @@
         let usersList = [];
         let questionsBank = [];
         let presetExams = [];
+        let examCategories = [];
         let mistakeBankByUser = {};
         let mistakeBank = [];
         let allSubmissions = [];
@@ -1045,6 +1177,11 @@
         let activeExam = null;
         let timerInterval = null;
         let selectedStudentSubmissionId = null;
+        let selectedExamCategoryId = null;
+
+        let editingCategoryId = null;
+        let builderCategoryPresetIds = [];
+        let currentCategoryImage = '';
 
         let editingPresetId = null;
         let builderSelectedQuestionIds = [];
@@ -1152,9 +1289,12 @@
             updateServerIndicatorUI();
             await syncQuestionsFromServer();
             await syncPresetsFromServer(false);
+            await syncCategoriesFromServer(false);
             renderBankList();
             renderPresetManageList();
-            renderPresetExamsRadioList();
+            renderCategoriesManageList();
+            renderPresetSetupView();
+            populateRandomExamTopics();
 
             try {
                 const savedUser = JSON.parse(localStorage.getItem(STORAGE_KEYS.CURRENT_USER));
@@ -1197,7 +1337,6 @@
                 {}
             );
 
-            // Hỗ trợ trường hợp bảng SQL lưu tách cột option_a, option_b, option_c, option_d
             if (!parsedOptions && (raw.option_a !== undefined || raw.optionA !== undefined)) {
                 parsedOptions = {
                     A: raw.option_a ?? raw.optionA ?? '',
@@ -1210,7 +1349,6 @@
                 parsedOptions = existingLocalQ.options;
             }
 
-            // Chuẩn hóa cấu trúc answer theo từng dạng câu hỏi
             if (normalizedType === 'MCQ') {
                 let correctVal = '';
                 if (typeof parsedAnswer === 'string') {
@@ -1236,11 +1374,9 @@
                 if (!correctVal && raw.correct_option) {
                     correctVal = raw.correct_option;
                 }
-                // Khôi phục từ bản lưu cục bộ nếu Server trả về answer_json rỗng
                 if (!correctVal && existingLocalQ?.answer?.correct) {
                     correctVal = existingLocalQ.answer.correct;
                 }
-                // Tự động nhận diện từ lời giải (VD: \textbf{Chọn B}, Chọn \textbf{B}, Đáp án B, Chọn đáp án B...)
                 const expText = String(raw.explanation || existingLocalQ?.explanation || '');
                 if (!correctVal && expText) {
                     const cleanedExp = expText.replace(/\\textbf\{([^}]*)\}/g, '$1').replace(/\\text\{([^}]*)\}/g, '$1');
@@ -1293,7 +1429,6 @@
                 }
             }
 
-            // Khôi phục optionImages & explanationImage nếu được gói trong JSON hoặc từ bản lưu cục bộ
             const rawOptImgs = parseFlexibleJson(raw.optionImages ?? raw.option_images ?? raw.option_images_json ?? null, null);
             const extractedOptionImages = rawOptImgs
                 || (parsedOptions && typeof parsedOptions === 'object' ? parsedOptions._optionImages : null)
@@ -1364,6 +1499,13 @@
             }
 
             try {
+                const c = JSON.parse(localStorage.getItem(STORAGE_KEYS.CATEGORIES));
+                examCategories = Array.isArray(c) && c.length > 0 ? c : JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+            } catch (e) {
+                examCategories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+            }
+
+            try {
                 const m = JSON.parse(localStorage.getItem(STORAGE_KEYS.MISTAKES_BY_USER));
                 mistakeBankByUser = (m && typeof m === 'object') ? m : {};
             } catch (e) {
@@ -1384,10 +1526,15 @@
 
         function saveQuestionsToStorage() {
             localStorage.setItem(STORAGE_KEYS.QUESTIONS, JSON.stringify(questionsBank));
+            populateRandomExamTopics();
         }
 
         function savePresetsToStorage() {
             localStorage.setItem(STORAGE_KEYS.PRESETS, JSON.stringify(presetExams));
+        }
+
+        function saveCategoriesToStorage() {
+            localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(examCategories));
         }
 
         function saveMistakesToStorage() {
@@ -1401,6 +1548,59 @@
         function saveSubmissionsToStorage() {
             localStorage.setItem(STORAGE_KEYS.SUBMISSIONS, JSON.stringify(allSubmissions));
             updateAdminSubBadge();
+        }
+
+        async function syncCategoriesFromServer(notify = false) {
+            API_BASE_URL = getApiBaseUrl();
+            if (!API_BASE_URL) return;
+            try {
+                const res = await fetchWithWakeupRetry(`${API_BASE_URL}/api/categories?_t=${Date.now()}`, { method: 'GET' });
+                if (!res.ok) return;
+                const rows = await res.json();
+                if (Array.isArray(rows)) {
+                    const normalized = rows.map(r => ({
+                        id: String(r.id),
+                        title: r.title || 'Môn học',
+                        description: r.description || '',
+                        imageUrl: r.imageUrl ?? r.image_url ?? '',
+                        presetIds: parseFlexibleJson(r.presetIds ?? r.preset_ids_json, [])
+                    }));
+                    const serverIds = new Set(normalized.map(c => c.id));
+                    const localOnly = examCategories.filter(c => !serverIds.has(c.id) && !String(c.id).startsWith('cat_default_'));
+                    examCategories = normalized.length > 0 ? [...normalized, ...localOnly] : examCategories;
+                    saveCategoriesToStorage();
+                    renderCategoriesManageList();
+                    renderPresetSetupView();
+                    if (notify) showToast(`✓ Đã tải ${normalized.length} Mục lớn / Môn học từ Server!`, 'success');
+                }
+            } catch (e) {
+                if (notify) showToast('Không thể tải danh sách Mục lớn từ Server.', 'warning');
+            }
+        }
+
+        async function pushSingleCategoryToServer(catPayload, isUpdate = false) {
+            API_BASE_URL = getApiBaseUrl();
+            if (!API_BASE_URL) return null;
+            try {
+                const endpoint = isUpdate
+                    ? `${API_BASE_URL}/api/categories/${encodeURIComponent(catPayload.id)}`
+                    : `${API_BASE_URL}/api/categories`;
+                const res = await fetchWithWakeupRetry(endpoint, {
+                    method: isUpdate ? 'PUT' : 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        id: catPayload.id,
+                        title: catPayload.title,
+                        description: catPayload.description || '',
+                        image_url: catPayload.imageUrl || '',
+                        preset_ids_json: catPayload.presetIds || []
+                    })
+                });
+                if (!res.ok) return null;
+                return await res.json().catch(() => ({ id: catPayload.id }));
+            } catch (e) {
+                return null;
+            }
         }
 
         async function pushSingleMistakeToServer(studentId, mistakeItem) {
@@ -1461,7 +1661,6 @@
                             };
                         }).filter(Boolean);
 
-                        // Gộp dữ liệu từ Server và LocalStorage của thiết bị hiện tại
                         const mergedMap = new Map();
                         serverMistakes.forEach(m => mergedMap.set(String(m.question.id), m));
                         mistakeBank.forEach(localM => {
@@ -1493,7 +1692,7 @@
                         const qId = String(it.question.id);
                         if (!mistakeBank.some(m => String(m.question.id) === qId)) {
                             const itemObj = {
-                                question: normalizeServerQuestion(it.question),
+                                question: hydrateQuestionWithBank(it.question),
                                 wrongCount: 1,
                                 isMastered: false,
                                 lastWrongAt: sub.submittedAt || new Date().toLocaleDateString('vi-VN')
@@ -1514,9 +1713,12 @@
             if (!currentUser || currentUser.role !== 'student') return;
             if (notify) showToast('Đang tải lịch sử bài làm & kho câu sai từ Server...', 'info');
             await syncQuestionsFromServer(false);
+            await syncPresetsFromServer(false);
+            await syncCategoriesFromServer(false);
             await syncSubmissionsFromServer(false);
             await syncStudentMistakesFromServer(currentUser.id, false);
             rebuildMissingMistakesFromStudentSubmissions(currentUser.id);
+            renderPresetSetupView();
             renderStudentResults();
             renderMistakeBank();
             if (notify) {
@@ -1631,7 +1833,7 @@
                     presetExams = [...normalized, ...localOnly];
                     savePresetsToStorage();
                     renderPresetManageList();
-                    renderPresetExamsRadioList();
+                    renderPresetSetupView();
                     if (notify) showToast(`Đã tải ${normalized.length} đề thiết kế sẵn từ Server!`, 'success');
                 }
             } catch (e) {
@@ -1959,9 +2161,9 @@
             } else {
                 adminNavs.forEach(el => el.classList.add('hidden'));
                 studentNavs.forEach(el => el.classList.remove('hidden'));
+                selectedExamCategoryId = null;
                 switchTab('exam');
 
-                // Tải toàn bộ lịch sử bài làm cũ & kho câu sai cũ của học sinh từ Server về (hỗ trợ đăng nhập trên máy mới)
                 syncStudentCloudData(false);
 
                 const savedActive = localStorage.getItem(STORAGE_KEYS.ACTIVE_EXAM);
@@ -1983,6 +2185,7 @@
             clearInterval(timerInterval);
             activeExam = null;
             currentUser = null;
+            selectedExamCategoryId = null;
             localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
             document.getElementById('auth-screen').classList.remove('hidden');
         }
@@ -2020,19 +2223,22 @@
                 targetNav.classList.remove('text-slate-600');
             }
 
-            if (tabName === 'exam') renderPresetExamsRadioList();
-            else if (tabName === 'results') renderStudentResults();
+            if (tabName === 'exam') {
+                renderPresetSetupView();
+                populateRandomExamTopics();
+            } else if (tabName === 'results') renderStudentResults();
             else if (tabName === 'mistakes') renderMistakeBank();
             else if (tabName === 'bank') {
-                renderBankList();
+                renderCategoriesManageList();
                 renderPresetManageList();
+                renderBankList();
             } else if (tabName === 'admin-submissions') {
                 renderAdminSubmissions();
             }
         }
 
         // =========================================================================
-        // 5. TIỆN ÍCH THÔNG BÁO, ĐỊNH DẠNG LATEX & KATEX
+        // 5. TIỆN ÍCH THÔNG BÁO, ĐỊNH DẠNG LATEX (BAO GỒM MULTICOLUMN/MULTIROW/CLINE)
         // =========================================================================
         function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
@@ -2075,6 +2281,240 @@
                 cleanup();
                 if (onConfirm) onConfirm();
             };
+        }
+
+        function readBalancedBraceGroup(str, startIndex) {
+            let idx = startIndex;
+            while (idx < str.length && /\s/.test(str[idx])) idx++;
+            if (idx >= str.length) return { content: '', nextIndex: idx };
+            if (str[idx] !== '{') {
+                // Hỗ trợ đối số đơn không ngoặc như \multirow{2}*{...}
+                return { content: str[idx], nextIndex: idx + 1 };
+            }
+            let depth = 0;
+            let contentStart = idx + 1;
+            for (let i = idx; i < str.length; i++) {
+                if (str[i] === '{' && str[i - 1] !== '\\') depth++;
+                else if (str[i] === '}' && str[i - 1] !== '\\') {
+                    depth--;
+                    if (depth === 0) {
+                        return {
+                            content: str.slice(contentStart, i),
+                            nextIndex: i + 1
+                        };
+                    }
+                }
+            }
+            return { content: str.slice(contentStart), nextIndex: str.length };
+        }
+
+        function splitLatexTableRowCells(rowStr) {
+            const cells = [];
+            let current = '';
+            let braceDepth = 0;
+            for (let i = 0; i < rowStr.length; i++) {
+                const ch = rowStr[i];
+                if (ch === '{' && rowStr[i - 1] !== '\\') braceDepth++;
+                else if (ch === '}' && rowStr[i - 1] !== '\\') braceDepth = Math.max(0, braceDepth - 1);
+
+                if (ch === '&' && braceDepth === 0 && rowStr[i - 1] !== '\\') {
+                    cells.push(current);
+                    current = '';
+                } else {
+                    current += ch;
+                }
+            }
+            cells.push(current);
+            return cells;
+        }
+
+        function parseLatexTabular(colSpec, body) {
+            const defaultAligns = colSpec.replace(/[^lcrp]/g, '').split('').map(c =>
+                c === 'c' ? 'text-center' : (c === 'r' ? 'text-right' : 'text-left')
+            );
+
+            // Tách các dòng theo \\ ngoài cặp ngoặc nhọn
+            const rawLines = [];
+            let curLine = '';
+            let depth = 0;
+            for (let i = 0; i < body.length; i++) {
+                const ch = body[i];
+                if (ch === '{' && body[i - 1] !== '\\') depth++;
+                else if (ch === '}' && body[i - 1] !== '\\') depth = Math.max(0, depth - 1);
+
+                if (depth === 0 && ch === '\\' && body[i + 1] === '\\') {
+                    rawLines.push(curLine);
+                    curLine = '';
+                    i++;
+                    // Bỏ qua khoảng cách tùy chọn như \\[4pt]
+                    if (body[i + 1] === '[') {
+                        const closeBracket = body.indexOf(']', i + 2);
+                        if (closeBracket !== -1) i = closeBracket;
+                    }
+                } else {
+                    curLine += ch;
+                }
+            }
+            if (curLine.trim()) rawLines.push(curLine);
+
+            // Phân tích từng dòng kèm lệnh kẻ ngang (\hline, \cline{a-b})
+            const parsedRows = [];
+            let pendingTopFull = false;
+            let pendingTopClines = [];
+
+            rawLines.forEach(line => {
+                let s = line.trim();
+                if (!s) return;
+
+                while (true) {
+                    s = s.trim();
+                    if (s.startsWith('\\hline')) {
+                        pendingTopFull = true;
+                        s = s.slice(6).trim();
+                    } else if (s.startsWith('\\cline')) {
+                        const arg = readBalancedBraceGroup(s, 6);
+                        const matchRange = arg.content.match(/(\d+)\s*-\s*(\d+)/);
+                        if (matchRange) {
+                            pendingTopClines.push([parseInt(matchRange[1], 10) - 1, parseInt(matchRange[2], 10) - 1]);
+                        }
+                        s = s.slice(arg.nextIndex).trim();
+                    } else {
+                        break;
+                    }
+                }
+
+                // Kiểm tra các lệnh \hline hoặc \cline nằm ở cuối bảng sau dòng cuối
+                let trailingFull = false;
+                let trailingClines = [];
+                s = s.replace(/\\hline/g, () => {
+                    trailingFull = true;
+                    return '';
+                }).replace(/\\cline\s*\{([^}]*)\}/g, (_, rangeStr) => {
+                    const m = rangeStr.match(/(\d+)\s*-\s*(\d+)/);
+                    if (m) trailingClines.push([parseInt(m[1], 10) - 1, parseInt(m[2], 10) - 1]);
+                    return '';
+                }).trim();
+
+                if (!s) {
+                    if (parsedRows.length > 0) {
+                        const lastRow = parsedRows[parsedRows.length - 1];
+                        if (trailingFull) lastRow.bottomFull = true;
+                        lastRow.bottomClines.push(...trailingClines);
+                    }
+                    return;
+                }
+
+                const rawCells = splitLatexTableRowCells(s);
+                parsedRows.push({
+                    rawCells,
+                    topFull: pendingTopFull,
+                    topClines: [...pendingTopClines],
+                    bottomFull: trailingFull,
+                    bottomClines: [...trailingClines]
+                });
+                pendingTopFull = false;
+                pendingTopClines = [];
+            });
+
+            // Theo dõi các ô đã bị chiếm bởi \multirow từ hàng trên
+            const occupied = [];
+            const isOccupied = (r, c) => !!(occupied[r] && occupied[r][c]);
+            const markOccupied = (r, c, rowspan, colspan) => {
+                for (let rr = r; rr < r + rowspan; rr++) {
+                    if (!occupied[rr]) occupied[rr] = {};
+                    for (let cc = c; cc < c + colspan; cc++) {
+                        occupied[rr][cc] = true;
+                    }
+                }
+            };
+
+            const htmlRows = parsedRows.map((rowObj, rIdx) => {
+                let colCursor = 0;
+                const tdHtmlList = [];
+
+                rowObj.rawCells.forEach(rawCell => {
+                    // Nếu cột hiện tại đang bị \multirow từ hàng trên chiếm chỗ và ô LaTeX hiện tại chỉ là ô rỗng giữ chỗ (trước dấu &) thì bỏ qua để không đẩy lệch cột
+                    if (isOccupied(rIdx, colCursor)) {
+                        let placeholderCheck = rawCell.trim();
+                        if (placeholderCheck.startsWith('\\multicolumn')) {
+                            const a1 = readBalancedBraceGroup(placeholderCheck, 12);
+                            const a2 = readBalancedBraceGroup(placeholderCheck, a1.nextIndex);
+                            const a3 = readBalancedBraceGroup(placeholderCheck, a2.nextIndex);
+                            placeholderCheck = a3.content.trim();
+                        }
+                        if (placeholderCheck === '') {
+                            colCursor++;
+                            return;
+                        }
+                    }
+
+                    while (isOccupied(rIdx, colCursor)) {
+                        colCursor++;
+                    }
+
+                    let cellStr = rawCell.trim();
+                    let colspan = 1;
+                    let rowspan = 1;
+                    let customAlign = null;
+
+                    // Giải nén lặp để hỗ trợ cả \multicolumn{2}{|c|}{\multirow{2}{*}{...}} lẫn \multirow{2}{*}{\multicolumn{2}{|c|}{...}}
+                    let unwrapped = true;
+                    while (unwrapped) {
+                        unwrapped = false;
+                        cellStr = cellStr.trim();
+
+                        if (cellStr.startsWith('\\multicolumn')) {
+                            const arg1 = readBalancedBraceGroup(cellStr, 12);
+                            const arg2 = readBalancedBraceGroup(cellStr, arg1.nextIndex);
+                            const arg3 = readBalancedBraceGroup(cellStr, arg2.nextIndex);
+                            const spanNum = parseInt(arg1.content.trim(), 10);
+                            if (!isNaN(spanNum) && spanNum > 1) colspan = spanNum;
+
+                            const alignChar = arg2.content.replace(/[^lcr]/g, '')[0];
+                            if (alignChar === 'c') customAlign = 'text-center';
+                            else if (alignChar === 'r') customAlign = 'text-right';
+                            else if (alignChar === 'l') customAlign = 'text-left';
+
+                            cellStr = arg3.content;
+                            unwrapped = true;
+                        } else if (cellStr.startsWith('\\multirow')) {
+                            const arg1 = readBalancedBraceGroup(cellStr, 9);
+                            const arg2 = readBalancedBraceGroup(cellStr, arg1.nextIndex);
+                            const arg3 = readBalancedBraceGroup(cellStr, arg2.nextIndex);
+                            const spanNum = parseInt(arg1.content.trim(), 10);
+                            if (!isNaN(spanNum) && spanNum > 1) rowspan = spanNum;
+
+                            cellStr = arg3.content;
+                            unwrapped = true;
+                        }
+                    }
+
+                    const startCol = colCursor;
+                    const endCol = colCursor + colspan - 1;
+                    markOccupied(rIdx, startCol, rowspan, colspan);
+
+                    // Xử lý kiểu đường viền trên (cline / hline)
+                    const hasTopCline = rowObj.topClines.some(([cStart, cEnd]) => startCol >= cStart && endCol <= cEnd);
+                    const hasBottomCline = rowObj.bottomClines.some(([cStart, cEnd]) => startCol >= cStart && endCol <= cEnd);
+
+                    let borderClasses = 'border border-slate-300';
+                    if (hasTopCline || rowObj.topFull) borderClasses += ' border-t-slate-500';
+                    if (hasBottomCline || rowObj.bottomFull) borderClasses += ' border-b-slate-500';
+
+                    const alignCls = customAlign || defaultAligns[startCol] || 'text-center';
+                    const isHeaderRow = rIdx === 0;
+                    const tag = isHeaderRow ? 'th' : 'td';
+                    const bgCls = isHeaderRow ? 'bg-slate-100 font-bold' : '';
+                    const spanAttrs = `${colspan > 1 ? ` colspan="${colspan}"` : ''}${rowspan > 1 ? ` rowspan="${rowspan}"` : ''}`;
+
+                    tdHtmlList.push(`<${tag}${spanAttrs} class="${borderClasses} px-3 py-1.5 align-middle ${alignCls} ${bgCls}">${cellStr.trim()}</${tag}>`);
+                    colCursor += colspan;
+                });
+
+                return `<tr>${tdHtmlList.join('')}</tr>`;
+            }).join('');
+
+            return `<table class="border-collapse border border-slate-400 text-xs sm:text-sm my-2 bg-white">${htmlRows}</table>`;
         }
 
         function formatLatexText(rawText) {
@@ -2128,22 +2568,10 @@
             // Xử lý \item đứng lẻ nếu không có \begin{itemize} bao ngoài
             text = text.replace(/\\item\s*\[([^\]]*)\]\s*/g, '<div class="flex items-start gap-2 my-1"><span class="font-bold text-slate-900 shrink-0">$1</span><div>');
 
-            // Hỗ trợ bảng LaTeX \begin{tabular}{...}...\end{tabular}
+            // Hỗ trợ bảng LaTeX nâng cao (\multicolumn, \multirow, \cline, \hline)
             text = text.replace(/\\begin\{center\}([\s\S]*?)\\end\{center\}/g, '<div class="my-3 overflow-x-auto flex justify-center">$1</div>');
             text = text.replace(/\\begin\{tabular\}\{([^}]*)\}([\s\S]*?)\\end\{tabular\}/g, (_, colSpec, body) => {
-                const aligns = colSpec.replace(/[^lcr]/g, '').split('').map(c =>
-                    c === 'c' ? 'text-center' : (c === 'r' ? 'text-right' : 'text-left')
-                );
-                const rows = body.replace(/\\hline/g, '').trim().split('\\\\').map(r => r.trim()).filter(Boolean);
-                const rowsHtml = rows.map((row, rIdx) => {
-                    const cells = row.split('&').map((cell, cIdx) => {
-                        const alignCls = aligns[cIdx] || 'text-center';
-                        const tag = rIdx === 0 ? 'th' : 'td';
-                        return `<${tag} class="border border-slate-300 px-3 py-1.5 ${alignCls}">${cell.trim()}</${tag}>`;
-                    }).join('');
-                    return `<tr class="${rIdx === 0 ? 'bg-slate-100 font-bold' : ''}">${cells}</tr>`;
-                }).join('');
-                return `<table class="border-collapse border border-slate-300 text-xs sm:text-sm my-2 bg-white">${rowsHtml}</table>`;
+                return parseLatexTabular(colSpec, body);
             });
 
             // Định dạng văn bản & dấu ngoặc kép LaTeX cơ bản
@@ -2189,7 +2617,7 @@
         }
 
         // =========================================================================
-        // 6. THIẾT LẬP & VẬN HÀNH PHÒNG LUYỆN THI (EXAM ROOM)
+        // 6. THIẾT LẬP & VẬN HÀNH PHÒNG LUYỆN THI (MỤC LỚN -> DANH SÁCH ĐỀ)
         // =========================================================================
         function switchExamSetupMode(mode) {
             const btnPreset = document.getElementById('mode-btn-preset');
@@ -2202,25 +2630,126 @@
                 btnRandom.className = 'py-3 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900';
                 panelPreset.classList.remove('hidden');
                 panelRandom.classList.add('hidden');
-                renderPresetExamsRadioList();
+                renderPresetSetupView();
             } else {
                 btnRandom.className = 'py-3 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 bg-white text-indigo-700 shadow-sm';
                 btnPreset.className = 'py-3 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900';
                 panelRandom.classList.remove('hidden');
                 panelPreset.classList.add('hidden');
+                populateRandomExamTopics();
             }
         }
 
-        function renderPresetExamsRadioList() {
-            const container = document.getElementById('preset-exams-radio-list');
+        function getEffectiveCategoriesForStudent() {
+            const categoriesWithValidPresets = examCategories.map(cat => {
+                const validPresets = (cat.presetIds || [])
+                    .map(pid => presetExams.find(p => String(p.id) === String(pid)))
+                    .filter(Boolean);
+                return { ...cat, validPresets };
+            });
+
+            // Gom các đề chưa được gán vào mục lớn nào vào mục "Đề tổng hợp khác" để không bị sót đề
+            const assignedIds = new Set();
+            categoriesWithValidPresets.forEach(c => c.validPresets.forEach(p => assignedIds.add(String(p.id))));
+            const unassignedPresets = presetExams.filter(p => !assignedIds.has(String(p.id)));
+
+            if (unassignedPresets.length > 0) {
+                categoriesWithValidPresets.push({
+                    id: '__uncategorized__',
+                    title: 'Đề luyện tập tổng hợp',
+                    description: 'Các đề thiết kế sẵn chưa phân loại vào môn học riêng.',
+                    imageUrl: createSvgBannerDataUri('TỔNG HỢP', 'Đề thi đa chuyên đề', '#0f766e', '#134e4a'),
+                    presetIds: unassignedPresets.map(p => p.id),
+                    validPresets: unassignedPresets
+                });
+            }
+            return categoriesWithValidPresets;
+        }
+
+        function renderPresetSetupView() {
+            const gridView = document.getElementById('preset-categories-grid-view');
+            const examsView = document.getElementById('preset-category-exams-view');
+            if (!gridView || !examsView) return;
+
+            const allCats = getEffectiveCategoriesForStudent();
+
+            if (!selectedExamCategoryId) {
+                gridView.classList.remove('hidden');
+                examsView.classList.add('hidden');
+                renderPresetCategoriesGrid(allCats);
+            } else {
+                const chosenCat = allCats.find(c => String(c.id) === String(selectedExamCategoryId));
+                if (!chosenCat) {
+                    selectedExamCategoryId = null;
+                    gridView.classList.remove('hidden');
+                    examsView.classList.add('hidden');
+                    renderPresetCategoriesGrid(allCats);
+                    return;
+                }
+                gridView.classList.add('hidden');
+                examsView.classList.remove('hidden');
+                document.getElementById('selected-category-banner-title').textContent = `${chosenCat.title} (${chosenCat.validPresets.length} đề)`;
+                renderPresetExamsRadioList(chosenCat.validPresets);
+            }
+        }
+
+        function renderPresetCategoriesGrid(categoriesList) {
+            const container = document.getElementById('preset-categories-cards');
             if (!container) return;
 
-            if (presetExams.length === 0) {
-                container.innerHTML = `<div class="p-6 rounded-xl border border-slate-200 bg-slate-50 text-center text-xs text-slate-500">Hiện chưa có đề thiết kế sẵn nào. Bạn có thể chuyển sang chế độ <strong>Sinh đề ngẫu nhiên</strong>.</div>`;
+            if (categoriesList.length === 0) {
+                container.innerHTML = `<div class="col-span-full p-8 rounded-2xl border border-slate-200 bg-slate-50 text-center text-sm text-slate-500">
+                    Hiện chưa có Mục lớn / Môn học nào được thiết lập. Bạn có thể chuyển sang tab <strong>Chế độ 2: Sinh đề ngẫu nhiên</strong> để luyện tập ngay!
+                </div>`;
                 return;
             }
 
-            container.innerHTML = presetExams.map((p, idx) => `
+            container.innerHTML = categoriesList.map(cat => {
+                const fallbackBanner = createSvgBannerDataUri(cat.title.toUpperCase(), `${cat.validPresets.length} đề thi`, '#4338ca', '#1e1b4b');
+                const imgSrc = cat.imageUrl || fallbackBanner;
+                return `
+                    <div onclick="openExamCategory('${cat.id}')" class="group cursor-pointer bg-white rounded-2xl border-2 border-slate-200 hover:border-indigo-500 overflow-hidden shadow-xs hover:shadow-md transition flex flex-col">
+                        <div class="relative h-36 w-full bg-slate-100 overflow-hidden">
+                            <img src="${imgSrc}" alt="${cat.title}" onerror="this.src='${fallbackBanner}'" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                            <div class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-slate-900/80 backdrop-blur text-white text-xs font-extrabold shadow-xs">
+                                ${cat.validPresets.length} đề thi
+                            </div>
+                        </div>
+                        <div class="p-4 flex-1 flex flex-col justify-between space-y-2">
+                            <div>
+                                <h3 class="font-extrabold text-slate-900 text-base group-hover:text-indigo-700 transition">${cat.title}</h3>
+                                <p class="text-xs text-slate-500 line-clamp-2 mt-1">${cat.description || 'Bộ đề thiết kế chuẩn cấu trúc thi.'}</p>
+                            </div>
+                            <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-indigo-600">
+                                <span>Xem danh sách đề</span>
+                                <span class="group-hover:translate-x-1 transition">→</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openExamCategory(catId) {
+            selectedExamCategoryId = catId;
+            renderPresetSetupView();
+        }
+
+        function backToPresetCategories() {
+            selectedExamCategoryId = null;
+            renderPresetSetupView();
+        }
+
+        function renderPresetExamsRadioList(examsToShow = []) {
+            const container = document.getElementById('preset-exams-radio-list');
+            if (!container) return;
+
+            if (!examsToShow || examsToShow.length === 0) {
+                container.innerHTML = `<div class="p-6 rounded-xl border border-slate-200 bg-slate-50 text-center text-xs text-slate-500">Mục lớn này hiện chưa có đề thi nào. Quản trị viên có thể gán thêm đề trong phần quản lý.</div>`;
+                return;
+            }
+
+            container.innerHTML = examsToShow.map((p, idx) => `
                 <label class="block cursor-pointer">
                     <input type="radio" name="selected-preset-exam" value="${p.id}" ${idx === 0 ? 'checked' : ''} class="peer sr-only">
                     <div class="p-4 rounded-2xl border-2 border-slate-200 peer-checked:border-indigo-600 peer-checked:bg-indigo-50/40 hover:border-indigo-300 transition flex items-start justify-between gap-3">
@@ -2236,6 +2765,16 @@
                     </div>
                 </label>
             `).join('');
+        }
+
+        function populateRandomExamTopics() {
+            const sel = document.getElementById('random-exam-topic-filter');
+            if (!sel) return;
+            const prev = sel.value;
+            const topics = [...new Set(questionsBank.map(q => q.topic).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi'));
+            sel.innerHTML = `<option value="all">Tất cả chuyên đề (${questionsBank.length} câu)</option>` +
+                topics.map(t => `<option value="${t}">${t}</option>`).join('');
+            if (topics.includes(prev)) sel.value = prev;
         }
 
         function startPresetExam() {
@@ -2269,19 +2808,24 @@
         }
 
         function startRandomExam() {
-            if (questionsBank.length === 0) {
-                showToast('Ngân hàng câu hỏi đang trống!', 'error');
+            const topicFilter = document.getElementById('random-exam-topic-filter')?.value || 'all';
+            const pool = topicFilter === 'all'
+                ? questionsBank
+                : questionsBank.filter(q => q.topic === topicFilter);
+
+            if (pool.length === 0) {
+                showToast('Ngân hàng câu hỏi cho chuyên đề này đang trống!', 'error');
                 return;
             }
             const duration = parseInt(document.querySelector('input[name="exam-duration"]:checked')?.value || '45', 10);
             const countVal = parseInt(document.getElementById('exam-question-count').value, 10);
 
-            const shuffled = [...questionsBank].sort(() => Math.random() - 0.5);
+            const shuffled = [...pool].sort(() => Math.random() - 0.5);
             const selectedQuestions = shuffled.slice(0, Math.min(countVal, shuffled.length));
 
             beginExamSession({
                 studentId: currentUser.id,
-                title: `Đề luyện tập ngẫu nhiên (${selectedQuestions.length} câu - ${duration} phút)`,
+                title: `Đề luyện tập ngẫu nhiên${topicFilter !== 'all' ? ` (${topicFilter})` : ''} (${selectedQuestions.length} câu - ${duration} phút)`,
                 mode: 'RANDOM',
                 durationMinutes: duration,
                 questions: selectedQuestions,
@@ -2423,7 +2967,7 @@
             if (syncRes.ok) {
                 showToast(`✓ Đã lưu đáp án ${letter} lên Database Supabase!`, 'success');
             } else if (getApiBaseUrl()) {
-                showToast(`Đã lưu trên máy, nhưng Server từ chối cập nhật (${syncRes.reason}). Kiểm tra API PUT /api/questions/${q.id}.`, 'warning');
+                showToast(`Đã lưu trên máy, nhưng Server từ chối cập nhật (${syncRes.reason}).`, 'warning');
             } else {
                 showToast(`Đã chọn đáp án đúng là ${letter}!`, 'success');
             }
@@ -2796,7 +3340,6 @@
                 showToast('Đã nộp bài! Đang tự động gửi kết quả lên Database...', 'info');
             }
 
-            // Tự động đồng bộ bài làm lên Render / Supabase ngay sau khi nộp
             const syncResult = await pushSingleSubmissionToServer(newSubmission);
             if (selectedStudentSubmissionId === newSubmission.id) {
                 renderStudentResults();
@@ -3074,7 +3617,8 @@
 
             container.innerHTML = '';
             filtered.forEach((m, idx) => {
-                const q = m.question;
+                const q = hydrateQuestionWithBank(m.question);
+                m.question = q;
                 let answerText = '';
                 if (q.type === 'MCQ') answerText = `Đáp án đúng: ${q.answer.correct} (${q.options?.[q.answer.correct] || ''})`;
                 else if (q.type === 'TRUE_FALSE') answerText = ['a', 'b', 'c', 'd'].map(s => `${s}) ${q.answer[s] ? 'Đúng' : 'Sai'}`).join(' • ');
@@ -3140,38 +3684,293 @@
         }
 
         // =========================================================================
-        // 9. QUẢN LÝ NGÂN HÀNG CÂU HỎI & ĐỀ THIẾT KẾ SẴN (ADMIN)
+        // 9. QUẢN LÝ MỤC LỚN / MÔN HỌC, ĐỀ THIẾT KẾ SẴN & NGÂN HÀNG CÂU HỎI (ADMIN)
         // =========================================================================
         function switchBankSubTab(subTab) {
+            const btnC = document.getElementById('subtab-btn-categories');
             const btnQ = document.getElementById('subtab-btn-questions');
             const btnP = document.getElementById('subtab-btn-presets');
+
+            const toolC = document.getElementById('bank-toolbar-categories');
             const toolQ = document.getElementById('bank-toolbar-questions');
             const toolP = document.getElementById('bank-toolbar-presets');
+
+            const listC = document.getElementById('categories-manage-list');
             const listQ = document.getElementById('bank-questions-list');
             const listP = document.getElementById('preset-exams-manage-list');
 
+            document.getElementById('create-category-panel').classList.add('hidden');
             document.getElementById('add-question-panel').classList.add('hidden');
             document.getElementById('create-preset-panel').classList.add('hidden');
 
-            if (subTab === 'questions') {
-                btnQ.className = 'px-4 py-2 rounded-lg text-sm font-bold transition bg-white text-indigo-700 shadow-sm';
-                btnP.className = 'px-4 py-2 rounded-lg text-sm font-bold transition text-slate-600 hover:text-slate-900';
-                toolQ.classList.remove('hidden');
-                toolP.classList.add('hidden');
-                listQ.classList.remove('hidden');
-                listP.classList.add('hidden');
-                renderBankList();
-            } else {
-                btnP.className = 'px-4 py-2 rounded-lg text-sm font-bold transition bg-white text-indigo-700 shadow-sm';
-                btnQ.className = 'px-4 py-2 rounded-lg text-sm font-bold transition text-slate-600 hover:text-slate-900';
+            const inactiveCls = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900';
+            const activeCls = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-white text-indigo-700 shadow-sm';
+
+            btnC.className = inactiveCls;
+            btnQ.className = inactiveCls;
+            btnP.className = inactiveCls;
+            toolC.classList.add('hidden');
+            toolQ.classList.add('hidden');
+            toolP.classList.add('hidden');
+            listC.classList.add('hidden');
+            listQ.classList.add('hidden');
+            listP.classList.add('hidden');
+
+            if (subTab === 'categories') {
+                btnC.className = activeCls;
+                toolC.classList.remove('hidden');
+                listC.classList.remove('hidden');
+                renderCategoriesManageList();
+            } else if (subTab === 'presets') {
+                btnP.className = activeCls;
                 toolP.classList.remove('hidden');
-                toolQ.classList.add('hidden');
                 listP.classList.remove('hidden');
-                listQ.classList.add('hidden');
                 renderPresetManageList();
+            } else {
+                btnQ.className = activeCls;
+                toolQ.classList.remove('hidden');
+                listQ.classList.remove('hidden');
+                renderBankList();
             }
         }
 
+        // --- QUẢN LÝ MỤC LỚN / MÔN HỌC ---
+        function toggleCreateCategoryForm() {
+            const panel = document.getElementById('create-category-panel');
+            const isHidden = panel.classList.contains('hidden');
+            if (isHidden) {
+                resetCategoryFormState();
+                renderCategoryBuilderPresetsList();
+                panel.classList.remove('hidden');
+            } else {
+                resetCategoryFormState();
+                panel.classList.add('hidden');
+            }
+        }
+
+        function resetCategoryFormState() {
+            editingCategoryId = null;
+            builderCategoryPresetIds = [];
+            currentCategoryImage = '';
+            document.getElementById('category-form-title').textContent = 'Tạo Mục Lớn / Môn Học Mới';
+            document.getElementById('category-form-submit-btn').textContent = 'Lưu Mục lớn';
+            document.getElementById('new-cat-title').value = '';
+            document.getElementById('new-cat-desc').value = '';
+            document.getElementById('new-cat-image-url').value = '';
+            document.getElementById('new-cat-image-file').value = '';
+            document.getElementById('clear-cat-image-btn').classList.add('hidden');
+            updateCategoryImagePreview();
+        }
+
+        function handleCategoryImageUpload(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            optimizeImageFile(file, (dataUrl) => {
+                currentCategoryImage = dataUrl;
+                document.getElementById('new-cat-image-url').value = '';
+                document.getElementById('clear-cat-image-btn').classList.remove('hidden');
+                updateCategoryImagePreview();
+            });
+        }
+
+        function handleCategoryImageUrlInput(url) {
+            currentCategoryImage = url.trim();
+            const clearBtn = document.getElementById('clear-cat-image-btn');
+            if (currentCategoryImage) clearBtn.classList.remove('hidden');
+            else clearBtn.classList.add('hidden');
+            updateCategoryImagePreview();
+        }
+
+        function clearCategoryImage() {
+            currentCategoryImage = '';
+            document.getElementById('new-cat-image-url').value = '';
+            document.getElementById('new-cat-image-file').value = '';
+            document.getElementById('clear-cat-image-btn').classList.add('hidden');
+            updateCategoryImagePreview();
+        }
+
+        function updateCategoryImagePreview() {
+            const box = document.getElementById('cat-image-preview-box');
+            if (!box) return;
+            if (!currentCategoryImage) {
+                box.innerHTML = `<div class="text-[11px] text-slate-400 italic">Nếu bỏ trống ảnh, hệ thống sẽ tự tạo ảnh bìa theo tên môn học.</div>`;
+                return;
+            }
+            box.innerHTML = `<img src="${currentCategoryImage}" alt="Ảnh bìa mục lớn" onerror="this.style.display='none'" class="h-28 w-auto rounded-xl border border-slate-200 object-cover bg-white">`;
+        }
+
+        function renderCategoryBuilderPresetsList() {
+            const listEl = document.getElementById('cat-builder-presets-list');
+            const countEl = document.getElementById('cat-selected-presets-count');
+            if (countEl) countEl.textContent = builderCategoryPresetIds.length;
+            if (!listEl) return;
+
+            if (presetExams.length === 0) {
+                listEl.innerHTML = `<div class="text-xs text-slate-400 italic text-center py-8">Chưa có đề thiết kế sẵn nào. Hãy sang tab "Đề thiết kế sẵn" để tạo đề trước.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = presetExams.map(p => {
+                const isChecked = builderCategoryPresetIds.includes(String(p.id));
+                return `
+                    <label class="flex items-start gap-2.5 p-3 rounded-xl bg-white border ${isChecked ? 'border-indigo-400 bg-indigo-50/40' : 'border-slate-200'} cursor-pointer hover:border-indigo-300 transition">
+                        <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleCategoryPresetSelection('${p.id}')" class="mt-0.5 rounded text-indigo-600 focus:ring-indigo-500">
+                        <div class="flex-1 min-w-0">
+                            <div class="text-xs font-bold text-slate-900 truncate">${p.title}</div>
+                            <div class="text-[11px] text-slate-500">${p.duration} phút • ${p.questionIds.length} câu hỏi</div>
+                        </div>
+                    </label>
+                `;
+            }).join('');
+        }
+
+        function toggleCategoryPresetSelection(presetId) {
+            const idStr = String(presetId);
+            const idx = builderCategoryPresetIds.indexOf(idStr);
+            if (idx === -1) builderCategoryPresetIds.push(idStr);
+            else builderCategoryPresetIds.splice(idx, 1);
+            renderCategoryBuilderPresetsList();
+        }
+
+        function editCategory(catId) {
+            const cat = examCategories.find(c => String(c.id) === String(catId));
+            if (!cat) return;
+
+            editingCategoryId = cat.id;
+            builderCategoryPresetIds = [...(cat.presetIds || []).map(String)];
+            currentCategoryImage = cat.imageUrl || '';
+
+            const panel = document.getElementById('create-category-panel');
+            panel.classList.remove('hidden');
+
+            document.getElementById('category-form-title').textContent = 'Chỉnh Sửa Mục Lớn / Môn Học';
+            document.getElementById('category-form-submit-btn').textContent = 'Cập nhật Mục lớn';
+            document.getElementById('new-cat-title').value = cat.title || '';
+            document.getElementById('new-cat-desc').value = cat.description || '';
+            document.getElementById('new-cat-image-file').value = '';
+
+            const urlInput = document.getElementById('new-cat-image-url');
+            const clearBtn = document.getElementById('clear-cat-image-btn');
+            if (currentCategoryImage) {
+                urlInput.value = currentCategoryImage.startsWith('data:') ? '' : currentCategoryImage;
+                clearBtn.classList.remove('hidden');
+            } else {
+                urlInput.value = '';
+                clearBtn.classList.add('hidden');
+            }
+
+            updateCategoryImagePreview();
+            renderCategoryBuilderPresetsList();
+            panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        async function saveNewCategory() {
+            const title = document.getElementById('new-cat-title').value.trim();
+            const description = document.getElementById('new-cat-desc').value.trim();
+
+            if (!title) {
+                showToast('Vui lòng nhập tên Mục lớn / Môn học!', 'warning');
+                return;
+            }
+
+            const isEditing = Boolean(editingCategoryId);
+            const catPayload = {
+                id: editingCategoryId || ('cat_' + Date.now()),
+                title,
+                description: description || `Bộ đề thi thiết kế sẵn môn ${title}.`,
+                imageUrl: currentCategoryImage || createSvgBannerDataUri(title.toUpperCase(), `${builderCategoryPresetIds.length} đề thi`, '#4f46e5', '#1e1b4b'),
+                presetIds: [...builderCategoryPresetIds]
+            };
+
+            const serverRes = await pushSingleCategoryToServer(catPayload, isEditing);
+            if (!isEditing && serverRes && serverRes.id) {
+                catPayload.id = String(serverRes.id);
+            }
+
+            if (isEditing) {
+                const idx = examCategories.findIndex(c => String(c.id) === String(editingCategoryId));
+                if (idx !== -1) examCategories[idx] = catPayload;
+                else examCategories.unshift(catPayload);
+                showToast(serverRes ? '✓ Đã cập nhật Mục lớn lên Supabase!' : 'Đã cập nhật Mục lớn!', 'success');
+            } else {
+                examCategories.unshift(catPayload);
+                showToast(serverRes ? '✓ Đã lưu Mục lớn mới lên Supabase!' : 'Đã tạo Mục lớn mới!', 'success');
+            }
+
+            saveCategoriesToStorage();
+            renderCategoriesManageList();
+            renderPresetSetupView();
+            resetCategoryFormState();
+            document.getElementById('create-category-panel').classList.add('hidden');
+        }
+
+        function deleteCategory(catId) {
+            const cat = examCategories.find(c => String(c.id) === String(catId));
+            if (!cat) return;
+            showConfirmModal(
+                'Xóa Mục lớn / Môn học?',
+                `Bạn có chắc chắn muốn xóa mục "${cat.title}"? Các đề thi thiết kế sẵn bên trong vẫn được giữ nguyên.`,
+                async () => {
+                    API_BASE_URL = getApiBaseUrl();
+                    if (API_BASE_URL) {
+                        try {
+                            await fetchWithWakeupRetry(`${API_BASE_URL}/api/categories/${encodeURIComponent(catId)}`, {
+                                method: 'DELETE'
+                            });
+                        } catch (e) {
+                            console.warn('Lỗi xóa Mục lớn trên Server:', e);
+                        }
+                    }
+                    examCategories = examCategories.filter(c => String(c.id) !== String(catId));
+                    saveCategoriesToStorage();
+                    renderCategoriesManageList();
+                    renderPresetSetupView();
+                    showToast('Đã xóa Mục lớn.', 'info');
+                }
+            );
+        }
+
+        function renderCategoriesManageList() {
+            const container = document.getElementById('categories-manage-list');
+            const badgeCount = document.getElementById('bank-cat-count');
+            if (badgeCount) badgeCount.textContent = examCategories.length;
+            if (!container) return;
+
+            if (examCategories.length === 0) {
+                container.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500">
+                    Chưa có Mục lớn / Môn học nào. Hãy bấm <strong>"Tạo Mục lớn / Môn học mới"</strong> để phân nhóm các đề thi.
+                </div>`;
+                return;
+            }
+
+            container.innerHTML = examCategories.map(cat => {
+                const validCount = (cat.presetIds || []).filter(pid => presetExams.some(p => String(p.id) === String(pid))).length;
+                const fallbackBanner = createSvgBannerDataUri(cat.title.toUpperCase(), `${validCount} đề thi`, '#4338ca', '#1e1b4b');
+                const imgSrc = cat.imageUrl || fallbackBanner;
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs flex flex-col">
+                        <div class="relative h-36 w-full bg-slate-100">
+                            <img src="${imgSrc}" alt="${cat.title}" onerror="this.src='${fallbackBanner}'" class="w-full h-full object-cover">
+                            <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-slate-900/80 text-white text-xs font-extrabold">
+                                ${validCount} đề thi
+                            </span>
+                        </div>
+                        <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+                            <div>
+                                <h4 class="font-extrabold text-slate-900 text-base">${cat.title}</h4>
+                                <p class="text-xs text-slate-500 mt-1 line-clamp-2">${cat.description || ''}</p>
+                            </div>
+                            <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+                                <button onclick="editCategory('${cat.id}')" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">Sửa mục</button>
+                                <button onclick="deleteCategory('${cat.id}')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">Xóa</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- QUẢN LÝ ĐỀ THIẾT KẾ SẴN ---
         function toggleCreatePresetForm() {
             const panel = document.getElementById('create-preset-panel');
             const isHidden = panel.classList.contains('hidden');
@@ -3416,7 +4215,8 @@
 
             savePresetsToStorage();
             renderPresetManageList();
-            renderPresetExamsRadioList();
+            renderCategoriesManageList();
+            renderPresetSetupView();
             resetPresetFormState();
             document.getElementById('create-preset-panel').classList.add('hidden');
         }
@@ -3445,24 +4245,34 @@
                 return;
             }
 
-            container.innerHTML = presetExams.map(p => `
-                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div class="space-y-1">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <h4 class="font-extrabold text-slate-900 text-base">${p.title}</h4>
-                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">${p.duration} phút</span>
-                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700">${p.questionIds.length} câu</span>
-                            ${formatPresetScoringBadge(p)}
+            container.innerHTML = presetExams.map(p => {
+                const parentCats = examCategories
+                    .filter(c => (c.presetIds || []).map(String).includes(String(p.id)))
+                    .map(c => c.title);
+                const catTag = parentCats.length > 0
+                    ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-50 text-purple-700">Mục: ${parentCats.join(', ')}</span>`
+                    : `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-500">Chưa gắn mục lớn</span>`;
+
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="space-y-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h4 class="font-extrabold text-slate-900 text-base">${p.title}</h4>
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">${p.duration} phút</span>
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700">${p.questionIds.length} câu</span>
+                                ${formatPresetScoringBadge(p)}
+                                ${catTag}
+                            </div>
+                            <p class="text-xs text-slate-500">${p.description || ''}</p>
                         </div>
-                        <p class="text-xs text-slate-500">${p.description || ''}</p>
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            <button onclick="editPresetExam('${p.id}')" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">Sửa đề</button>
+                            <button onclick="printPresetExam('${p.id}')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">In đề / PDF</button>
+                            <button onclick="deletePresetExam('${p.id}')" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">Xóa đề</button>
+                        </div>
                     </div>
-                    <div class="flex flex-wrap items-center gap-2 shrink-0">
-                        <button onclick="editPresetExam('${p.id}')" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">Sửa đề</button>
-                        <button onclick="printPresetExam('${p.id}')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">In đề / PDF</button>
-                        <button onclick="deletePresetExam('${p.id}')" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">Xóa đề</button>
-                    </div>
-                </div>
-            `).join('');
+                `;
+            }).join('');
         }
 
         function deletePresetExam(presetId) {
@@ -3483,9 +4293,14 @@
                         }
                     }
                     presetExams = presetExams.filter(p => p.id !== presetId);
+                    examCategories.forEach(c => {
+                        c.presetIds = (c.presetIds || []).filter(pid => String(pid) !== String(presetId));
+                    });
                     savePresetsToStorage();
+                    saveCategoriesToStorage();
                     renderPresetManageList();
-                    renderPresetExamsRadioList();
+                    renderCategoriesManageList();
+                    renderPresetSetupView();
                     showToast('Đã xóa đề thiết kế sẵn.', 'info');
                 }
             );
@@ -3532,10 +4347,10 @@
             currentOptionImages = { A: '', B: '', C: '', D: '' };
             currentExplanationImage = '';
 
-            document.getElementById('question-form-title').textContent = 'Soạn Thảo Câu Hỏi Toán Học Mới';
+            document.getElementById('question-form-title').textContent = 'Soạn Thảo Câu Hỏi Mới';
             document.getElementById('question-form-submit-btn').textContent = 'Lưu vào ngân hàng';
             document.getElementById('new-q-type').value = 'MCQ';
-            document.getElementById('new-q-topic').value = 'Giải tích';
+            document.getElementById('new-q-topic').value = 'Toán - Giải tích';
             document.getElementById('new-q-content').value = '';
             document.getElementById('new-q-explanation').value = '';
             document.getElementById('new-q-image-url').value = '';
@@ -3743,7 +4558,7 @@
             const explanation = document.getElementById('new-q-explanation').value.trim();
 
             if (!content && !currentNewQuestionImage) {
-                box.innerHTML = `<p class="text-slate-400 italic">Nội dung câu hỏi và công thức LaTeX sẽ hiển thị sắc nét tại đây khi bạn gõ...</p>`;
+                box.innerHTML = `<p class="text-slate-400 italic">Nội dung câu hỏi, bảng biểu và công thức LaTeX sẽ hiển thị sắc nét tại đây khi bạn gõ...</p>`;
                 return;
             }
 
@@ -3803,7 +4618,7 @@
             const panel = document.getElementById('add-question-panel');
             panel.classList.remove('hidden');
 
-            document.getElementById('question-form-title').textContent = 'Chỉnh Sửa Câu Hỏi Toán Học';
+            document.getElementById('question-form-title').textContent = 'Chỉnh Sửa Câu Hỏi';
             document.getElementById('question-form-submit-btn').textContent = 'Cập nhật câu hỏi';
             document.getElementById('new-q-type').value = q.type;
             document.getElementById('new-q-topic').value = q.topic || '';
@@ -3867,7 +4682,7 @@
 
         async function saveNewQuestion() {
             const type = document.getElementById('new-q-type').value;
-            const topic = document.getElementById('new-q-topic').value.trim() || 'Toán tổng hợp';
+            const topic = document.getElementById('new-q-topic').value.trim() || 'Tổng hợp';
             const content = document.getElementById('new-q-content').value.trim();
             const explanation = document.getElementById('new-q-explanation').value.trim();
 
@@ -4040,17 +4855,15 @@
             }
             showConfirmModal(
                 'Đẩy dữ liệu Local lên Supabase?',
-                `Hệ thống sẽ đồng bộ ${questionsBank.length} câu hỏi, ${presetExams.length} đề thiết kế sẵn, ${usersList.length} tài khoản và ${allSubmissions.length} bài làm học sinh hiện có trên trình duyệt lên Database Supabase.`,
+                `Hệ thống sẽ đồng bộ ${examCategories.length} mục lớn, ${questionsBank.length} câu hỏi, ${presetExams.length} đề thiết kế sẵn, ${usersList.length} tài khoản và ${allSubmissions.length} bài làm học sinh lên Database Supabase.`,
                 async () => {
                     try {
                         showToast('Đang kết nối & đánh thức Render Backend (vui lòng đợi 10-40s nếu server đang ngủ)...', 'info');
 
-                        // Bước 1: Đánh thức Render Server trước khi gửi gói dữ liệu lớn
                         await fetchWithWakeupRetry(`${API_BASE_URL}/api/questions?_t=${Date.now()}`, { method: 'GET' }, (retryMsg) => {
                             showToast(retryMsg, 'warning');
                         });
 
-                        // Bước 2: Đẩy toàn bộ users, questions, preset_exams và submissions lên /api/sync-bulk
                         const formattedQuestionsForBulk = questionsBank.map(q => {
                             const optionsForServer = q.options
                                 ? { ...q.options, ...(q.optionImages ? { _optionImages: q.optionImages } : {}) }
@@ -4078,6 +4891,7 @@
                                 users: usersList,
                                 questions: formattedQuestionsForBulk,
                                 preset_exams: presetExams,
+                                categories: examCategories,
                                 submissions: formattedSubmissionsForBulk
                             })
                         });
@@ -4090,7 +4904,6 @@
 
                         const result = await res.json().catch(() => ({}));
 
-                        // Bước 2.5: Cập nhật đè đáp án mới nhất cho các câu hỏi đã tồn tại trên Supabase
                         let updatedQuestionsCount = 0;
                         for (const q of questionsBank) {
                             if (!String(q.id).startsWith('q_default_')) {
@@ -4099,7 +4912,6 @@
                             }
                         }
 
-                        // Bước 3: Dự phòng nếu backend chưa xử lý preset_exams trong /api/sync-bulk
                         let syncedPresetsCount = result.added_presets ?? 0;
                         if ((!syncedPresetsCount) && presetExams.length > 0) {
                             for (const preset of presetExams) {
@@ -4108,7 +4920,14 @@
                             }
                         }
 
-                        // Bước 4: Dự phòng đẩy từng bài làm qua POST /api/submissions nếu /api/sync-bulk chưa ghi nhận submissions
+                        let syncedCatsCount = result.added_categories ?? 0;
+                        if ((!syncedCatsCount) && examCategories.length > 0) {
+                            for (const cat of examCategories) {
+                                const savedCat = await pushSingleCategoryToServer(cat, false);
+                                if (savedCat) syncedCatsCount++;
+                            }
+                        }
+
                         let syncedSubsCount = result.added_submissions ?? 0;
                         let subErrorMsg = '';
                         if ((!syncedSubsCount) && allSubmissions.length > 0) {
@@ -4124,13 +4943,15 @@
 
                         await syncQuestionsFromServer(false);
                         await syncPresetsFromServer(false);
+                        await syncCategoriesFromServer(false);
                         await syncSubmissionsFromServer(false);
                         renderBankList();
                         renderPresetManageList();
-                        renderPresetExamsRadioList();
+                        renderCategoriesManageList();
+                        renderPresetSetupView();
                         renderAdminSubmissions();
 
-                        const summaryMsg = `Đồng bộ hoàn tất! (+${result.added_questions || 0} thêm mới, ${updatedQuestionsCount} cập nhật câu hỏi, +${syncedPresetsCount} đề mẫu, +${syncedSubsCount}/${allSubmissions.length} bài làm)`;
+                        const summaryMsg = `Đồng bộ hoàn tất! (+${syncedCatsCount} mục lớn, +${result.added_questions || 0} câu mới, ${updatedQuestionsCount} cập nhật câu, +${syncedPresetsCount} đề mẫu, +${syncedSubsCount}/${allSubmissions.length} bài làm)`;
                         if (allSubmissions.length > 0 && syncedSubsCount === 0 && subErrorMsg) {
                             showToast(`${summaryMsg}. Lỗi đẩy bài làm: ${subErrorMsg}`, 'warning');
                         } else {
@@ -4145,7 +4966,7 @@
         }
 
         function prepareAndPrintAllBank() {
-            document.getElementById('print-exam-title').textContent = 'NGÂN HÀNG CÂU HỎI ÔN TẬP MÔN TOÁN';
+            document.getElementById('print-exam-title').textContent = 'NGÂN HÀNG CÂU HỎI ÔN TẬP';
             document.getElementById('print-exam-subtitle').textContent = `Tổng hợp ${questionsBank.length} câu hỏi chuẩn cấu trúc mới`;
             renderBankList();
             setTimeout(() => window.print(), 300);
@@ -4154,14 +4975,18 @@
         function confirmResetDefaultData() {
             showConfirmModal(
                 'Khôi phục ngân hàng đề mẫu?',
-                'Toàn bộ câu hỏi và đề thiết kế sẵn sẽ quay về dữ liệu mẫu ban đầu. Bạn chắc chắn chứ?',
+                'Toàn bộ câu hỏi, mục lớn và đề thiết kế sẵn sẽ quay về dữ liệu mẫu ban đầu. Bạn chắc chắn chứ?',
                 () => {
                     questionsBank = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
                     presetExams = JSON.parse(JSON.stringify(DEFAULT_PRESET_EXAMS));
+                    examCategories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
                     saveQuestionsToStorage();
                     savePresetsToStorage();
+                    saveCategoriesToStorage();
                     renderBankList();
                     renderPresetManageList();
+                    renderCategoriesManageList();
+                    renderPresetSetupView();
                     showToast('Đã khôi phục dữ liệu mẫu ban đầu!', 'success');
                 }
             );
