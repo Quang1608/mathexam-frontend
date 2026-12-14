@@ -2804,33 +2804,6 @@
             renderPresetSetupView();
         }
 
-        function renderPresetExamsRadioList(examsToShow = []) {
-            const container = document.getElementById('preset-exams-radio-list');
-            if (!container) return;
-
-            if (!examsToShow || examsToShow.length === 0) {
-                container.innerHTML = `<div class="p-6 rounded-xl border border-slate-200 bg-slate-50 text-center text-xs text-slate-500">Mục lớn này hiện chưa có đề thi nào. Quản trị viên có thể gán thêm đề trong phần quản lý.</div>`;
-                return;
-            }
-
-            container.innerHTML = examsToShow.map((p, idx) => `
-                <label class="block cursor-pointer">
-                    <input type="radio" name="selected-preset-exam" value="${p.id}" ${idx === 0 ? 'checked' : ''} class="peer sr-only">
-                    <div class="p-4 rounded-2xl border-2 border-slate-200 peer-checked:border-indigo-600 peer-checked:bg-indigo-50/40 hover:border-indigo-300 transition flex items-start justify-between gap-3">
-                        <div class="space-y-1">
-                            <div class="font-bold text-slate-900 text-sm sm:text-base">${p.title}</div>
-                            <p class="text-xs text-slate-500">${p.description || ''}</p>
-                            <div class="flex flex-wrap items-center gap-2 pt-1">
-                                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-100 text-indigo-700">${p.duration} phút</span>
-                                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-700">${p.questionIds.length} câu hỏi</span>
-                                ${formatPresetScoringBadge(p)}
-                            </div>
-                        </div>
-                    </div>
-                </label>
-            `).join('');
-        }
-
         function populateRandomExamTopics() {
             const sel = document.getElementById('random-exam-topic-filter');
             if (!sel) return;
