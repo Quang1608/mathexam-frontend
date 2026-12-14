@@ -712,6 +712,11 @@
                     <input type="text" id="new-preset-desc" placeholder="Ví dụ: Cấu trúc chuẩn 2025 gồm Trắc nghiệm, Đúng/Sai, Trả lời ngắn và Tự luận." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-indigo-500">
                 </div>
 
+                <div class="mb-5">
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Link tài liệu tham khảo (Tùy chọn - Bỏ trống nếu không có)</label>
+                    <input type="url" id="new-preset-ref-url" placeholder="https://drive.google.com/... hoặc link PDF/tài liệu ôn tập cho đề này" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-indigo-500">
+                </div>
+
                 <!-- Thiết kế phổ điểm cho đề thi -->
                 <div class="mb-5 p-4 rounded-2xl bg-amber-50/60 border border-amber-200 space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1113,6 +1118,7 @@
                 title: 'Đề kiểm tra tổng hợp Toán 12 - Đề số 01',
                 duration: 45,
                 description: 'Đề cấu trúc chuẩn gồm Trắc nghiệm 4 phương án, Đúng/Sai, Trả lời ngắn và Tự luận.',
+                referenceUrl: '',
                 questionIds: ['q_default_1', 'q_default_2', 'q_default_3', 'q_default_4', 'q_default_5'],
                 scoringConfig: { mode: 'equal' },
                 isDefault: true
@@ -1848,6 +1854,7 @@
                         title: r.title || 'Đề thiết kế sẵn',
                         duration: Number(r.duration) || 45,
                         description: r.description || '',
+                        referenceUrl: r.referenceUrl ?? r.reference_url ?? '',
                         questionIds: parseFlexibleJson(r.questionIds ?? r.question_ids_json, []),
                         scoringConfig: parseFlexibleJson(r.scoringConfig ?? r.scoring_config_json, { mode: 'equal' }),
                         isDefault: Boolean(r.isDefault ?? r.is_default)
@@ -1880,6 +1887,7 @@
                         title: presetPayload.title,
                         duration: presetPayload.duration,
                         description: presetPayload.description,
+                        reference_url: presetPayload.referenceUrl || '',
                         question_ids_json: presetPayload.questionIds,
                         scoring_config_json: presetPayload.scoringConfig,
                         is_default: Boolean(presetPayload.isDefault)
@@ -2712,28 +2720,77 @@
             }
 
             container.innerHTML = categoriesList.map(cat => {
-                const fallbackBanner = createSvgBannerDataUri(cat.title.toUpperCase(), `${cat.validPresets.length} đề thi`, '#4338ca', '#1e1b4b');
+                const count = cat.validPresets ? cat.validPresets.length : 0;
+                const fallbackBanner = createSvgBannerDataUri(cat.title.toUpperCase(), `${count} đề thi`, '#4f46e5', '#1e1b4b');
                 const imgSrc = cat.imageUrl || fallbackBanner;
                 return `
-                    <div onclick="openExamCategory('${cat.id}')" class="group cursor-pointer bg-white rounded-2xl border-2 border-slate-200 hover:border-indigo-500 overflow-hidden shadow-xs hover:shadow-md transition flex flex-col">
+                    <div onclick="openExamCategory('${cat.id}')" class="group cursor-pointer rounded-2xl border-2 border-slate-200 hover:border-indigo-500 bg-white overflow-hidden shadow-xs hover:shadow-md transition flex flex-col">
                         <div class="relative h-36 w-full bg-slate-100 overflow-hidden">
                             <img src="${imgSrc}" alt="${cat.title}" onerror="this.src='${fallbackBanner}'" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
-                            <div class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-slate-900/80 backdrop-blur text-white text-xs font-extrabold shadow-xs">
-                                ${cat.validPresets.length} đề thi
-                            </div>
+                            <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-slate-900/80 text-white text-xs font-extrabold backdrop-blur-xs">
+                                ${count} đề thi
+                            </span>
                         </div>
                         <div class="p-4 flex-1 flex flex-col justify-between space-y-2">
                             <div>
-                                <h3 class="font-extrabold text-slate-900 text-base group-hover:text-indigo-700 transition">${cat.title}</h3>
-                                <p class="text-xs text-slate-500 line-clamp-2 mt-1">${cat.description || 'Bộ đề thiết kế chuẩn cấu trúc thi.'}</p>
+                                <h4 class="font-extrabold text-slate-900 text-base group-hover:text-indigo-700 transition">${cat.title}</h4>
+                                <p class="text-xs text-slate-500 mt-1 line-clamp-2">${cat.description || ''}</p>
                             </div>
-                            <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-indigo-600">
+                            <div class="pt-2 flex items-center justify-between text-xs font-bold text-indigo-600">
                                 <span>Xem danh sách đề</span>
-                                <span class="group-hover:translate-x-1 transition">→</span>
+                                <span>→</span>
                             </div>
                         </div>
                     </div>
                 `;
+            }).join('');
+        }
+
+        function openExamCategory(catId) {
+            selectedExamCategoryId = catId;
+            renderPresetSetupView();
+        }
+
+        function backToPresetCategories() {
+            selectedExamCategoryId = null;
+            renderPresetSetupView();
+        }
+
+        function renderPresetExamsRadioList(examsToShow = []) {
+            const container = document.getElementById('preset-exams-radio-list');
+            if (!container) return;
+
+            if (!examsToShow || examsToShow.length === 0) {
+                container.innerHTML = `<div class="p-6 rounded-xl border border-slate-200 bg-slate-50 text-center text-xs text-slate-500">Mục lớn này hiện chưa có đề thi nào. Quản trị viên có thể gán thêm đề trong phần quản lý.</div>`;
+                return;
+            }
+
+            container.innerHTML = examsToShow.map((p, idx) => {
+                const refUrl = (p.referenceUrl || '').trim();
+                const refBtnHtml = refUrl
+                    ? `<a href="${refUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition shrink-0">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                        Tài liệu tham khảo
+                    </a>`
+                    : '';
+
+                return `
+                <label class="block cursor-pointer">
+                    <input type="radio" name="selected-preset-exam" value="${p.id}" ${idx === 0 ? 'checked' : ''} class="peer sr-only">
+                    <div class="p-4 rounded-2xl border-2 border-slate-200 peer-checked:border-indigo-600 peer-checked:bg-indigo-50/40 hover:border-indigo-300 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="space-y-1">
+                            <div class="font-bold text-slate-900 text-sm sm:text-base">${p.title}</div>
+                            <p class="text-xs text-slate-500">${p.description || ''}</p>
+                            <div class="flex flex-wrap items-center gap-2 pt-1">
+                                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-100 text-indigo-700">${p.duration} phút</span>
+                                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-700">${p.questionIds.length} câu hỏi</span>
+                                ${formatPresetScoringBadge(p)}
+                            </div>
+                        </div>
+                        ${refBtnHtml}
+                    </div>
+                </label>
+            `;
             }).join('');
         }
 
@@ -4073,6 +4130,7 @@
             document.getElementById('new-preset-title').value = '';
             document.getElementById('new-preset-duration').value = '90';
             document.getElementById('new-preset-desc').value = '';
+            document.getElementById('new-preset-ref-url').value = '';
 
             const equalRadio = document.querySelector('input[name="preset-scoring-mode"][value="equal"]');
             if (equalRadio) equalRadio.checked = true;
@@ -4146,6 +4204,7 @@
             document.getElementById('new-preset-title').value = preset.title || '';
             document.getElementById('new-preset-duration').value = preset.duration || 90;
             document.getElementById('new-preset-desc').value = preset.description || '';
+            document.getElementById('new-preset-ref-url').value = preset.referenceUrl || '';
 
             const cfg = preset.scoringConfig || { mode: 'equal' };
             const modeRadio = document.querySelector(`input[name="preset-scoring-mode"][value="${cfg.mode || 'equal'}"]`);
@@ -4244,6 +4303,7 @@
             const title = document.getElementById('new-preset-title').value.trim();
             const duration = parseInt(document.getElementById('new-preset-duration').value, 10);
             const description = document.getElementById('new-preset-desc').value.trim();
+            const referenceUrl = document.getElementById('new-preset-ref-url').value.trim();
 
             if (!title) {
                 showToast('Vui lòng nhập tên đề thi!', 'warning');
@@ -4278,6 +4338,7 @@
                 title,
                 duration,
                 description: description || `Đề thiết kế sẵn gồm ${builderSelectedQuestionIds.length} câu hỏi cố định.`,
+                referenceUrl,
                 questionIds: [...builderSelectedQuestionIds],
                 scoringConfig,
                 isDefault: false
@@ -4338,6 +4399,11 @@
                     ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-50 text-purple-700">Mục: ${parentCats.join(', ')}</span>`
                     : `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-500">Chưa gắn mục lớn</span>`;
 
+                const refUrl = (p.referenceUrl || '').trim();
+                const refBtnHtml = refUrl
+                    ? `<a href="${refUrl}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition">Tài liệu tham khảo</a>`
+                    : '';
+
                 return `
                     <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div class="space-y-1">
@@ -4351,6 +4417,7 @@
                             <p class="text-xs text-slate-500">${p.description || ''}</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            ${refBtnHtml}
                             <button onclick="editPresetExam('${p.id}')" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">Sửa đề</button>
                             <button onclick="printPresetExam('${p.id}')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">In đề / PDF</button>
                             <button onclick="deletePresetExam('${p.id}')" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">Xóa đề</button>
@@ -4988,13 +5055,17 @@
                             };
                         });
                         const formattedSubmissionsForBulk = allSubmissions.map(buildSubmissionServerPayload);
+                        const formattedPresetsForBulk = presetExams.map(p => ({
+                            ...p,
+                            reference_url: p.referenceUrl || ''
+                        }));
                         const res = await fetchWithWakeupRetry(`${API_BASE_URL}/api/sync-bulk`, {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({
                                 users: usersList,
                                 questions: formattedQuestionsForBulk,
-                                preset_exams: presetExams,
+                                preset_exams: formattedPresetsForBulk,
                                 categories: examCategories,
                                 submissions: formattedSubmissionsForBulk
                             })
