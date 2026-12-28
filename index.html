@@ -1772,7 +1772,10 @@
                     body: formData
                 });
                 if (!res.ok) {
-                    console.warn(`Upload ảnh lên Storage lỗi HTTP ${res.status}`);
+                    const errBody = await res.json().catch(() => ({}));
+                    const detail = errBody.detail || `HTTP ${res.status}`;
+                    console.warn(`Upload ảnh lên Storage lỗi (${res.status}):`, detail);
+                    showToast(`Upload ảnh lỗi (${res.status}): ${detail}`, 'warning');
                     return dataUrl;
                 }
                 const result = await res.json();
