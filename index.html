@@ -1801,32 +1801,6 @@
             return q;
         }
 
-        function saveQuestionsToStorage() {
-            localStorage.setItem(STORAGE_KEYS.QUESTIONS, JSON.stringify(questionsBank));
-            populateRandomExamTopics();
-        }
-
-        function savePresetsToStorage() {
-            localStorage.setItem(STORAGE_KEYS.PRESETS, JSON.stringify(presetExams));
-        }
-
-        function saveCategoriesToStorage() {
-            localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(examCategories));
-        }
-
-        function saveMistakesToStorage() {
-            if (currentUser && currentUser.id) {
-                mistakeBankByUser[currentUser.id] = mistakeBank;
-            }
-            localStorage.setItem(STORAGE_KEYS.MISTAKES_BY_USER, JSON.stringify(mistakeBankByUser));
-            updateMistakeBadge();
-        }
-
-        function saveSubmissionsToStorage() {
-            localStorage.setItem(STORAGE_KEYS.SUBMISSIONS, JSON.stringify(allSubmissions));
-            updateAdminSubBadge();
-        }
-
         async function syncCategoriesFromServer(notify = false) {
             API_BASE_URL = getApiBaseUrl();
             if (!API_BASE_URL) return;
