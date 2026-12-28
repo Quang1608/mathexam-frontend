@@ -1647,7 +1647,158 @@
         }
 
         function saveUsersToStorage() {
-            localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(usersList));
+            try {
+                localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(usersList));
+            } catch (e) {
+                console.warn('Không thể lưu users vào localStorage:', e);
+            }
+        }
+
+        function stripHeavyBase64ForCache(str) {
+            return (typeof str === 'string' && str.startsWith('data:image/') && str.length > 10000) ? null : str;
+        }
+
+        function sanitizeQuestionForLocalCache(q) {
+            if (!q || typeof q !== 'object') return q;
+            let optImgs = q.optionImages;
+            if (optImgs && typeof optImgs === 'object') {
+                const cleanedOpt = {};
+                let hasAny = false;
+                Object.keys(optImgs).forEach(k => {
+                    const v = stripHeavyBase64ForCache(optImgs[k]);
+                    if (v) {
+                        cleanedOpt[k] = v;
+                        hasAny = true;
+                    }
+                });
+                optImgs = hasAny ? cleanedOpt : null;
+            }
+            return {
+                ...q,
+                image: stripHeavyBase64ForCache(q.image),
+                optionImages: optImgs,
+                explanationImage: stripHeavyBase64ForCache(q.explanationImage)
+            };
+        }
+
+        function saveQuestionsToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.QUESTIONS, JSON.stringify(questionsBank));
+            } catch (e) {
+                console.warn('localStorage đầy, đang lưu bản nhẹ (lược bỏ ảnh Base64 khỏi cache):', e);
+                try {
+                    const slimList = questionsBank.map(sanitizeQuestionForLocalCache);
+                    localStorage.setItem(STORAGE_KEYS.QUESTIONS, JSON.stringify(slimList));
+                } catch (e2) {
+                    console.warn('Không thể lưu questions vào localStorage:', e2);
+                }
+            }
+            populateRandomExamTopics();
+        }
+
+        function savePresetsToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.PRESETS, JSON.stringify(presetExams));
+            } catch (e) {
+                console.warn('Không thể lưu presets vào localStorage:', e);
+            }
+        }
+
+        function saveCategoriesToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(examCategories));
+            } catch (e) {
+                console.warn('localStorage đầy, đang lưu bản nhẹ categories:', e);
+                try {
+                    const slimCats = examCategories.map(c => ({
+                        ...c,
+                        imageUrl: stripHeavyBase64ForCache(c.imageUrl) || ''
+                    }));
+                    localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(slimCats));
+                } catch (e2) {
+                    console.warn('Không thể lưu categories vào localStorage:', e2);
+                }
+            }
+        }
+
+        function saveMistakesToStorage() {
+            if (currentUser && currentUser.id) {
+                mistakeBankByUser[currentUser.id] = mistakeBank;
+            }
+            try {
+                localStorage.setItem(STORAGE_KEYS.MISTAKES_BY_USER, JSON.stringify(mistakeBankByUser));
+            } catch (e) {
+                console.warn('Không thể lưu mistakes vào localStorage:', e);
+            }
+            updateMistakeBadge();
+        }
+
+        function saveSubmissionsToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.SUBMISSIONS, JSON.stringify(allSubmissions));
+            } catch (e) {
+                console.warn('Không thể lưu submissions vào localStorage:', e);
+            }
+            updateAdminSubBadge();
+        }
+
+        function dataUrlToBlob(dataUrl) {
+            const parts = dataUrl.split(',');
+            const mimeMatch = parts[0].match(/:(.*?);/);
+            const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+            const binary = atob(parts[1]);
+            const len = binary.length;
+            const arr = new Uint8Array(len);
+            for (let i = 0; i < len; i++) arr[i] = binary.charCodeAt(i);
+            return { blob: new Blob([arr], { type: mime }), mime };
+        }
+
+        async function uploadImageDataUrlToServer(dataUrl, folder = 'questions') {
+            if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) {
+                return dataUrl;
+            }
+            API_BASE_URL = getApiBaseUrl();
+            if (!API_BASE_URL) return dataUrl;
+
+            try {
+                const { blob, mime } = dataUrlToBlob(dataUrl);
+                const ext = mime.includes('png') ? 'png' : (mime.includes('webp') ? 'webp' : 'jpg');
+                const formData = new FormData();
+                formData.append('file', blob, `img_${Date.now()}.${ext}`);
+                formData.append('folder', folder);
+
+                const res = await fetchWithWakeupRetry(`${API_BASE_URL}/api/upload-image`, {
+                    method: 'POST',
+                    body: formData
+                });
+                if (!res.ok) {
+                    console.warn(`Upload ảnh lên Storage lỗi HTTP ${res.status}`);
+                    return dataUrl;
+                }
+                const result = await res.json();
+                return result.url || dataUrl;
+            } catch (err) {
+                console.warn('Không thể upload ảnh lên Supabase Storage, dùng tạm Base64:', err);
+                return dataUrl;
+            }
+        }
+
+        async function ensureImagesUploadedForQuestion(q) {
+            if (!q) return q;
+            if (q.image && q.image.startsWith('data:image/')) {
+                q.image = await uploadImageDataUrlToServer(q.image, 'questions');
+            }
+            if (q.explanationImage && q.explanationImage.startsWith('data:image/')) {
+                q.explanationImage = await uploadImageDataUrlToServer(q.explanationImage, 'explanations');
+            }
+            if (q.optionImages && typeof q.optionImages === 'object') {
+                for (const k of Object.keys(q.optionImages)) {
+                    if (q.optionImages[k] && q.optionImages[k].startsWith('data:image/')) {
+                        q.optionImages[k] = await uploadImageDataUrlToServer(q.optionImages[k], 'options');
+                    }
+                }
+            }
+            return q;
         }
 
         function saveQuestionsToStorage() {
@@ -4071,11 +4222,16 @@
             }
 
             const isEditing = Boolean(editingCategoryId);
+            let finalCatImage = currentCategoryImage || createSvgBannerDataUri(title.toUpperCase(), `${builderCategoryPresetIds.length} đề thi`, '#4f46e5', '#1e1b4b');
+            if (finalCatImage.startsWith('data:image/') && !finalCatImage.startsWith('data:image/svg+xml')) {
+                showToast('Đang tải ảnh bìa lên Supabase Storage...', 'info');
+                finalCatImage = await uploadImageDataUrlToServer(finalCatImage, 'categories');
+            }
             const catPayload = {
                 id: editingCategoryId || ('cat_' + Date.now()),
                 title,
                 description: description || `Bộ đề thi thiết kế sẵn môn ${title}.`,
-                imageUrl: currentCategoryImage || createSvgBannerDataUri(title.toUpperCase(), `${builderCategoryPresetIds.length} đề thi`, '#4f46e5', '#1e1b4b'),
+                imageUrl: finalCatImage,
                 presetIds: [...builderCategoryPresetIds]
             };
 
@@ -4979,6 +5135,14 @@
                         { step: s3, ratio: 0.2 }
                     ]
                 };
+            }
+
+            const hasPendingBase64 = (questionPayload.image && questionPayload.image.startsWith('data:image/'))
+                || (questionPayload.explanationImage && questionPayload.explanationImage.startsWith('data:image/'))
+                || (questionPayload.optionImages && Object.values(questionPayload.optionImages).some(v => v && v.startsWith('data:image/')));
+            if (hasPendingBase64 && getApiBaseUrl()) {
+                showToast('Đang tải hình ảnh lên Supabase Storage...', 'info');
+                await ensureImagesUploadedForQuestion(questionPayload);
             }
 
             if (editingQuestionId) {
@@ -6085,6 +6249,7 @@
                 cleanQ.id = 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
 
                 if (API_BASE_URL) {
+                    await ensureImagesUploadedForQuestion(cleanQ);
                     try {
                         const res = await fetchWithWakeupRetry(`${API_BASE_URL}/api/questions`, {
                             method: 'POST',
